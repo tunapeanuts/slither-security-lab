@@ -1,0 +1,172 @@
+use crate::model::{Expected, Step};
+use crate::scan::{RunResult, parse_command};
+use std::path::Path;
+
+pub fn evaluate(step: &Step, root: &Path, input: &str, result: &RunResult) -> Result<(), String> {
+    let parsed = parse_command(input)?;
+    if parsed.program != "slither" {
+        return Err("Slither のコマンドを実行してください。".to_owned());
+    }
+    if step.expected == Expected::Version {
+        return if parsed.args == ["--version"]
+            && result.status == Some(0)
+            && !result.output.trim().is_empty()
+        {
+            Ok(())
+        } else {
+            Err("slither --version の出力を確認してください。".to_owned())
+        };
+    }
+    if step.expected == Expected::Detectors {
+        return if parsed.args == ["--list-detectors"]
+            && result.status == Some(0)
+            && result.output.contains("tx-origin")
+            && result.output.contains("reentrancy-eth")
+        {
+            Ok(())
+        } else {
+            Err("slither --list-detectors の一覧を確認してください。".to_owned())
+        };
+    }
+
+    let target = step
+        .target
+        .as_deref()
+        .ok_or("課題の対象ファイルが未設定です。")?;
+    let target_path = root
+        .join(target)
+        .canonicalize()
+        .map_err(|error| format!("対象ファイルを読めません: {error}"))?;
+    let workdir = root.join(Path::new(target).parent().unwrap_or(Path::new(".")));
+    let input_path = parsed
+        .args
+        .iter()
+        .find(|arg| arg.ends_with(".sol"))
+        .map(|arg| workdir.join(arg).canonicalize());
+    if !matches!(input_path, Some(Ok(path)) if path == target_path) {
+        let filename = Path::new(target)
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or(target);
+        return Err(format!("この手順では {filename} を解析します。"));
+    }
+
+    let detector = step.detector.as_deref().ok_or("detector が未設定です。")?;
+    let mut selected = None;
+    let mut args = parsed.args.iter();
+    while let Some(arg) = args.next() {
+        if arg == "--detect" {
+            selected = args.next().map(String::as_str);
+        } else if let Some(value) = arg.strip_prefix("--detect=") {
+            selected = Some(value);
+        }
+    }
+    if selected != Some(detector) {
+        return Err(format!("--detect {detector} を指定してください。"));
+    }
+
+    let count = result
+        .output
+        .lines()
+        .rev()
+        .find_map(|line| {
+            line.split_once(" result(s) found")
+                .and_then(|(before, _)| before.split_whitespace().last())
+                .and_then(|word| word.parse::<usize>().ok())
+        })
+        .ok_or_else(|| {
+            if result.output.contains("is not a detector") {
+                format!("{detector} という detector がありません。Slither が古い可能性があります（slither --version）。")
+            } else {
+                "解析件数を確認できません。出力を確認してください。".to_owned()
+            }
+        })?;
+    match step.expected {
+        Expected::Finding if count > 0 => Ok(()),
+        Expected::Clean if count == 0 => Ok(()),
+        Expected::Finding => {
+            Err("警告が 0 件です。対象コードと detector を確認してください。".to_owned())
+        }
+        Expected::Clean => Err(format!(
+            "警告が {count} 件あります。0 件になる解析が必要です。"
+        )),
+        Expected::Version | Expected::Detectors => unreachable!(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::model::Phase;
+
+    fn step(expected: Expected) -> Step {
+        Step {
+            id: "01-tx-origin-vulnerable".to_owned(),
+            phase: Phase::Tutorial,
+            title: String::new(),
+            instruction: String::new(),
+            target: Some("lessons/01-tx-origin/vulnerable.sol".to_owned()),
+            solc: Some("0.8.20".to_owned()),
+            sample: None,
+            explanation: String::new(),
+            detector: Some("tx-origin".to_owned()),
+            expected,
+        }
+    }
+
+    #[test]
+    fn clear_requires_the_right_file_detector_and_result() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let found = RunResult {
+            output: "vulnerable.sol analyzed (1 contracts with 1 detectors), 1 result(s) found"
+                .to_owned(),
+            status: Some(1),
+        };
+        let command = "slither vulnerable.sol --detect tx-origin";
+        assert!(evaluate(&step(Expected::Finding), root, command, &found).is_ok());
+        assert!(evaluate(&step(Expected::Clean), root, command, &found).is_err());
+        assert!(
+            evaluate(
+                &step(Expected::Finding),
+                root,
+                "slither fixed.sol --detect tx-origin",
+                &found
+            )
+            .is_err()
+        );
+        assert!(
+            evaluate(
+                &step(Expected::Finding),
+                root,
+                "slither vulnerable.sol --detect all",
+                &found
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn an_unknown_detector_points_at_the_slither_version() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let traceback = RunResult {
+            output: "ValueError: Error: tx-origin is not a detector".to_owned(),
+            status: Some(1),
+        };
+        let command = "slither vulnerable.sol --detect tx-origin";
+        let error = evaluate(&step(Expected::Finding), root, command, &traceback).unwrap_err();
+        assert!(error.contains("Slither が古い可能性"), "{error}");
+    }
+
+    #[test]
+    fn clean_result_clears_the_fixed_step() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let mut fixed = step(Expected::Clean);
+        fixed.target = Some("lessons/01-tx-origin/fixed.sol".to_owned());
+        let clean = RunResult {
+            output: "fixed.sol analyzed (1 contracts with 1 detectors), 0 result(s) found"
+                .to_owned(),
+            status: Some(0),
+        };
+        assert!(evaluate(&fixed, root, "slither fixed.sol --detect=tx-origin", &clean).is_ok());
+    }
+}

@@ -1,0 +1,4 @@
+/target/
+*.json.tmp
+/.slither-lab-state.json
+/.slither-lab-state.json.tmp

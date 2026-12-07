@@ -1,24 +1,27 @@
 ---
-name: 不具合の報告
-about: 動かない、表示が崩れる、課題がクリアできないなど
+name: Bug report
+about: Something does not work, the screen looks broken, or a step will not clear
 labels: bug
 ---
 
-## 何が起きたか
+<!-- English or Japanese is fine. 日本語で書いてもかまいません。 -->
 
-<!-- 例: 課題 07 の修正版で警告が 1 件出て、クリアできない -->
+## What happened
 
-## 再現の手順
+<!-- Example: the fixed version of lesson 07 still reports one warning, so it does not clear -->
 
-1. `./lab` を起動する
+## Steps to reproduce
+
+1. Start `./lab`
 2.
 3.
 
-## 期待した結果
+## What you expected
 
-## 環境
+## Environment
 
-- OS / ターミナル:
+- OS / terminal:
+- Language (`--lang` or `LANG`):
 - `slither --version`:
 - `solc --version`:
 - `rustc --version`:

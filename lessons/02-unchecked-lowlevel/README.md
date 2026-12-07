@@ -1,11 +1,13 @@
-# 02 検出対象を絞って修正を確かめる
+# 02 Narrow the detectors and confirm the fix
 
-低水準の `call` は、呼び出し先が失敗しても結果を `bool` で返す。
-戻り値を無視すると、送金に失敗しても `forward` が成功したように見える。
+English | [日本語](README.ja.md)
 
-## 操作
+A low-level `call` reports failure as a `bool` instead of reverting.
+If the return value is ignored, `forward` looks successful even when the transfer failed.
 
-リポジトリのルートで実行する。
+## Steps
+
+Run this from the repository root.
 
 ```sh
 export SOLC_VERSION=0.8.20
@@ -13,13 +15,13 @@ slither lessons/02-unchecked-lowlevel/vulnerable.sol --detect unchecked-lowlevel
 slither lessons/02-unchecked-lowlevel/vulnerable.sol --detect unchecked-lowlevel --json -
 ```
 
-シェルから直接試す場合は、この `export` を最初に一度実行する。`./lab` では課題に合わせて自動設定される。
+When you try the commands in your own shell, run the `export` once first. `./lab` sets it for each lesson.
 
-JSON の `results.detectors` から `check`、`impact`、`confidence`、`elements` を探す。
-`fixed.sol` では戻り値を確認して失敗時に revert する。
+In the JSON, look for `check`, `impact`, `confidence` and `elements` under `results.detectors`.
+`fixed.sol` checks the return value and reverts on failure.
 
 ```sh
 slither lessons/02-unchecked-lowlevel/fixed.sol --detect unchecked-lowlevel
 ```
 
-参考: [Detector Documentation](https://github.com/crytic/slither/wiki/Detector-Documentation#unchecked-low-level-calls)
+See also: [Detector Documentation](https://github.com/crytic/slither/wiki/Detector-Documentation#unchecked-low-level-calls)

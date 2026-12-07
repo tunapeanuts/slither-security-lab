@@ -25,9 +25,20 @@ pub fn load() -> Result<Vec<Detector>, String> {
         .arg("--list-detectors-json")
         .stdin(Stdio::null())
         .output()
-        .map_err(|_| "slither が見つからないため、detector の説明を読めません。".to_owned())?;
-    serde_json::from_slice(&output.stdout)
-        .map_err(|_| "slither --list-detectors-json の結果を読めません。".to_owned())
+        .map_err(|_| {
+            t!(
+                "slither was not found, so the detector documentation is unavailable.",
+                "slither が見つからないため、detector の説明を読めません。"
+            )
+            .to_owned()
+        })?;
+    serde_json::from_slice(&output.stdout).map_err(|_| {
+        t!(
+            "Cannot read the output of slither --list-detectors-json.",
+            "slither --list-detectors-json の結果を読めません。"
+        )
+        .to_owned()
+    })
 }
 
 /// Finds `name`, or else the detectors whose name or title mentions it.
@@ -200,12 +211,12 @@ pub fn render(detector: &Detector) -> String {
         ),
         format!(
             "{} {}   {} {}",
-            paint("影響度", dim),
+            paint(t!("Impact", "影響度"), dim),
             paint(
                 &detector.impact,
                 severity_style(&detector.impact).unwrap_or_default()
             ),
-            paint("確信度", dim),
+            paint(t!("Confidence", "確信度"), dim),
             paint(
                 &detector.confidence,
                 severity_style(&detector.confidence).unwrap_or_default()
@@ -213,9 +224,12 @@ pub fn render(detector: &Detector) -> String {
         ),
     ];
     for (title, body) in [
-        ("説明", &detector.description),
-        ("攻撃シナリオ", &detector.exploit_scenario),
-        ("対策", &detector.recommendation),
+        (t!("Description", "説明"), &detector.description),
+        (
+            t!("Exploit scenario", "攻撃シナリオ"),
+            &detector.exploit_scenario,
+        ),
+        (t!("Recommendation", "対策"), &detector.recommendation),
     ] {
         if !body.trim().is_empty() {
             parts.push(String::new());
@@ -253,18 +267,18 @@ mod tests {
             text,
             "\
 tx-origin  Dangerous usage of tx.origin
-影響度 Medium   確信度 Medium
+Impact Medium   Confidence Medium
 
-説明
+Description
 tx.origin-based protection can be abused.
 
-攻撃シナリオ
+Exploit scenario
 │ function bug() {
 │     require(tx.origin == owner);
 │ }
 Bob calls Eve's contract.
 
-対策
+Recommendation
 See the pattern (https://example.org/p).
 
 https://example.org/wiki#tx-origin"

@@ -1,15 +1,17 @@
-# 08 予測できる乱数
+# 08 Randomness you can predict
 
-`vulnerable.sol` の抽選は `block.timestamp` を乱数に使う。ブロックの時刻はブロック提案者がある程度選べ、同じブロック内の他のコントラクトからも読めるので、当選者を予測・操作できる。
-`fixed.sol` は、Chainlink VRF のようなオラクルが届ける検証可能な乱数で当選者を決める。
+English | [日本語](README.ja.md)
 
-リポジトリのルートで、`export SOLC_VERSION=0.8.20` を一度実行してから試す。
+The draw in `vulnerable.sol` uses `block.timestamp` as its random number. The block proposer has some say over the timestamp, and other contracts in the same block can read it, so the winner can be predicted or steered.
+`fixed.sol` picks the winner with verifiable randomness delivered by an oracle such as Chainlink VRF.
+
+From the repository root, run `export SOLC_VERSION=0.8.20` once, then try:
 
 ```sh
 slither lessons/08-weak-prng/vulnerable.sol --detect weak-prng
 slither lessons/08-weak-prng/fixed.sol --detect weak-prng
 ```
 
-`fixed.sol` はオラクル連携の形だけを示す。実際の VRF では、要求 ID の照合や手数料の支払いも必要になる。
+`fixed.sol` only sketches the oracle integration. A real VRF setup also has to match request IDs and pay fees.
 
-参考: [Weak PRNG](https://github.com/crytic/slither/wiki/Detector-Documentation#weak-PRNG)
+See also: [Weak PRNG](https://github.com/crytic/slither/wiki/Detector-Documentation#weak-PRNG)

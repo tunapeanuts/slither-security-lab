@@ -119,6 +119,21 @@ pub fn wrap(
     (rows.rows.into_iter().map(Line::from).collect(), position)
 }
 
+/// Wraps prose for the current language: at spaces in English, by character
+/// (keeping Japanese punctuation off the start of a row) in Japanese.
+pub fn wrap_prose(segments: &[(&str, Style)], width: usize) -> Vec<Line<'static>> {
+    match crate::i18n::lang() {
+        crate::i18n::Lang::En => {
+            let runs: Vec<Run> = segments
+                .iter()
+                .map(|(text, style)| ((*text).to_owned(), *style))
+                .collect();
+            wrap_words(&runs, width)
+        }
+        crate::i18n::Lang::Ja => wrap(segments, width, None).0,
+    }
+}
+
 /// Wraps text that uses one style.
 pub fn wrap_plain(text: &str, style: Style, width: usize) -> Vec<Line<'static>> {
     wrap(&[(text, style)], width, None).0

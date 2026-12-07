@@ -1,18 +1,5 @@
 #!/bin/sh
+# Usage: ./lab [check] [--lang en|ja]   (./lab --help for details)
 set -eu
 cd "$(dirname "$0")"
-
-case "${1:-}" in
-  "") exec cargo run --locked --quiet ;;
-  check) exec cargo run --locked --quiet -- check ;;
-  -h|--help)
-    printf '%s\n' \
-      '使い方: ./lab [check]' \
-      '  ./lab        Slither のチュートリアルをターミナルで開く' \
-      '  ./lab check  全課題が想定どおりにクリアできるか確かめる（課題を追加したときに使う）'
-    ;;
-  *)
-    printf '%s\n' '使い方: ./lab [check]' >&2
-    exit 2
-    ;;
-esac
+exec cargo run --locked --quiet -- "$@"

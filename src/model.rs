@@ -1,3 +1,4 @@
+use crate::i18n::Text;
 use serde::Deserialize;
 
 #[derive(Clone, Copy, Deserialize, PartialEq, Eq)]
@@ -10,8 +11,8 @@ pub enum Phase {
 impl Phase {
     pub fn label(self) -> &'static str {
         match self {
-            Self::Tutorial => "チュートリアル",
-            Self::Challenge => "課題",
+            Self::Tutorial => t!("Tutorial", "チュートリアル"),
+            Self::Challenge => t!("Lesson", "課題"),
         }
     }
 }
@@ -29,12 +30,12 @@ pub enum Expected {
 pub struct Step {
     pub id: String,
     pub phase: Phase,
-    pub title: String,
-    pub instruction: String,
+    pub title: Text,
+    pub instruction: Text,
     pub target: Option<String>,
     pub solc: Option<String>,
     pub sample: Option<String>,
-    pub explanation: String,
+    pub explanation: Text,
     pub detector: Option<String>,
     pub expected: Expected,
 }

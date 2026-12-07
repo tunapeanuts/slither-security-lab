@@ -45,15 +45,20 @@ pub(crate) struct ParsedCommand {
 }
 
 pub(crate) fn parse_command(input: &str) -> Result<ParsedCommand, String> {
-    let mut words = shlex::split(input).ok_or("引用符が閉じられていません。")?;
+    let mut words =
+        shlex::split(input).ok_or(t!("Unclosed quote.", "引用符が閉じられていません。"))?;
     if words.is_empty() {
-        return Err("コマンドを入力してください。".to_owned());
+        return Err(t!("Type a command.", "コマンドを入力してください。").to_owned());
     }
     if words
         .iter()
         .any(|word| matches!(word.as_str(), "|" | ">" | "<" | "&&" | ";"))
     {
-        return Err("パイプとリダイレクトは使えません。".to_owned());
+        return Err(t!(
+            "Pipes and redirections are not supported.",
+            "パイプとリダイレクトは使えません。"
+        )
+        .to_owned());
     }
     let solc_version = if words[0].starts_with("SOLC_VERSION=") {
         let value = words
@@ -61,19 +66,28 @@ pub(crate) fn parse_command(input: &str) -> Result<ParsedCommand, String> {
             .trim_start_matches("SOLC_VERSION=")
             .to_owned();
         if value.is_empty() {
-            return Err("SOLC_VERSION の値を指定してください。".to_owned());
+            return Err(t!(
+                "SOLC_VERSION needs a value.",
+                "SOLC_VERSION の値を指定してください。"
+            )
+            .to_owned());
         }
         Some(value)
     } else {
         None
     };
     if words.is_empty() {
-        return Err("Slither のコマンドを入力してください。".to_owned());
+        return Err(t!(
+            "Type a slither command.",
+            "Slither のコマンドを入力してください。"
+        )
+        .to_owned());
     }
     let program = words.remove(0);
     if !matches!(program.as_str(), "slither" | "solc") {
-        return Err(format!(
-            "{program}: コマンドが見つかりません。help で使えるコマンドを表示します。"
+        return Err(t!(
+            format!("{program}: command not found. Type help to see what you can run."),
+            format!("{program}: コマンドが見つかりません。help で使えるコマンドを表示します。")
         ));
     }
     Ok(ParsedCommand {
@@ -98,11 +112,20 @@ pub fn spawn(
         command.env("SOLC_VERSION", version);
     }
     start(command, tx).map_err(|error| match error.kind() {
-        ErrorKind::NotFound => format!(
-            "{}: コマンドが見つかりません。README の「準備」を確認してください。",
-            parsed.program
+        ErrorKind::NotFound => t!(
+            format!(
+                "{}: command not found. See Setup in the README.",
+                parsed.program
+            ),
+            format!(
+                "{}: コマンドが見つかりません。README.ja.md の「準備」を確認してください。",
+                parsed.program
+            )
         ),
-        _ => format!("{}: 起動できません: {error}", parsed.program),
+        _ => t!(
+            format!("{}: cannot start: {error}", parsed.program),
+            format!("{}: 起動できません: {error}", parsed.program)
+        ),
     })
 }
 
@@ -228,7 +251,7 @@ mod tests {
     #[test]
     fn rejects_other_programs_like_a_shell() {
         let error = parse_command("python3 -V").err().unwrap();
-        assert!(error.starts_with("python3: コマンドが見つかりません"));
+        assert!(error.starts_with("python3: command not found"));
     }
 
     #[test]

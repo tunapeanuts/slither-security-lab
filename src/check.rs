@@ -22,13 +22,18 @@ fn run_to_end(workdir: &Path, command: &str, solc: Option<&str>) -> Result<RunRe
                 });
             }
             Ok(Message::Finished(Finish::TimedOut)) => {
-                return Err(format!(
-                    "{} 秒で終わりませんでした。",
-                    scan::TIMEOUT.as_secs()
+                let seconds = scan::TIMEOUT.as_secs();
+                return Err(t!(
+                    format!("Did not finish within {seconds} seconds."),
+                    format!("{seconds} 秒で終わりませんでした。")
                 ));
             }
             Ok(Message::Finished(Finish::Cancelled)) | Err(_) => {
-                return Err("コマンドが途中で止まりました。".to_owned());
+                return Err(t!(
+                    "The command stopped early.",
+                    "コマンドが途中で止まりました。"
+                )
+                .to_owned());
             }
         }
     }
@@ -60,11 +65,22 @@ pub fn run(root: &Path, steps: &[Step]) -> bool {
     }
     println!();
     if failures == 0 {
-        println!("{} 手順すべて、想定どおりにクリアできます。", steps.len());
-    } else {
+        let total = steps.len();
         println!(
-            "{} 手順のうち {failures} 手順がクリアできません。",
-            steps.len()
+            "{}",
+            t!(
+                format!("All {total} steps clear as expected."),
+                format!("{total} 手順すべて、想定どおりにクリアできます。")
+            )
+        );
+    } else {
+        let total = steps.len();
+        println!(
+            "{}",
+            t!(
+                format!("{failures} of {total} steps do not clear."),
+                format!("{total} 手順のうち {failures} 手順がクリアできません。")
+            )
         );
     }
     failures == 0

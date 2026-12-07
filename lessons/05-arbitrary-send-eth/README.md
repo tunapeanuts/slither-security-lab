@@ -1,15 +1,17 @@
-# 05 任意の送金先
+# 05 Sending Ether anywhere
 
-`vulnerable.sol` では、誰でも `recipient` に任意のアドレスを渡し、コントラクトの残高を送れる。
-`fixed.sol` は送金先を `owner` に固定し、呼び出し元も `owner` に制限する。
+English | [日本語](README.ja.md)
 
-リポジトリのルートで、`export SOLC_VERSION=0.8.20` を一度実行してから試す。
+In `vulnerable.sol`, anyone can pass any address as `recipient` and send away the contract's balance.
+`fixed.sol` always sends to `owner`, and only `owner` may call it.
+
+From the repository root, run `export SOLC_VERSION=0.8.20` once, then try:
 
 ```sh
 slither lessons/05-arbitrary-send-eth/vulnerable.sol --detect arbitrary-send-eth
 slither lessons/05-arbitrary-send-eth/fixed.sol --detect arbitrary-send-eth
 ```
 
-警告が消えても、送金機能全体の安全性まで証明されたわけではない。
+A warning that goes away does not prove the whole payment logic is safe.
 
-参考: [Functions that send Ether to arbitrary destinations](https://github.com/crytic/slither/wiki/Detector-Documentation#functions-that-send-ether-to-arbitrary-destinations)
+See also: [Functions that send Ether to arbitrary destinations](https://github.com/crytic/slither/wiki/Detector-Documentation#functions-that-send-ether-to-arbitrary-destinations)

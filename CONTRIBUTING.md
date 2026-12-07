@@ -1,24 +1,27 @@
-# Slither Security Lab への貢献
+# Contributing to Slither Security Lab
 
-この Lab を一緒に育ててくれてありがとうございます。
-次のような貢献を歓迎しています。
+English | [日本語](CONTRIBUTING.ja.md)
 
-- 新しい課題（detector）の追加
-- 課題の説明や README の改善、誤字の修正
-- 不具合の報告と修正
-- 使いにくい点の報告
+Thank you for helping this lab grow.
+We welcome contributions such as:
 
-参加する人はみな [行動規範](CODE_OF_CONDUCT.md) を守ってください。
+- New lessons (detectors)
+- Better lesson text and READMEs, and typo fixes
+- Better English and Japanese translations
+- Bug reports and fixes
+- Reports of anything that is hard to use
 
-小さな修正なら、Issue を立てずにプルリクエストを送ってかまいません。
-新しい課題や大きな変更は、先に Issue で相談してもらえると、作業が重なりにくくなります。
+Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-## 開発環境
+Small fixes can go straight to a pull request without an issue.
+For a new lesson or a larger change, please open an issue first so that work does not overlap.
 
-README の「準備」に加えて、Rust 1.88 以降が必要です。
-課題の結果は Slither と solc の版で変わることがあるため、次の版で確かめています。
+## Development environment
 
-| ツール | 版 |
+On top of the Setup section of the README, you need Rust 1.88 or later.
+Lesson results can change with the versions of Slither and solc, so the lessons are checked with these:
+
+| Tool | Version |
 | --- | --- |
 | Python | 3.10 |
 | slither-analyzer | 0.11.6 |
@@ -26,96 +29,106 @@ README の「準備」に加えて、Rust 1.88 以降が必要です。
 | solc-select | 1.2.0 |
 | solc | 0.8.20 |
 
-## 課題を追加する
+## Adding a lesson
 
-課題は「脆弱なコントラクト」と「修正版」の組で、`catalog.json` の 2 手順になります。
-脆弱版では指定の detector が警告を 1 件以上出し、修正版では 0 件になることがクリアの条件です。
+A lesson is a pair of contracts, a vulnerable one and a fixed one, and takes two steps in `catalog.json`.
+The vulnerable step clears when the detector reports at least one warning; the fixed step clears when it reports none.
 
-### 1. detector を選ぶ
+### 1. Pick a detector
 
-`slither --list-detectors` の一覧から、まだ課題にない detector を選びます。
-説明は Lab の中で `help <detector>` と打つか、[Detector Documentation](https://github.com/crytic/slither/wiki/Detector-Documentation) で読めます。
-次のような detector が向いています。
+Pick a detector that has no lesson yet from `slither --list-detectors`.
+Read about it with `help <detector>` inside the lab, or in the [Detector Documentation](https://github.com/crytic/slither/wiki/Detector-Documentation).
+Good candidates:
 
-- 影響度（Impact）が High か Medium で、なぜ危険かを短いコードで示せる
-- 修正の仕方が一つに決まり、修正版で警告が 0 件になる
+- Have High or Medium impact, and the danger can be shown in a short contract
+- Have one clear fix that brings the warnings down to zero
 
-### 2. コントラクトを書く
+### 2. Write the contracts
 
-`lessons/` に、番号と detector 名を付けたディレクトリを作ります。
+Create a directory under `lessons/` named with a number and the detector.
 
 ```text
 lessons/11-<detector>/
-├── README.md
+├── README.md       English
+├── README.ja.md    Japanese
 ├── vulnerable.sol
 └── fixed.sol
 ```
 
-コントラクトは次の決まりに合わせてください。
+Follow these rules for the contracts:
 
-- 先頭に `// SPDX-License-Identifier: AGPL-3.0-only` と `pragma solidity 0.8.20;` を書く
-- 画面左のコード欄に収まるよう、30 行程度まで、1 行 70 文字程度までにする
-- `vulnerable.sol` と `fixed.sol` の差は、問題の箇所だけにする
-- 外部のライブラリには依存しない
+- Start with `// SPDX-License-Identifier: AGPL-3.0-only` and `pragma solidity 0.8.20;`
+- Keep them to about 30 lines of at most about 70 characters, so they fit the code pane
+- Make `vulnerable.sol` and `fixed.sol` differ only where the problem is
+- Do not depend on outside libraries
 
-### 3. README を書く
+### 3. Write the READMEs
 
-既存の課題（たとえば [lessons/06-suicidal/README.md](lessons/06-suicidal/README.md)）と同じ形で書きます。
+Write an English `README.md` and a Japanese `README.ja.md` in the same shape as the existing lessons (for example [lessons/06-suicidal/README.md](lessons/06-suicidal/README.md)).
+Right under the title, link to the other language (`English | [日本語](README.ja.md)` and so on).
 
-1. 何が危険で、修正版で何を変えたか
-2. 通常のシェルで試すコマンド
-3. 補足（警告が消えても安全とは限らない点など）
-4. Detector Documentation の該当箇所へのリンク
+1. What is dangerous, and what the fixed version changes
+2. The commands to try in a regular shell
+3. Caveats, such as a warning going away not proving the code is safe
+4. A link to the detector's section of the Detector Documentation
 
-リンクのアンカーは、`slither --list-detectors-json` の `wiki_url` と同じにしてください。
+Use the same link anchor as `wiki_url` in `slither --list-detectors-json`.
 
-### 4. catalog.json に手順を足す
+If you can only write one of the two languages, say so in the pull request and a maintainer will help with the other.
 
-脆弱版と修正版の 2 手順を、末尾に追加します。
+### 4. Add the steps to catalog.json
+
+Append two steps, one for the vulnerable version and one for the fixed version.
 
 ```json
 {
   "id": "11-<detector>-vulnerable",
   "phase": "challenge",
-  "title": "短い見出し",
-  "instruction": "何を調べるかを 1 文で。",
+  "title": { "en": "Short title", "ja": "短い見出し" },
+  "instruction": {
+    "en": "What to look at, in one sentence.",
+    "ja": "何を調べるかを 1 文で。"
+  },
   "target": "lessons/11-<detector>/vulnerable.sol",
   "solc": "0.8.20",
   "sample": null,
-  "explanation": "警告のどこを読めばよいかを 1〜2 文で。",
+  "explanation": {
+    "en": "Which part of the warning to read, in one or two sentences.",
+    "ja": "警告のどこを読めばよいかを 1〜2 文で。"
+  },
   "detector": "<detector>",
   "expected": "finding"
 }
 ```
 
-| 項目 | 内容 |
+| Field | Meaning |
 | --- | --- |
-| `id` | 一意な名前。進み具合の記録に使うので、公開後は変えない |
-| `phase` | `tutorial`（コマンドの見本あり）か `challenge`（見本なし） |
-| `title` | 画面上部に出る見出し |
-| `instruction` | 課題の説明 |
-| `target` | 解析するファイル。作業場所はこのファイルのディレクトリになる |
-| `solc` | 自動で使う solc の版 |
-| `sample` | 見本のコマンド。`challenge` では `null` |
-| `explanation` | 「読み方」欄に出る、出力の読み方 |
-| `detector` | クリア判定に使う detector |
-| `expected` | `finding`（1 件以上）か `clean`（0 件） |
+| `id` | A unique name. Progress is saved under it, so never change it once published |
+| `phase` | `tutorial` (with a sample command) or `challenge` (without) |
+| `title` | The title at the top of the screen (`en` and `ja`) |
+| `instruction` | What the lesson is about (`en` and `ja`) |
+| `target` | The file to analyze. Commands run in its directory |
+| `solc` | The solc version used automatically |
+| `sample` | A sample command. `null` for `challenge` |
+| `explanation` | How to read the output, shown under "Reading" (`en` and `ja`) |
+| `detector` | The detector the step is graded on |
+| `expected` | `finding` (at least one warning) or `clean` (none) |
 
-### 5. 確かめる
+### 5. Check it
 
-全課題が想定どおりにクリアできるかを確かめます。
+Check that every step clears as expected:
 
 ```sh
 ./lab check
 ```
 
-すべての行に `✔` が付けば成功です。
-最後に `./lab` を開き、追加した課題を実際に解いてみてください。
-コード欄で警告の行に印が付くこと、説明が画面に収まることも確かめます。
+Every line should start with `✔`.
+Then open `./lab --lang en` and `./lab --lang ja` and solve your lesson for real.
+Check that the code pane marks the lines the warning points at, and that the text fits the screen in both languages.
 
-## コードを変更する
+## Changing the code
 
-プルリクエストの前に、次の 3 つを通してください。
+Before opening a pull request, make sure these pass:
 
 ```sh
 cargo fmt --check
@@ -123,27 +136,31 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 ```
 
-主なファイルの役割は次のとおりです。
+Text shown on screen is written in both languages as `t!("English", "日本語")`.
+For formatted text, write `t!(format!(..), format!(..))`.
 
-| ファイル | 役割 |
+The main files:
+
+| File | Role |
 | --- | --- |
-| `src/main.rs` | 画面の状態、キー操作、組み込みコマンド |
-| `src/ui.rs` | 画面の描画 |
-| `src/shell.rs` | プロンプトの行編集と Tab 補完 |
-| `src/scan.rs` | Slither と solc の実行 |
-| `src/grade.rs` | クリアの判定 |
-| `src/output.rs` | 出力の色、折り返し、表の組み直し |
-| `src/code.rs` | Solidity の色付けと、警告が指す行 |
-| `src/docs.rs` | `help <detector>` の説明 |
+| `src/main.rs` | Screen state, key handling and built-in commands |
+| `src/ui.rs` | Drawing the screen |
+| `src/shell.rs` | Line editing and Tab completion at the prompt |
+| `src/scan.rs` | Running Slither and solc |
+| `src/grade.rs` | Deciding whether a step is cleared |
+| `src/output.rs` | Output colors, wrapping and table reflow |
+| `src/code.rs` | Solidity highlighting and the lines a warning points at |
+| `src/docs.rs` | `help <detector>` |
 | `src/check.rs` | `./lab check` |
+| `src/i18n.rs` | Choosing the language, and `t!` |
 
-## プルリクエスト
+## Pull requests
 
-- 1 つのプルリクエストでは 1 つのことを変える
-- 何を変えたか、どう確かめたかを書く
-- 画面が変わる場合は、スクリーンショットがあると助かる
+- Change one thing per pull request
+- Describe what you changed and how you checked it
+- If the screen changes, a screenshot helps
 
-## ライセンス
+## License
 
-貢献したコードや課題は、このリポジトリと同じ [GNU Affero General Public License v3.0](LICENSE)（AGPL-3.0-only）で公開されます。
-Slither と同じライセンスです。
+Your contributions are published under the same [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only) as this repository.
+It is the same license as Slither.

@@ -1,3 +1,5 @@
+#[macro_use]
+mod i18n;
 mod check;
 mod code;
 mod docs;
@@ -76,7 +78,10 @@ impl SourceView {
                 .lines()
                 .map(|line| line.replace('\t', "    "))
                 .collect(),
-            Err(error) => vec![format!("読めません: {error}")],
+            Err(error) => vec![t!(
+                format!("Cannot read: {error}"),
+                format!("読めません: {error}")
+            )],
         };
         let styled = if path.extension().is_some_and(|extension| extension == "sol") {
             code::highlight(&lines)
@@ -314,14 +319,22 @@ impl App {
                 .stdin(std::process::Stdio::null())
                 .output()
                 .map_err(|_| {
-                    "slither が見つかりません。README の「準備」を確認してください。".to_owned()
+                    t!(
+                        "slither was not found. See Setup in the README.",
+                        "slither が見つかりません。README.ja.md の「準備」を確認してください。"
+                    )
+                    .to_owned()
                 })
                 .and_then(|output| {
                     let text = String::from_utf8_lossy(&output.stdout).trim().to_owned();
                     if output.status.success() && !text.is_empty() {
                         Ok(text)
                     } else {
-                        Err("slither --version が失敗しました。".to_owned())
+                        Err(t!(
+                            "slither --version failed.",
+                            "slither --version が失敗しました。"
+                        )
+                        .to_owned())
                     }
                 });
             let _ = tx.send(result);
@@ -426,9 +439,13 @@ impl App {
             } else {
                 " "
             };
-            text.push_str(&format!("  {mark} {:>2}  {}\n", index + 1, step.title));
+            text.push_str(&format!(
+                "  {mark} {:>2}  {}\n",
+                index + 1,
+                step.title.get()
+            ));
         }
-        text.push_str("\nstep N で移動");
+        text.push_str(t!("\nType step N to go there", "\nstep N で移動"));
         text
     }
 
@@ -447,7 +464,11 @@ impl App {
             self.history.push(command.clone());
         }
         let Some(words) = shlex::split(&command) else {
-            self.push(&command, "引用符が閉じられていません。", Status::Error);
+            self.push(
+                &command,
+                t!("Unclosed quote.", "引用符が閉じられていません。"),
+                Status::Error,
+            );
             return;
         };
         let args: Vec<&str> = words.iter().skip(1).map(String::as_str).collect();
@@ -456,10 +477,13 @@ impl App {
                 Some(name) => self.show_doc(&command, name),
                 None if words[0] == "man" => self.push(
                     &command,
-                    "man: detector の名前を指定してください（例: man tx-origin）",
+                    t!(
+                        "man: name a detector (for example: man tx-origin)",
+                        "man: detector の名前を指定してください（例: man tx-origin）"
+                    ),
                     Status::Error,
                 ),
-                None => self.push(&command, shell::HELP, Status::Note),
+                None => self.push(&command, shell::help(), Status::Note),
             },
             "next" | "prev" => {
                 let forward = words[0] == "next";
@@ -472,9 +496,9 @@ impl App {
                     self.go_to_step(target);
                 } else {
                     let message = if forward {
-                        "最後の課題です。"
+                        t!("This is the last step.", "最後の課題です。")
                     } else {
-                        "最初の課題です。"
+                        t!("This is the first step.", "最初の課題です。")
                     };
                     self.push(&command, message, Status::Note);
                 }
@@ -488,8 +512,11 @@ impl App {
                     self.go_to_step(number - 1);
                 }
                 _ => {
-                    let message =
-                        format!("step: 1〜{} の番号を指定してください。", self.steps.len());
+                    let total = self.steps.len();
+                    let message = t!(
+                        format!("step: give a number from 1 to {total}."),
+                        format!("step: 1〜{total} の番号を指定してください。")
+                    );
                     self.push(&command, message, Status::Error);
                 }
             },
@@ -500,7 +527,10 @@ impl App {
                     self.celebration = Some(Instant::now());
                 } else {
                     let left = self.steps.len() - self.passed_count();
-                    let message = format!("trophy: あと {left} 手順で全課題クリアです。");
+                    let message = t!(
+                        format!("trophy: {left} more step(s) to clear them all."),
+                        format!("trophy: あと {left} 手順で全課題クリアです。")
+                    );
                     self.push(&command, message, Status::Note);
                 }
             }
@@ -512,7 +542,7 @@ impl App {
                 if args.is_empty() {
                     self.push(
                         &command,
-                        "cat: ファイル名を指定してください。",
+                        t!("cat: name a file.", "cat: ファイル名を指定してください。"),
                         Status::Error,
                     );
                 }
@@ -530,7 +560,10 @@ impl App {
                 match path {
                     Some(path) if path.is_file() => self.viewer = Some(SourceView::open(path)),
                     Some(_) => {
-                        let message = format!("{}: そのようなファイルはありません。", args[0]);
+                        let message = t!(
+                            format!("{}: no such file.", args[0]),
+                            format!("{}: そのようなファイルはありません。", args[0])
+                        );
                         self.push(&command, message, Status::Error);
                     }
                     None => self.open_viewer(),
@@ -538,7 +571,10 @@ impl App {
             }
             "cd" => self.push(
                 &command,
-                "cd: 作業場所は課題ごとに決まっています。課題は next / prev で移ります。",
+                t!(
+                    "cd: each lesson has its own directory. Use next / prev to move between lessons.",
+                    "cd: 作業場所は課題ごとに決まっています。課題は next / prev で移ります。"
+                ),
                 Status::Error,
             ),
             _ => self.run_external(&command),
@@ -555,8 +591,13 @@ impl App {
             Ok(detector) => (docs::render(detector), Status::Doc),
             Err(similar) => match similar.as_slice() {
                 [] => (
-                    format!(
-                        "{name}: その名前の detector はありません。slither --list-detectors で一覧を表示します。"
+                    t!(
+                        format!(
+                            "{name}: no such detector. slither --list-detectors shows them all."
+                        ),
+                        format!(
+                            "{name}: その名前の detector はありません。slither --list-detectors で一覧を表示します。"
+                        )
                     ),
                     Status::Error,
                 ),
@@ -565,9 +606,15 @@ impl App {
                     (docs::render(detector), Status::Doc)
                 }
                 several => (
-                    format!(
-                        "{name} という detector はありません。近いもの:\n  {}",
-                        several.join("\n  ")
+                    t!(
+                        format!(
+                            "No detector is named {name}. Close matches:\n  {}",
+                            several.join("\n  ")
+                        ),
+                        format!(
+                            "{name} という detector はありません。近いもの:\n  {}",
+                            several.join("\n  ")
+                        )
                     ),
                     Status::Note,
                 ),
@@ -579,7 +626,14 @@ impl App {
         match self.doc_output(name) {
             Some((output, status)) => self.push(command, output, status),
             None => {
-                self.push(command, "detector の説明を読み込んでいます…", Status::Note);
+                self.push(
+                    command,
+                    t!(
+                        "Loading the detector documentation…",
+                        "detector の説明を読み込んでいます…"
+                    ),
+                    Status::Note,
+                );
                 let index = self.entries[self.step].len() - 1;
                 self.pending_docs.push((self.step, index, name.to_owned()));
             }
@@ -591,7 +645,10 @@ impl App {
     fn list_files(&self, arg: &str) -> (String, Status) {
         let Ok(entries) = std::fs::read_dir(self.workdir().join(arg)) else {
             return (
-                format!("ls: {arg}: そのようなディレクトリはありません。"),
+                t!(
+                    format!("ls: {arg}: no such directory."),
+                    format!("ls: {arg}: そのようなディレクトリはありません。")
+                ),
                 Status::Error,
             );
         };
@@ -616,7 +673,11 @@ impl App {
     fn open_viewer(&mut self) {
         match &self.source {
             Some(source) => self.viewer = Some(source.clone()),
-            None => self.notice = Some("この課題にはコードがありません。".to_owned()),
+            None => {
+                self.notice = Some(
+                    t!("This step has no code.", "この課題にはコードがありません。").to_owned(),
+                );
+            }
         }
     }
 
@@ -714,7 +775,10 @@ impl App {
             self.celebration = Some(Instant::now());
         }
         if let Some(error) = save_error {
-            let message = format!("クリアを記録できません: {error}");
+            let message = t!(
+                format!("Cannot save your progress: {error}"),
+                format!("クリアを記録できません: {error}")
+            );
             self.entries[step].push(Entry {
                 command: String::new(),
                 output: message,
@@ -773,7 +837,7 @@ impl App {
 
         match key.code {
             KeyCode::F(2) => return self.open_viewer(),
-            KeyCode::F(1) => return self.push("help", shell::HELP, Status::Note),
+            KeyCode::F(1) => return self.push("help", shell::help(), Status::Note),
             KeyCode::PageUp => return self.page(false),
             KeyCode::PageDown => return self.page(true),
             KeyCode::Up if shift => return self.scroll_by(-1),
@@ -788,7 +852,15 @@ impl App {
                         running.job.cancel();
                     }
                 }
-                _ => self.notice = Some("実行中です。Ctrl+C で止められます。".to_owned()),
+                _ => {
+                    self.notice = Some(
+                        t!(
+                            "Running. Ctrl+C stops it.",
+                            "実行中です。Ctrl+C で止められます。"
+                        )
+                        .to_owned(),
+                    );
+                }
             }
             return;
         }
@@ -803,7 +875,13 @@ impl App {
                 self.history_index = None;
                 self.push(&line, "", Status::Interrupted);
                 if line.is_empty() {
-                    self.notice = Some("終了するには exit か、空の行で Ctrl+D".to_owned());
+                    self.notice = Some(
+                        t!(
+                            "To quit, type exit or press Ctrl+D on an empty line",
+                            "終了するには exit か、空の行で Ctrl+D"
+                        )
+                        .to_owned(),
+                    );
                 }
             }
             KeyCode::Char('d') if ctrl => {
@@ -970,7 +1048,13 @@ fn find_root() -> Result<PathBuf, Box<dyn Error>> {
     cwd.ancestors()
         .find(|path| path.join("catalog.json").is_file())
         .map(Path::to_path_buf)
-        .ok_or_else(|| "catalog.json が見つかりません。リポジトリ内で実行してください。".into())
+        .ok_or_else(|| {
+            t!(
+                "catalog.json was not found. Run this inside the repository.",
+                "catalog.json が見つかりません。リポジトリ内で実行してください。"
+            )
+            .into()
+        })
 }
 
 struct TerminalGuard;
@@ -986,24 +1070,96 @@ impl Drop for TerminalGuard {
     }
 }
 
+const USAGE_EN: &str = "\
+Usage: ./lab [check] [--lang en|ja]
+  ./lab          open the Slither lab in your terminal
+  ./lab check    check that every step clears as expected (for contributors)
+  --lang en|ja   choose the language; by default it follows LANG";
+
+const USAGE_JA: &str = "\
+使い方: ./lab [check] [--lang en|ja]
+  ./lab          Slither の課題をターミナルで開く
+  ./lab check    全課題が想定どおりにクリアできるか確かめる（課題を追加したときに使う）
+  --lang en|ja   表示の言語を選ぶ（指定しなければ LANG に従う）";
+
+/// What the command line asks for.
+#[derive(Debug, PartialEq)]
+enum Mode {
+    Lab,
+    Check,
+    Help,
+}
+
+/// Reads `[check] [--lang en|ja] [-h]` in any order.
+fn parse_args(args: &[String]) -> Result<(Mode, Option<i18n::Lang>), String> {
+    let mut mode = Mode::Lab;
+    let mut lang = None;
+    let mut args = args.iter();
+    while let Some(arg) = args.next() {
+        let value = match arg.as_str() {
+            "check" => {
+                mode = Mode::Check;
+                continue;
+            }
+            "-h" | "--help" => return Ok((Mode::Help, lang)),
+            "--lang" => args.next().map(String::as_str),
+            other => match other.strip_prefix("--lang=") {
+                Some(value) => Some(value),
+                None => return Err(format!("unknown argument: {other}")),
+            },
+        };
+        lang = Some(
+            value
+                .and_then(i18n::Lang::parse)
+                .ok_or("--lang takes en or ja")?,
+        );
+    }
+    Ok((mode, lang))
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let (mode, lang) = match parse_args(&args) {
+        Ok(parsed) => parsed,
+        Err(error) => {
+            eprintln!("{error}\n\n{USAGE_EN}");
+            std::process::exit(2);
+        }
+    };
+    i18n::set(lang.unwrap_or_else(|| i18n::Lang::from_locale(|name| std::env::var(name).ok())));
+    if mode == Mode::Help {
+        println!("{}", t!(USAGE_EN, USAGE_JA));
+        return Ok(());
+    }
     let root = find_root()?;
     let steps: Vec<Step> = serde_json::from_slice(&std::fs::read(root.join("catalog.json"))?)?;
     if steps.is_empty() {
-        return Err("catalog.json に手順がありません。".into());
+        return Err(t!(
+            "catalog.json has no steps.",
+            "catalog.json に手順がありません。"
+        )
+        .into());
     }
     let unique_ids: std::collections::HashSet<_> = steps.iter().map(|step| &step.id).collect();
     if unique_ids.len() != steps.len() || steps.iter().any(|step| step.id.is_empty()) {
-        return Err("catalog.json の id は一意で空でない必要があります。".into());
+        return Err(t!(
+            "Every id in catalog.json must be unique and non-empty.",
+            "catalog.json の id は一意で空でない必要があります。"
+        )
+        .into());
     }
-    if std::env::args().nth(1).as_deref() == Some("check") {
+    if mode == Mode::Check {
         if !check::run(&root, &steps) {
             std::process::exit(1);
         }
         return Ok(());
     }
     if !std::io::stdin().is_terminal() || !std::io::stdout().is_terminal() {
-        return Err("対話的なターミナルで ./lab を実行してください。".into());
+        return Err(t!(
+            "Run ./lab in an interactive terminal.",
+            "対話的なターミナルで ./lab を実行してください。"
+        )
+        .into());
     }
     let progress = progress::load(&root)?;
     let mut app = App::new(root, steps, progress);
@@ -1024,12 +1180,12 @@ mod tests {
         Step {
             id: String::new(),
             phase: Phase::Tutorial,
-            title: String::new(),
-            instruction: String::new(),
+            title: Default::default(),
+            instruction: Default::default(),
             target: None,
             solc: None,
             sample: None,
-            explanation: String::new(),
+            explanation: Default::default(),
             detector: None,
             expected: Expected::Version,
         }
@@ -1103,11 +1259,25 @@ mod tests {
         type_line(&mut app, "python3 -V");
         let entry = app.entries[0].last().unwrap();
         assert_eq!(entry.status, Status::Error);
-        assert!(
-            entry
-                .output
-                .starts_with("python3: コマンドが見つかりません")
+        assert!(entry.output.starts_with("python3: command not found"));
+    }
+
+    #[test]
+    fn arguments_choose_the_mode_and_language() {
+        let args = |list: &[&str]| -> Vec<String> { list.iter().map(|s| s.to_string()).collect() };
+        assert_eq!(parse_args(&args(&[])), Ok((Mode::Lab, None)));
+        assert_eq!(
+            parse_args(&args(&["check", "--lang", "ja"])),
+            Ok((Mode::Check, Some(i18n::Lang::Ja)))
         );
+        assert_eq!(
+            parse_args(&args(&["--lang=en"])),
+            Ok((Mode::Lab, Some(i18n::Lang::En)))
+        );
+        assert_eq!(parse_args(&args(&["-h"])), Ok((Mode::Help, None)));
+        assert!(parse_args(&args(&["--lang", "fr"])).is_err());
+        assert!(parse_args(&args(&["--lang"])).is_err());
+        assert!(parse_args(&args(&["start"])).is_err());
     }
 
     fn detector(check: &str) -> docs::Detector {

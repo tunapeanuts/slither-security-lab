@@ -5,7 +5,11 @@ use std::path::Path;
 pub fn evaluate(step: &Step, root: &Path, input: &str, result: &RunResult) -> Result<(), String> {
     let parsed = parse_command(input)?;
     if parsed.program != "slither" {
-        return Err("Slither のコマンドを実行してください。".to_owned());
+        return Err(t!(
+            "Run a slither command.",
+            "Slither のコマンドを実行してください。"
+        )
+        .to_owned());
     }
     if step.expected == Expected::Version {
         return if parsed.args == ["--version"]
@@ -14,7 +18,11 @@ pub fn evaluate(step: &Step, root: &Path, input: &str, result: &RunResult) -> Re
         {
             Ok(())
         } else {
-            Err("slither --version の出力を確認してください。".to_owned())
+            Err(t!(
+                "Check the output of slither --version.",
+                "slither --version の出力を確認してください。"
+            )
+            .to_owned())
         };
     }
     if step.expected == Expected::Detectors {
@@ -25,18 +33,24 @@ pub fn evaluate(step: &Step, root: &Path, input: &str, result: &RunResult) -> Re
         {
             Ok(())
         } else {
-            Err("slither --list-detectors の一覧を確認してください。".to_owned())
+            Err(t!(
+                "Check the list from slither --list-detectors.",
+                "slither --list-detectors の一覧を確認してください。"
+            )
+            .to_owned())
         };
     }
 
-    let target = step
-        .target
-        .as_deref()
-        .ok_or("課題の対象ファイルが未設定です。")?;
-    let target_path = root
-        .join(target)
-        .canonicalize()
-        .map_err(|error| format!("対象ファイルを読めません: {error}"))?;
+    let target = step.target.as_deref().ok_or(t!(
+        "This step has no target file.",
+        "課題の対象ファイルが未設定です。"
+    ))?;
+    let target_path = root.join(target).canonicalize().map_err(|error| {
+        t!(
+            format!("Cannot read the target file: {error}"),
+            format!("対象ファイルを読めません: {error}")
+        )
+    })?;
     let workdir = root.join(Path::new(target).parent().unwrap_or(Path::new(".")));
     let input_path = parsed
         .args
@@ -48,10 +62,16 @@ pub fn evaluate(step: &Step, root: &Path, input: &str, result: &RunResult) -> Re
             .file_name()
             .and_then(|name| name.to_str())
             .unwrap_or(target);
-        return Err(format!("この手順では {filename} を解析します。"));
+        return Err(t!(
+            format!("This step analyzes {filename}."),
+            format!("この手順では {filename} を解析します。")
+        ));
     }
 
-    let detector = step.detector.as_deref().ok_or("detector が未設定です。")?;
+    let detector = step
+        .detector
+        .as_deref()
+        .ok_or(t!("This step has no detector.", "detector が未設定です。"))?;
     let mut selected = None;
     let mut args = parsed.args.iter();
     while let Some(arg) = args.next() {
@@ -62,7 +82,10 @@ pub fn evaluate(step: &Step, root: &Path, input: &str, result: &RunResult) -> Re
         }
     }
     if selected != Some(detector) {
-        return Err(format!("--detect {detector} を指定してください。"));
+        return Err(t!(
+            format!("Pass --detect {detector}."),
+            format!("--detect {detector} を指定してください。")
+        ));
     }
 
     let count = result
@@ -76,19 +99,29 @@ pub fn evaluate(step: &Step, root: &Path, input: &str, result: &RunResult) -> Re
         })
         .ok_or_else(|| {
             if result.output.contains("is not a detector") {
-                format!("{detector} という detector がありません。Slither が古い可能性があります（slither --version）。")
+                t!(
+                    format!("There is no detector named {detector}. Your Slither may be too old (slither --version)."),
+                    format!("{detector} という detector がありません。Slither が古い可能性があります（slither --version）。")
+                )
             } else {
-                "解析件数を確認できません。出力を確認してください。".to_owned()
+                t!(
+                    "Cannot find the number of results. Check the output.",
+                    "解析件数を確認できません。出力を確認してください。"
+                )
+                .to_owned()
             }
         })?;
     match step.expected {
         Expected::Finding if count > 0 => Ok(()),
         Expected::Clean if count == 0 => Ok(()),
-        Expected::Finding => {
-            Err("警告が 0 件です。対象コードと detector を確認してください。".to_owned())
-        }
-        Expected::Clean => Err(format!(
-            "警告が {count} 件あります。0 件になる解析が必要です。"
+        Expected::Finding => Err(t!(
+            "No results. Check the target file and the detector.",
+            "警告が 0 件です。対象コードと detector を確認してください。"
+        )
+        .to_owned()),
+        Expected::Clean => Err(t!(
+            format!("{count} result(s) found. This step needs 0."),
+            format!("警告が {count} 件あります。0 件になる解析が必要です。")
         )),
         Expected::Version | Expected::Detectors => unreachable!(),
     }
@@ -103,12 +136,12 @@ mod tests {
         Step {
             id: "01-tx-origin-vulnerable".to_owned(),
             phase: Phase::Tutorial,
-            title: String::new(),
-            instruction: String::new(),
+            title: Default::default(),
+            instruction: Default::default(),
             target: Some("lessons/01-tx-origin/vulnerable.sol".to_owned()),
             solc: Some("0.8.20".to_owned()),
             sample: None,
-            explanation: String::new(),
+            explanation: Default::default(),
             detector: Some("tx-origin".to_owned()),
             expected,
         }
@@ -154,7 +187,7 @@ mod tests {
         };
         let command = "slither vulnerable.sol --detect tx-origin";
         let error = evaluate(&step(Expected::Finding), root, command, &traceback).unwrap_err();
-        assert!(error.contains("Slither が古い可能性"), "{error}");
+        assert!(error.contains("may be too old"), "{error}");
     }
 
     #[test]

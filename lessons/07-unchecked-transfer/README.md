@@ -1,15 +1,17 @@
-# 07 トークン送金の戻り値
+# 07 The return value of a token transfer
 
-ERC20 の `transfer` は失敗を `false` で返すトークンがある。`vulnerable.sol` は戻り値を捨てるので、送金に失敗してもクレジットだけが消える。
-`fixed.sol` は `require` で戻り値を確かめる。
+English | [日本語](README.ja.md)
 
-リポジトリのルートで、`export SOLC_VERSION=0.8.20` を一度実行してから試す。
+Some ERC20 tokens report a failed `transfer` by returning `false`. `vulnerable.sol` throws that value away, so a failed transfer still wipes the credit.
+`fixed.sol` checks the return value with `require`.
+
+From the repository root, run `export SOLC_VERSION=0.8.20` once, then try:
 
 ```sh
 slither lessons/07-unchecked-transfer/vulnerable.sol --detect unchecked-transfer
 slither lessons/07-unchecked-transfer/fixed.sol --detect unchecked-transfer
 ```
 
-戻り値を返さない古いトークンもあるため、実際には OpenZeppelin の `SafeERC20` を使うことが多い。
+Some older tokens return nothing at all, so real code often uses OpenZeppelin's `SafeERC20`.
 
-参考: [Unchecked tokens transfer](https://github.com/crytic/slither/wiki/Detector-Documentation#unchecked-transfer)
+See also: [Unchecked tokens transfer](https://github.com/crytic/slither/wiki/Detector-Documentation#unchecked-transfer)

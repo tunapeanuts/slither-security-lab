@@ -1,21 +1,23 @@
 ---
-name: 課題の提案
-about: 新しい detector の課題を提案する
+name: Lesson idea
+about: Suggest a lesson for a new detector
 labels: lesson
 ---
 
-## detector
+<!-- English or Japanese is fine. 日本語で書いてもかまいません。 -->
 
-<!-- slither --list-detectors の Check 名。例: weak-prng -->
+## Detector
 
-## 脆弱なコードの例
+<!-- The Check name from slither --list-detectors, for example: weak-prng -->
 
-<!-- 何が危険か。短いコードがあると助かります -->
+## Vulnerable code
 
-## 修正の方針
+<!-- What is dangerous. A short contract helps -->
 
-<!-- 修正版で何を変えると警告が 0 件になるか -->
+## How to fix it
 
-## 自分で作りますか
+<!-- What the fixed version changes to bring the warnings down to zero -->
 
-- [ ] プルリクエストを送るつもりです（手順は CONTRIBUTING.md）
+## Will you build it?
+
+- [ ] I plan to send a pull request (see CONTRIBUTING.md)

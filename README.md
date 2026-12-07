@@ -1,28 +1,32 @@
 # Slither Security Lab
 
-Slither のコマンドを自分で入力し、出力を読むためのターミナル教材。
-Ratatui で、課題の説明、コード、シェルと同じ感覚で使えるターミナルを一つの画面に並べる。
-全22手順のうち、最初の4手順がチュートリアルで、その後はコマンドの見本がない課題になる。
-10 個の detector について、脆弱なコントラクトと修正版を解析して比べる。
+English | [日本語](README.ja.md)
 
-| 課題 | detector | 影響度 | 内容 |
+![The Slither Security Lab opening screen. The SLITHER and SECURITY LAB logos sweep in from the left, followed by your progress and the installed slither version](docs/images/opening.gif)
+
+A terminal lab for learning [Slither](https://github.com/crytic/slither) by typing its commands yourself and reading what comes back.
+Built with Ratatui, it puts the lesson, the code and a terminal that works like your shell on one screen.
+There are 22 steps: the first 4 are a tutorial, and the rest are lessons with no sample command.
+Across 10 detectors, you analyze a vulnerable contract and its fixed version and compare the results.
+
+| Lesson | Detector | Impact | What goes wrong |
 | --- | --- | --- | --- |
-| 01 | `tx-origin` | Medium | `tx.origin` で権限を確かめる |
-| 02 | `unchecked-lowlevel` | Medium | 低水準 `call` の戻り値を捨てる |
-| 03 | `reentrancy-eth` | High | 送金の後に残高を更新する |
-| 04 | `controlled-delegatecall` | High | 呼び出し元が `delegatecall` の先を選べる |
-| 05 | `arbitrary-send-eth` | High | 呼び出し元が送金先を選べる |
-| 06 | `suicidal` | High | 誰でも `selfdestruct` できる |
-| 07 | `unchecked-transfer` | High | トークン送金の戻り値を捨てる |
-| 08 | `weak-prng` | High | `block.timestamp` で抽選する |
-| 09 | `incorrect-equality` | Medium | 残高を `==` で比べる |
-| 10 | `locked-ether` | Medium | 受け取った Ether を引き出せない |
+| 01 | `tx-origin` | Medium | Authorization with `tx.origin` |
+| 02 | `unchecked-lowlevel` | Medium | The return value of a low-level `call` is ignored |
+| 03 | `reentrancy-eth` | High | The balance is updated after sending Ether |
+| 04 | `controlled-delegatecall` | High | The caller chooses the `delegatecall` target |
+| 05 | `arbitrary-send-eth` | High | The caller chooses where Ether goes |
+| 06 | `suicidal` | High | Anyone can `selfdestruct` the contract |
+| 07 | `unchecked-transfer` | High | The return value of a token transfer is ignored |
+| 08 | `weak-prng` | High | A draw based on `block.timestamp` |
+| 09 | `incorrect-equality` | Medium | A balance compared with `==` |
+| 10 | `locked-ether` | Medium | Ether that can never be withdrawn |
 
-全課題をクリアすると達成画面が開く。後から `trophy` で開き直せる。
+Clear every step and an all-clear page opens. You can bring it back later with `trophy`.
 
-## 準備
+## Setup
 
-Rust 1.88 以降、Python 3.10 以降、Slither 0.11 以降、`solc-select` が必要。
+You need Rust 1.88 or later, Python 3.10 or later, Slither 0.11 or later, and `solc-select`.
 
 ```sh
 python3 -m pip install --user -U slither-analyzer solc-select
@@ -30,11 +34,11 @@ solc-select install 0.8.20
 slither --version
 ```
 
-`slither` が見つからない場合は `~/.local/bin` を `PATH` に加える。
-古い Slither では detector の名前が違い（例: `arbitrary-send-eth` は以前 `arbitrary-send`）、課題をクリアできないことがある。オープニングに警告が出たら、上の `-U` 付きのコマンドで更新する。
-`solc-select use` で全体のコンパイラを切り替える必要はない。
+If `slither` is not found, add `~/.local/bin` to your `PATH`.
+Older versions of Slither name some detectors differently, so some steps may not clear. If the opening screen shows a warning, update with the `-U` command above.
+You do not need `solc-select use` to switch your global compiler.
 
-## 起動
+## Run
 
 ```sh
 git clone https://github.com/tunapeanuts/slither-security-lab.git
@@ -42,95 +46,103 @@ cd slither-security-lab
 ./lab
 ```
 
-初回は Cargo が TUI をビルドする。
-起動するとオープニングに進み具合と `slither --version` の確認結果が出る。Enter で前回の続きから始まる。
-60 列 × 16 行以上のターミナルで使う。100 列以上あると、コードとターミナルが左右に並ぶ。
+The first run builds the TUI with Cargo.
+The opening screen shows your progress and checks `slither --version`. Press Enter to pick up where you left off.
+Use a terminal of at least 60 columns × 16 rows. From 100 columns on, the code and the terminal sit side by side.
 
-画面の上から順に、課題の見出しと進み具合、課題の説明とクリア条件、コードとターミナル、ステータスバーが並ぶ。
-ターミナルは普段のシェルと同じように使う。`$` の後にコマンドを打って Enter で実行すると、出力が下に流れ、終わると次の `$` が出る。
-作業場所は表示中の課題のディレクトリなので、`slither vulnerable.sol --detect tx-origin` のようにファイル名だけで指定できる。
-Solidity コンパイラのバージョンも課題ごとに自動で設定され、ターミナルの枠の右上に表示される。
-Slither の出力は色付きのまま表示し、`--list-detectors` の表は画面幅に合わせて組み直す。
+The language follows `LANG` (or `LC_ALL` / `LC_MESSAGES` when set): Japanese when it starts with `ja`, English otherwise.
+To choose regardless of `LANG`, pass `--lang`.
 
-脆弱な例は指定 detector の警告1件以上、修正版は警告0件でクリアになる。
-対象ファイルと detector も確認するため、別のファイルの解析結果ではクリアにならない。
-クリアすると `✔ クリア` と出るので、`next` で次の課題へ進む。
-「tx-origin って何？」と思ったら `help tx-origin` と打つ。説明、攻撃シナリオのコード、対策、Wiki の URL が出る。
-説明はインストール済みの Slither が持つ文書（`slither --list-detectors-json`）から読むので、オフラインでも使え、Slither の版とも一致する。
-警告が指す行は左のコードに印が付く。`●` が問題の文、`│` がその関数の範囲を示す。
-クリア記録は `.slither-lab-state.json` に保存され、再起動時には最初の未クリア課題から再開する。
+```sh
+./lab --lang ja
+```
 
-### コマンド
+![Lesson 7, "Look for reentrancy". On the left, the code of vulnerable.sol with the lines the warning points at; on the right, the output of slither vulnerable.sol --detect reentrancy-eth and the cleared message](docs/images/lab.png)
 
-| コマンド | 操作 |
+From top to bottom: the step title and your progress, the lesson and what clears it, the code and the terminal, and a status bar.
+Use the terminal as you would your shell. Type a command after `$` and press Enter; the output scrolls by, and a new `$` appears when it is done.
+Commands run in the current lesson's directory, so a file name is enough: `slither vulnerable.sol --detect tx-origin`.
+The Solidity compiler version is set for each lesson too, and shown at the top right of the terminal pane.
+Slither's colors are kept, and the `--list-detectors` table is reflowed to fit the screen.
+
+A vulnerable example clears with at least one warning from the given detector, and its fixed version clears with none.
+The target file and detector are checked as well, so analyzing a different file does not count.
+When you clear a step you see `✔ Cleared`; type `next` to move on.
+Wondering what tx-origin is? Type `help tx-origin` for the description, an exploit scenario with code, the recommendation and the wiki link.
+This text comes from the documentation built into your installed Slither (`slither --list-detectors-json`), so it works offline and always matches your version.
+The lines a warning points at are marked in the code on the left: `●` is the statement at fault, `│` is the extent of its function.
+Your progress is saved in `.slither-lab-state.json`, and the lab reopens at the first step you have not cleared.
+
+### Commands
+
+| Command | What it does |
 | --- | --- |
-| `slither …` / `solc …` | 実行する。`SOLC_VERSION=… slither …` で別のコンパイラも試せる |
-| `next` / `prev` | 次 / 前の課題へ |
-| `steps` / `step N` | 課題の一覧 / N 番目の課題へ |
-| `ls` / `cat FILE` | ファイルの一覧 / 中身を表示 |
-| `less [FILE]` | コードを全画面で読む（`F2` でも開く） |
-| `clear` | 表示を消す（`Ctrl+L`） |
-| `trophy` | 全課題クリア後の達成画面を開く |
-| `help` | コマンドとキーの一覧 |
-| `help DETECTOR` / `man DETECTOR` | detector の公式の説明（Slither の Wiki と同じ文面）。名前の一部でも探せる |
-| `exit` | 終了（空の行で `Ctrl+D`） |
+| `slither …` / `solc …` | Run it. `SOLC_VERSION=… slither …` tries another compiler |
+| `next` / `prev` | Next / previous step |
+| `steps` / `step N` | List the steps / go to step N |
+| `ls` / `cat FILE` | List files / print a file |
+| `less [FILE]` | Read the code full screen (also `F2`) |
+| `clear` | Clear the screen (`Ctrl+L`) |
+| `trophy` | Open the all-clear page once every step is cleared |
+| `help` | List commands and keys |
+| `help DETECTOR` / `man DETECTOR` | The official documentation of a detector, as on the Slither wiki. Part of a name is enough |
+| `exit` | Quit (`Ctrl+D` on an empty line) |
 
-### キー
+### Keys
 
-プロンプトのキーは bash などの readline に合わせている。
+The prompt uses the same keys as readline in bash and other shells.
 
-| キー | 操作 |
+| Key | What it does |
 | --- | --- |
-| `Tab` | コマンド、ファイル名、`--` オプション、`--detect` や `help` の後の detector 名を補完。候補が複数なら一覧を出す |
-| `↑` / `↓`、`Ctrl+P` / `Ctrl+N` | 履歴 |
-| `←` / `→`、`Ctrl+B` / `Ctrl+F` | カーソル移動 |
-| `Ctrl+←` / `Ctrl+→`、`Alt+B` / `Alt+F` | 単語単位で移動 |
-| `Home` / `End`、`Ctrl+A` / `Ctrl+E` | 行頭 / 行末 |
-| `Ctrl+U` / `Ctrl+K` / `Ctrl+W` | カーソルより前を消す / 後ろを消す / 直前の単語を消す |
-| `Ctrl+C` | 入力中の行を取り消す。実行中ならコマンドを止める |
-| `Ctrl+D` | 空の行なら終了 |
-| `Ctrl+L` | 表示を消す |
-| `PageUp` / `PageDown`、`Shift+↑` / `Shift+↓`、ホイール | 出力をさかのぼる。文字を打つと最下行へ戻る |
-| `F2` | コードを全画面で読む |
+| `Tab` | Complete commands, file names, `--` options, and detector names after `--detect` or `help`. Lists the candidates when there are several |
+| `↑` / `↓`, `Ctrl+P` / `Ctrl+N` | History |
+| `←` / `→`, `Ctrl+B` / `Ctrl+F` | Move the cursor |
+| `Ctrl+←` / `Ctrl+→`, `Alt+B` / `Alt+F` | Move by word |
+| `Home` / `End`, `Ctrl+A` / `Ctrl+E` | Start / end of line |
+| `Ctrl+U` / `Ctrl+K` / `Ctrl+W` | Delete before the cursor / after it / the previous word |
+| `Ctrl+C` | Discard the line, or stop the running command |
+| `Ctrl+D` | Quit on an empty line |
+| `Ctrl+L` | Clear the screen |
+| `PageUp` / `PageDown`, `Shift+↑` / `Shift+↓`, mouse wheel | Scroll back through the output. Typing jumps back to the bottom |
+| `F2` | Read the code full screen |
 
-`Esc` では終了しない。
-マウスのホイールを使うため、文字を選んでコピーするときは `Shift` を押しながらドラッグする。
-VS Code の統合ターミナルでは `F1` や `Ctrl+P` を VS Code 自身が受け取るため、`help` と `↑` を使う。
+`Esc` does not quit.
+The lab uses the mouse wheel, so hold `Shift` while dragging to select and copy text.
+In the VS Code integrated terminal, VS Code takes `F1` and `Ctrl+P` for itself; use `help` and `↑` instead.
 
-全画面のコード表示は less と同じキーで動く。
+The full-screen code view uses the same keys as less.
 
-| キー | 操作 |
+| Key | What it does |
 | --- | --- |
-| `j` / `k`、`↑` / `↓` | 1 行移動 |
-| `Space` / `b`、`PageDown` / `PageUp` | 1 ページ移動 |
-| `g` / `G` | 先頭 / 末尾 |
-| `h` / `l`、`←` / `→` | 横に移動 |
-| `n` / `N` | 警告が指す次 / 前の行へ |
-| `Tab` | `vulnerable.sol` と `fixed.sol` を切り替え |
-| `q`、`Esc`、`F2` | 戻る |
+| `j` / `k`, `↑` / `↓` | One line |
+| `Space` / `b`, `PageDown` / `PageUp` | One page |
+| `g` / `G` | Top / end |
+| `h` / `l`, `←` / `→` | Sideways |
+| `n` / `N` | Next / previous line a warning points at |
+| `Tab` | Switch between `vulnerable.sol` and `fixed.sol` |
+| `q`, `Esc`, `F2` | Back |
 
-外部のコマンドとして実行できるのは `slither` と `solc` だけで、パイプとリダイレクトは扱わない。
-180 秒たっても終わらないコマンドは自動で止まる。
-Slither は警告を検出したときにも終了コード `1` を返すことがあるので、本文の警告と件数を読む。
+Only `slither` and `solc` run as external commands, and pipes and redirections are not supported.
+A command that runs longer than 180 seconds is stopped.
+Slither may exit with `1` when it finds something, so read the warnings and the result count rather than the exit code.
 
-TUI を使わず通常のシェルで課題を試す場合は、最初に `export SOLC_VERSION=0.8.20` を一度実行する。
+To try the lessons in a regular shell instead, run `export SOLC_VERSION=0.8.20` once first. Each lesson's README walks through the commands.
 
-## 貢献
+## Contributing
 
-新しい課題、説明の改善、不具合の報告を歓迎しています。
-課題の足し方、確かめ方、プルリクエストの流れは [CONTRIBUTING.md](CONTRIBUTING.md) にまとめてある。
-参加するときは [行動規範](CODE_OF_CONDUCT.md) を守ってほしい。
-課題を追加・変更したら、全課題が想定どおりにクリアできるかを次のコマンドで確かめる。
+New lessons, better explanations and bug reports are all welcome.
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how to add a lesson, how to check it and how pull requests work.
+Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+After adding or changing a lesson, check that every step still clears as expected:
 
 ```sh
 ./lab check
 ```
 
-## ライセンス
+## License
 
 Copyright (C) 2026 Slither Security Lab contributors
 
-[GNU Affero General Public License v3.0](LICENSE)（AGPL-3.0-only）。
-解析に使う [Slither](https://github.com/crytic/slither) と同じライセンスにしている。
-このプログラムはフリーソフトウェアで、AGPLv3 の条件のもとで再配布と改変ができる。
-有用であることを願って配布するが、無保証である。詳しくは [LICENSE](LICENSE) を読むこと。
+[GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only), the same license as [Slither](https://github.com/crytic/slither), which this lab runs.
+This program is free software: you can redistribute it and/or modify it under the terms of the AGPLv3.
+It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY. See [LICENSE](LICENSE) for details.

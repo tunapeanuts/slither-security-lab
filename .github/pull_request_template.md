@@ -1,9 +1,11 @@
-## 変更の内容
+<!-- English or Japanese is fine. 日本語で書いてもかまいません。 -->
 
-<!-- 何を、なぜ変えたか -->
+## What changed
 
-## 確かめたこと
+<!-- What you changed, and why -->
 
-- [ ] `./lab check` がすべて ✔ になる（課題を変えた場合）
-- [ ] `cargo fmt --check`、`cargo clippy --locked --all-targets -- -D warnings`、`cargo test --locked` が通る
-- [ ] `./lab` を開いて、変えた画面や課題を実際に操作した
+## How you checked it
+
+- [ ] `./lab check` shows ✔ on every line (if you changed a lesson)
+- [ ] `cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings` and `cargo test --locked` pass
+- [ ] I opened `./lab --lang en` and `./lab --lang ja` and tried the changed screen or lesson

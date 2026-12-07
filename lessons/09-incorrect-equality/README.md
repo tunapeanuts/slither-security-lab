@@ -1,15 +1,17 @@
-# 09 残高の厳密な比較
+# 09 Comparing a balance exactly
 
-`vulnerable.sol` は残高がちょうど `GOAL` になったときだけ達成とする。Ether は `selfdestruct` などで強制的に送り込めるので、残高を `GOAL` からずらされると二度と達成にならない。
-`fixed.sol` は `>=` で比べる。
+English | [日本語](README.ja.md)
 
-リポジトリのルートで、`export SOLC_VERSION=0.8.20` を一度実行してから試す。
+`vulnerable.sol` only succeeds when the balance is exactly `GOAL`. Ether can be forced into a contract, for example with `selfdestruct`, so once the balance is pushed off `GOAL` the goal can never be reached.
+`fixed.sol` compares with `>=`.
+
+From the repository root, run `export SOLC_VERSION=0.8.20` once, then try:
 
 ```sh
 slither lessons/09-incorrect-equality/vulnerable.sol --detect incorrect-equality
 slither lessons/09-incorrect-equality/fixed.sol --detect incorrect-equality
 ```
 
-残高やトークン量を `==` で比べる条件は、攻撃者が値をずらすだけで止められる。
+A condition that compares a balance or token amount with `==` can be blocked just by nudging the value.
 
-参考: [Dangerous strict equalities](https://github.com/crytic/slither/wiki/Detector-Documentation#dangerous-strict-equalities)
+See also: [Dangerous strict equalities](https://github.com/crytic/slither/wiki/Detector-Documentation#dangerous-strict-equalities)

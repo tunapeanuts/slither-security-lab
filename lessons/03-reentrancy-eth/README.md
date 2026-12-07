@@ -1,28 +1,30 @@
-# 03 警告の根拠をコードで追う
+# 03 Follow the warning into the code
 
-`withdraw` は Ether を送った後で残高をゼロにする。
-送金先がコントラクトなら、残高を消す前に `withdraw` を再度呼べる可能性がある。
+English | [日本語](README.ja.md)
 
-## 操作
+`withdraw` sends Ether and only then sets the balance to zero.
+If the recipient is a contract, it may call `withdraw` again before the balance is cleared.
 
-リポジトリのルートで実行する。
+## Steps
+
+Run this from the repository root.
 
 ```sh
 export SOLC_VERSION=0.8.20
 slither lessons/03-reentrancy-eth/vulnerable.sol --detect reentrancy-eth
 ```
 
-シェルから直接試す場合は、この `export` を最初に一度実行する。`./lab` では課題に合わせて自動設定される。
+When you try the commands in your own shell, run the `export` once first. `./lab` sets it for each lesson.
 
-警告に表示される外部呼び出しと、呼び出し後に書き込まれる状態変数をコード上で確認する。
-`fixed.sol` では残高を先に更新する。
-後続の送金が失敗すると `require` により処理全体が revert する。
+Find, in the code, the external call the warning names and the state variable written after it.
+`fixed.sol` updates the balance first.
+If the transfer that follows fails, `require` reverts the whole call.
 
 ```sh
 slither lessons/03-reentrancy-eth/fixed.sol --detect reentrancy-eth
 ```
 
-静的解析の警告だけで攻撃の成立は確定しない。
-必要に応じてテストや手作業で呼び出し経路を確かめる。
+A static analysis warning alone does not prove an attack works.
+Confirm the call path with tests or by hand when it matters.
 
-参考: [Detector Documentation](https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-1)
+See also: [Detector Documentation](https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-1)

@@ -40,7 +40,7 @@ fn pane(title: Line<'static>, border: Color) -> Block<'static> {
         .title_top(title)
 }
 
-/// Key hints such as "help 使い方", with the key in bold.
+/// Key hints such as "help commands", with the key in bold.
 fn hints(pairs: &[(&str, &str)]) -> Vec<Span<'static>> {
     let mut spans = Vec::new();
     for (index, (key, label)) in pairs.iter().enumerate() {
@@ -61,9 +61,14 @@ pub fn draw(frame: &mut Frame, app: &App) {
     let area = frame.area();
     app.code_area.set(None);
     if area.width < MIN_WIDTH || area.height < MIN_HEIGHT {
-        let message = format!(
-            "ターミナルを {MIN_WIDTH}×{MIN_HEIGHT} 以上に広げてください（いまは {}×{}）\nCtrl+D で終了",
-            area.width, area.height
+        let (width, height) = (area.width, area.height);
+        let message = t!(
+            format!(
+                "Make the terminal at least {MIN_WIDTH}×{MIN_HEIGHT} (now {width}×{height})\nCtrl+D quits"
+            ),
+            format!(
+                "ターミナルを {MIN_WIDTH}×{MIN_HEIGHT} 以上に広げてください（いまは {width}×{height}）\nCtrl+D で終了"
+            )
         );
         let middle = Rect::new(
             area.x,
@@ -200,8 +205,8 @@ fn draw_header(frame: &mut Frame, app: &App, area: Rect) {
     let check = app.passed[app.step].then(|| Span::styled("  ✔", fg(Color::Green)));
     let fixed = badge.width() + phase.width() + check.as_ref().map_or(0, Span::width);
     let full = progress_spans(app, true);
-    let fits =
-        fixed + step.title.width() + 1 + usize::from(spans_width(&full)) <= usize::from(area.width);
+    let fits = fixed + step.title.get().width() + 1 + usize::from(spans_width(&full))
+        <= usize::from(area.width);
     let progress = if fits {
         full
     } else {
@@ -217,7 +222,7 @@ fn draw_header(frame: &mut Frame, app: &App, area: Rect) {
     let mut title = vec![
         badge,
         phase,
-        Span::styled(truncate(&step.title, room), bold()),
+        Span::styled(truncate(step.title.get(), room), bold()),
     ];
     title.extend(check);
     frame.render_widget(Paragraph::new(Line::from(title)), left);
@@ -227,10 +232,20 @@ fn draw_header(frame: &mut Frame, app: &App, area: Rect) {
 fn goal(step: &Step) -> String {
     let detector = step.detector.as_deref().unwrap_or("detector");
     match step.expected {
-        Expected::Version => "slither のバージョンを表示する".to_owned(),
-        Expected::Detectors => "detector の一覧を表示する".to_owned(),
-        Expected::Finding => format!("{detector} の警告を 1 件以上出す"),
-        Expected::Clean => format!("{detector} の警告が 0 件になることを確かめる"),
+        Expected::Version => t!(
+            "Print the Slither version",
+            "slither のバージョンを表示する"
+        )
+        .to_owned(),
+        Expected::Detectors => t!("List the detectors", "detector の一覧を表示する").to_owned(),
+        Expected::Finding => t!(
+            format!("Get at least one {detector} result"),
+            format!("{detector} の警告を 1 件以上出す")
+        ),
+        Expected::Clean => t!(
+            format!("Confirm that {detector} finds nothing"),
+            format!("{detector} の警告が 0 件になることを確かめる")
+        ),
     }
 }
 
@@ -240,16 +255,18 @@ fn labeled(label: &str, text: &str, style: Style, width: usize) -> Vec<Line<'sta
 }
 
 fn labeled_segments(label: &str, segments: &[(&str, Style)], width: usize) -> Vec<Line<'static>> {
-    const LABEL: usize = 8;
-    wrap(segments, width.saturating_sub(LABEL), None)
-        .0
+    let label_width: usize = t!(9, 8);
+    output::wrap_prose(segments, width.saturating_sub(label_width))
         .into_iter()
         .enumerate()
         .map(|(index, row)| {
             let head = if index == 0 {
-                format!("{label}{}", " ".repeat(LABEL.saturating_sub(label.width())))
+                format!(
+                    "{label}{}",
+                    " ".repeat(label_width.saturating_sub(label.width()))
+                )
             } else {
-                " ".repeat(LABEL)
+                " ".repeat(label_width)
             };
             let mut spans = vec![Span::styled(head, fg(DIM))];
             spans.extend(row.spans);
@@ -261,37 +278,50 @@ fn labeled_segments(label: &str, segments: &[(&str, Style)], width: usize) -> Ve
 fn guide_lines(app: &App, width: usize) -> Vec<Line<'static>> {
     let step = app.current();
     let mut lines = Vec::new();
-    for line in step.instruction.lines() {
-        lines.extend(wrap_plain(line, Style::default(), width));
+    for line in step.instruction.get().lines() {
+        lines.extend(output::wrap_prose(&[(line, Style::default())], width));
     }
     let goal_style = if app.passed[app.step] {
         fg(Color::Green).add_modifier(Modifier::BOLD)
     } else {
         bold()
     };
-    lines.extend(labeled("目標", &goal(step), goal_style, width));
+    lines.extend(labeled(t!("Goal", "目標"), &goal(step), goal_style, width));
     let help = match (&step.detector, step.expected) {
         (Some(detector), _) => Some(format!("help {detector}")),
-        (None, Expected::Detectors) => Some("help <Check の名前>".to_owned()),
+        (None, Expected::Detectors) => {
+            Some(t!("help <check name>", "help <Check の名前>").to_owned())
+        }
         _ => None,
     };
     if let Some(help) = help {
         lines.extend(labeled_segments(
-            "詳しく",
+            t!("Docs", "詳しく"),
             &[
                 (&help, fg(ACCENT)),
-                (" で detector の公式の説明を読む", fg(DIM)),
+                (
+                    t!(
+                        " shows the official documentation",
+                        " で detector の公式の説明を読む"
+                    ),
+                    fg(DIM),
+                ),
             ],
             width,
         ));
     }
     if let Some(sample) = &step.sample {
-        lines.extend(labeled("例", &format!("$ {sample}"), fg(ACCENT), width));
-    }
-    if !step.explanation.is_empty() {
         lines.extend(labeled(
-            "読み方",
-            &step.explanation,
+            t!("Try", "例"),
+            &format!("$ {sample}"),
+            fg(ACCENT),
+            width,
+        ));
+    }
+    if !step.explanation.get().is_empty() {
+        lines.extend(labeled(
+            t!("Reading", "読み方"),
+            step.explanation.get(),
             Style::default(),
             width,
         ));
@@ -379,9 +409,9 @@ fn draw_code_pane(frame: &mut Frame, app: &App, source: &SourceView, area: Rect)
         Span::raw(" "),
     ]);
     let right = if marks.is_empty() {
-        Line::styled(" F2 で全画面 ", fg(DIM))
+        Line::styled(t!(" F2 full screen ", " F2 で全画面 "), fg(DIM))
     } else {
-        Line::styled(format!(" ● {} 箇所 ", marks.points().len()), fg(Color::Red))
+        Line::styled(flagged(&marks), fg(Color::Red))
     };
     let block = pane(title, DIM).title_top(right.right_aligned());
     let inner = block.inner(area);
@@ -414,7 +444,7 @@ fn terminal_rows(app: &App, width: usize) -> (Vec<Line<'static>>, usize, Option<
         if !entry.output.is_empty() {
             if entry.status == Status::Error {
                 for line in entry.output.lines() {
-                    rows.extend(wrap_plain(line, fg(Color::Red), width));
+                    rows.extend(output::wrap_prose(&[(line, fg(Color::Red))], width));
                 }
             } else if entry.status == Status::Doc {
                 rows.extend(output::render_prose(&entry.output, width));
@@ -428,10 +458,13 @@ fn terminal_rows(app: &App, width: usize) -> (Vec<Line<'static>>, usize, Option<
                     .running_since()
                     .map(|start| start.elapsed())
                     .unwrap_or_default();
-                let text = format!("{} 実行中 {:.1}s", spinner(elapsed), elapsed.as_secs_f32());
+                let text = running_label(elapsed);
                 rows.extend(
                     wrap(
-                        &[(&text, fg(Color::Yellow)), ("  Ctrl+C で中断", dim)],
+                        &[
+                            (&text, fg(Color::Yellow)),
+                            (t!("  Ctrl+C stops it", "  Ctrl+C で中断"), dim),
+                        ],
                         width,
                         None,
                     )
@@ -440,11 +473,25 @@ fn terminal_rows(app: &App, width: usize) -> (Vec<Line<'static>>, usize, Option<
             }
             Status::Exited(code) => {
                 let code = code.map_or("?".to_owned(), |code| code.to_string());
-                rows.extend(wrap_plain(&format!("[終了コード {code}]"), dim, width));
+                rows.extend(wrap_plain(
+                    &t!(
+                        format!("[exit code {code}]"),
+                        format!("[終了コード {code}]")
+                    ),
+                    dim,
+                    width,
+                ));
             }
-            Status::Cancelled => rows.extend(wrap_plain("^C 止めました", fg(Color::Yellow), width)),
+            Status::Cancelled => rows.extend(wrap_plain(
+                t!("^C stopped", "^C 止めました"),
+                fg(Color::Yellow),
+                width,
+            )),
             Status::TimedOut => rows.extend(wrap_plain(
-                &format!("{} 秒たっても終わらないため止めました", TIMEOUT.as_secs()),
+                &t!(
+                    format!("Stopped after {} seconds", TIMEOUT.as_secs()),
+                    format!("{} 秒たっても終わらないため止めました", TIMEOUT.as_secs())
+                ),
                 fg(Color::Yellow),
                 width,
             )),
@@ -455,23 +502,31 @@ fn terminal_rows(app: &App, width: usize) -> (Vec<Line<'static>>, usize, Option<
                 let green = fg(Color::Green).add_modifier(Modifier::BOLD);
                 let segments: &[(&str, Style)] = if all_clear {
                     &[
-                        ("✔ 全課題クリア！おつかれさまでした", green),
-                        ("  trophy で達成画面", dim),
+                        (
+                            t!(
+                                "✔ All clear! Well done",
+                                "✔ 全課題クリア！おつかれさまでした"
+                            ),
+                            green,
+                        ),
+                        (
+                            t!("  trophy opens the all-clear page", "  trophy で達成画面"),
+                            dim,
+                        ),
                     ]
                 } else {
-                    &[("✔ クリア", green), ("  next で次の課題へ", dim)]
+                    &[
+                        (t!("✔ Cleared", "✔ クリア"), green),
+                        (t!("  next moves on", "  next で次の課題へ"), dim),
+                    ]
                 };
-                rows.extend(wrap(segments, width, None).0);
+                rows.extend(output::wrap_prose(segments, width));
             }
             Some(Err(reason)) => {
-                rows.extend(
-                    wrap(
-                        &[("✘ ", fg(Color::Red)), (reason, fg(Color::Red))],
-                        width,
-                        None,
-                    )
-                    .0,
-                );
+                rows.extend(output::wrap_prose(
+                    &[("✘ ", fg(Color::Red)), (reason, fg(Color::Red))],
+                    width,
+                ));
             }
             None => {}
         }
@@ -533,7 +588,10 @@ fn draw_terminal(frame: &mut Frame, app: &App, area: Rect) {
     let mut right = Vec::new();
     if top < max_top {
         right.push(Span::styled(
-            format!(" ↓ あと {} 行 ", max_top - top),
+            t!(
+                format!(" ↓ {} more lines ", max_top - top),
+                format!(" ↓ あと {} 行 ", max_top - top)
+            ),
             fg(Color::Yellow),
         ));
     }
@@ -571,37 +629,49 @@ fn draw_status(frame: &mut Frame, app: &App, area: Rect) {
         left.push(Span::styled(notice.clone(), fg(Color::Yellow)));
     } else if let Some(started) = app.running_since() {
         let elapsed = started.elapsed();
-        left.push(Span::styled(
-            format!("{} 実行中 {:.1}s", spinner(elapsed), elapsed.as_secs_f32()),
-            fg(Color::Yellow),
-        ));
+        left.push(Span::styled(running_label(elapsed), fg(Color::Yellow)));
     } else {
         match &app.feedback[app.step] {
             Some(Ok(())) | None if app.passed_count() == app.steps.len() => {
-                left.push(Span::styled("✔ 全課題クリア", fg(Color::Green)));
-                left.push(Span::styled("  trophy で達成画面", fg(DIM)));
+                left.push(Span::styled(
+                    t!("✔ All clear", "✔ 全課題クリア"),
+                    fg(Color::Green),
+                ));
+                left.push(Span::styled(
+                    t!("  trophy opens the all-clear page", "  trophy で達成画面"),
+                    fg(DIM),
+                ));
             }
             Some(Ok(())) => {
-                left.push(Span::styled("✔ クリア", fg(Color::Green)));
-                left.push(Span::styled("  next で次へ", fg(DIM)));
+                left.push(Span::styled(t!("✔ Cleared", "✔ クリア"), fg(Color::Green)));
+                left.push(Span::styled(
+                    t!("  next moves on", "  next で次へ"),
+                    fg(DIM),
+                ));
             }
             Some(Err(reason)) => {
                 left.push(Span::styled(format!("✘ {reason}"), fg(Color::Red)));
             }
             None if app.passed[app.step] => {
-                left.push(Span::styled("✔ クリア済み", fg(Color::Green)));
+                left.push(Span::styled(
+                    t!("✔ Already cleared", "✔ クリア済み"),
+                    fg(Color::Green),
+                ));
             }
-            None => left.push(Span::styled("コマンドを入力して Enter", fg(DIM))),
+            None => left.push(Span::styled(
+                t!("Type a command and press Enter", "コマンドを入力して Enter"),
+                fg(DIM),
+            )),
         }
     }
     let mut right = if app.running.is_some() {
-        hints(&[("Ctrl+C", "中断")])
+        hints(&[("Ctrl+C", t!("stop", "中断"))])
     } else {
         hints(&[
-            ("help", "使い方"),
-            ("next/prev", "課題"),
-            ("F2", "コード"),
-            ("Ctrl+D", "終了"),
+            ("help", t!("commands", "使い方")),
+            ("next/prev", t!("steps", "課題")),
+            ("F2", t!("code", "コード")),
+            ("Ctrl+D", t!("quit", "終了")),
         ])
     };
     right.push(Span::raw(" "));
@@ -630,10 +700,7 @@ fn draw_viewer(frame: &mut Frame, app: &App, viewer: &SourceView, area: Rect) {
         fg(DIM),
     )];
     if !marks.is_empty() {
-        right.insert(
-            0,
-            Span::styled(format!(" ● {} 箇所 ", marks.points().len()), fg(Color::Red)),
-        );
+        right.insert(0, Span::styled(flagged(&marks), fg(Color::Red)));
     }
     let block = pane(
         Line::from(vec![
@@ -656,13 +723,13 @@ fn draw_viewer(frame: &mut Frame, app: &App, viewer: &SourceView, area: Rect) {
     frame.render_widget(Paragraph::new(lines), inner);
 
     let mut keys = vec![
-        ("j/k", "行"),
-        ("Space/b", "ページ"),
-        ("g/G", "先頭/末尾"),
-        ("h/l", "横"),
+        ("j/k", t!("line", "行")),
+        ("Space/b", t!("page", "ページ")),
+        ("g/G", t!("top/end", "先頭/末尾")),
+        ("h/l", t!("sideways", "横")),
     ];
     if !marks.is_empty() {
-        keys.push(("n/N", "警告の行"));
+        keys.push(("n/N", t!("flagged line", "警告の行")));
     }
     if let Some(other) = viewer.sibling() {
         let name = other
@@ -672,13 +739,13 @@ fn draw_viewer(frame: &mut Frame, app: &App, viewer: &SourceView, area: Rect) {
         keys.push((
             "Tab",
             if name == "fixed.sol" {
-                "修正版へ"
+                t!("fixed version", "修正版へ")
             } else {
-                "脆弱版へ"
+                t!("vulnerable version", "脆弱版へ")
             },
         ));
     }
-    keys.push(("q", "戻る"));
+    keys.push(("q", t!("back", "戻る")));
     let mut spans = vec![Span::raw(" ")];
     spans.extend(hints(&keys));
     frame.render_widget(Paragraph::new(Line::from(spans)), footer);
@@ -884,6 +951,21 @@ fn confetti(frame: &mut Frame, area: Rect, keep_clear: Rect, elapsed: Duration) 
     }
 }
 
+/// " ● 3 flagged " for the lines a warning points at.
+fn flagged(marks: &Marks) -> String {
+    let count = marks.points().len();
+    t!(format!(" ● {count} flagged "), format!(" ● {count} 箇所 "))
+}
+
+/// "⠋ running 1.2s" while a command runs.
+fn running_label(elapsed: Duration) -> String {
+    let seconds = elapsed.as_secs_f32();
+    t!(
+        format!("{} running {seconds:.1}s", spinner(elapsed)),
+        format!("{} 実行中 {seconds:.1}s", spinner(elapsed))
+    )
+}
+
 fn section(title: &str) -> Line<'static> {
     Line::styled(title.to_owned(), fg(ACCENT).add_modifier(Modifier::BOLD))
 }
@@ -912,22 +994,24 @@ fn draw_celebration(frame: &mut Frame, app: &App, area: Rect, elapsed: Duration)
     }
     head.push(Line::default());
     head.push(Line::styled(
-        "SLITHER SECURITY LAB の全課題をクリアしました！",
+        t!(
+            "You cleared every step of SLITHER SECURITY LAB!",
+            "SLITHER SECURITY LAB の全課題をクリアしました！"
+        ),
         bold(),
     ));
+    let (steps, count, runs) = (app.steps.len(), detectors.len(), app.commands_run());
     head.push(Line::styled(
-        format!(
-            "{} 手順   {} detectors   このセッションで {} 回実行",
-            app.steps.len(),
-            detectors.len(),
-            app.commands_run()
+        t!(
+            format!("{steps} steps   {count} detectors   {runs} commands run this session"),
+            format!("{steps} 手順   {count} detectors   このセッションで {runs} 回実行")
         ),
         fg(DIM),
     ));
 
     let column_width = area.width.saturating_sub(4).min(72);
     let inner_width = usize::from(column_width).saturating_sub(2);
-    let mut body = vec![section("身につけた detector")];
+    let mut body = vec![section(t!("Detectors you used", "身につけた detector"))];
     let known = match &app.docs {
         Some(Ok(known)) => known.as_slice(),
         _ => &[],
@@ -956,22 +1040,32 @@ fn draw_celebration(frame: &mut Frame, app: &App, area: Rect, elapsed: Duration)
     }
     body.push(Line::from(row));
     body.push(Line::default());
-    body.push(section("次の一歩"));
-    let total = if known.is_empty() {
-        "すべての".to_owned()
-    } else {
-        format!("{} 個の", known.len())
+    body.push(section(t!("Next steps", "次の一歩")));
+    let read_all = match known.len() {
+        0 => t!(
+            "read about every detector",
+            "すべての detector の説明を読む"
+        )
+        .to_owned(),
+        total => t!(
+            format!("read about all {total} detectors"),
+            format!("{total} 個の detector の説明を読む")
+        ),
     };
     let next_steps = [
-        ("$ slither .", "自分のプロジェクトを解析する".to_owned()),
+        (
+            "$ slither .",
+            t!("analyze your own project", "自分のプロジェクトを解析する").to_owned(),
+        ),
         (
             "$ slither . --print human-summary",
-            "コントラクトの概要を見る".to_owned(),
+            t!(
+                "get an overview of the contracts",
+                "コントラクトの概要を見る"
+            )
+            .to_owned(),
         ),
-        (
-            "$ help <detector>",
-            format!("{total} detector の説明を読む"),
-        ),
+        ("$ help <detector>", read_all),
     ];
     let command_width = next_steps
         .iter()
@@ -989,12 +1083,21 @@ fn draw_celebration(frame: &mut Frame, app: &App, area: Rect, elapsed: Duration)
         body.extend(wrap(&segments, usize::from(column_width), None).0);
     }
     body.push(Line::default());
-    body.push(section("この Lab を一緒に育てませんか？"));
+    body.push(section(t!(
+        "Help this lab grow",
+        "この Lab を一緒に育てませんか？"
+    )));
     for text in [
-        "新しい課題、説明の改善、不具合の報告を歓迎しています。",
-        "課題の足し方は CONTRIBUTING.md にまとめてあります。",
+        t!(
+            "New lessons, better explanations and bug reports are all welcome.",
+            "新しい課題、説明の改善、不具合の報告を歓迎しています。"
+        ),
+        t!(
+            "CONTRIBUTING.md explains how to add a lesson.",
+            "課題の足し方は CONTRIBUTING.ja.md にまとめてあります。"
+        ),
     ] {
-        for row in wrap_plain(text, Style::default(), inner_width) {
+        for row in output::wrap_prose(&[(text, Style::default())], inner_width) {
             let mut spans = vec![Span::raw("  ")];
             spans.extend(row.spans);
             body.push(Line::from(spans));
@@ -1008,7 +1111,10 @@ fn draw_celebration(frame: &mut Frame, app: &App, area: Rect, elapsed: Duration)
         ]));
     }
 
-    let footer = Line::from(hints(&[("Enter", "ターミナルに戻る")]));
+    let footer = Line::from(hints(&[(
+        "Enter",
+        t!("back to the terminal", "ターミナルに戻る"),
+    )]));
     let height = head.len() + 1 + body.len() + 1 + 1;
     let top = area.y + area.height.saturating_sub(height as u16) / 2;
     let head_area = Rect::new(area.x, top, area.width, head.len() as u16);
@@ -1108,26 +1214,31 @@ fn draw_opening(frame: &mut Frame, app: &App, area: Rect, elapsed: Duration) {
         lines.push(Line::from(spans));
     }
     lines.push(Line::default());
-    lines.push(Line::raw(
-        "Slither の detector を、自分の手で動かして確かめる。",
-    ));
+    lines.push(Line::raw(t!(
+        "Run Slither's detectors yourself and see what they catch.",
+        "Slither の detector を自分の手で動かして確かめる。"
+    )));
     lines.push(Line::default());
 
     let mut progress = phase_progress(app, Phase::Tutorial);
     progress.push(Span::raw("    "));
     progress.extend(phase_progress(app, Phase::Challenge));
     progress.push(Span::styled(
-        format!("    {}/{} クリア", app.passed_count(), app.steps.len()),
+        t!(
+            format!("    {}/{} cleared", app.passed_count(), app.steps.len()),
+            format!("    {}/{} クリア", app.passed_count(), app.steps.len())
+        ),
         fg(DIM),
     ));
     lines.push(Line::from(progress));
     lines.push(Line::default());
 
     lines.push(match &app.slither_version {
-        None => Line::styled("slither を確認しています…", fg(DIM)),
+        None => Line::styled(t!("Checking slither…", "slither を確認しています…"), fg(DIM)),
         Some(Ok(version)) if !supported_slither(version) => Line::styled(
-            format!(
-                "! slither {version} は古い版です。{MIN_SLITHER} 以降に更新してください（README の「準備」）"
+            t!(
+                format!("! slither {version} is too old. Update to {MIN_SLITHER} or later (see Setup in the README)"),
+                format!("! slither {version} は古い版です。{MIN_SLITHER} 以降に更新してください（README.ja.md の「準備」）")
             ),
             fg(Color::Yellow),
         ),
@@ -1140,23 +1251,23 @@ fn draw_opening(frame: &mut Frame, app: &App, area: Rect, elapsed: Duration) {
     lines.push(Line::default());
 
     let action = if app.passed_count() == 0 {
-        "はじめる"
+        t!("start", "はじめる")
     } else if app.passed_count() == app.steps.len() {
-        "ふりかえる"
+        t!("look back", "ふりかえる")
     } else {
-        "続きから"
+        t!("continue", "続きから")
     };
     lines.push(Line::from(vec![
         Span::styled("❯ ", fg(ACCENT).add_modifier(Modifier::BOLD)),
         Span::styled("Enter", bold()),
         Span::raw(format!("  {action}  ")),
         Span::styled(
-            format!("{}. {}", app.step + 1, app.current().title),
+            format!("{}. {}", app.step + 1, app.current().title.get()),
             fg(DIM),
         ),
     ]));
     lines.push(Line::default());
-    lines.push(Line::from(hints(&[("q", "終了")])));
+    lines.push(Line::from(hints(&[("q", t!("quit", "終了"))])));
 
     let height = (lines.len() as u16).min(area.height);
     let top = area.y + (area.height - height) / 2;

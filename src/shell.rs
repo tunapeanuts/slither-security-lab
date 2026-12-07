@@ -26,7 +26,30 @@ const SLITHER_FLAGS: [&str; 14] = [
     "--version",
 ];
 
-pub const HELP: &str = "\
+const HELP_EN: &str = "\
+Commands
+  slither …  solc …   run in the directory of the current lesson
+  help DETECTOR       official documentation of a detector (also man)
+  next / prev         next / previous step
+  steps / step N      list the steps / go to step N
+  ls / cat FILE       list files / print a file
+  less [FILE]         read the code full screen (also F2)
+  clear               clear the screen (Ctrl+L)
+  trophy              the all-clear page, once every step is cleared
+  exit                quit (Ctrl+D on an empty line)
+
+Keys
+  Tab                 complete commands, files and detectors
+  ↑ ↓  Ctrl+P Ctrl+N  history
+  Ctrl+A  Ctrl+E      start / end of line
+  Ctrl+←  Ctrl+→      move by word
+  Ctrl+U  Ctrl+K      delete before / after the cursor
+  Ctrl+W              delete the previous word
+  Ctrl+C              discard the line, or stop the running command
+  PgUp PgDn wheel     scroll back (typing jumps to the bottom)
+  Shift+drag          select text to copy";
+
+const HELP_JA: &str = "\
 コマンド
   slither …  solc …   作業場所は表示中の課題のディレクトリ
   help DETECTOR       detector の公式の説明（man でも同じ）
@@ -48,6 +71,10 @@ pub const HELP: &str = "\
   Ctrl+C              入力を取り消す・実行中のコマンドを止める
   PgUp PgDn ホイール  出力をさかのぼる（文字を打つと最下行へ）
   Shift+ドラッグ      文字を選択してコピー";
+
+pub fn help() -> &'static str {
+    t!(HELP_EN, HELP_JA)
+}
 
 /// The text being typed at the prompt and the cursor inside it.
 #[derive(Default)]
@@ -303,7 +330,8 @@ mod tests {
             complete("slither x.sol --detect=tx").0,
             "slither x.sol --detect=tx-origin "
         );
-        assert_eq!(complete("cat R").0, "cat README.md ");
+        assert_eq!(complete("cat R").0, "cat README.");
+        assert_eq!(complete("cat README.j").0, "cat README.ja.md ");
         assert_eq!(complete("help tx").0, "help tx-origin ");
     }
 

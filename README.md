@@ -2,20 +2,23 @@
 
 English | [日本語](README.ja.md)
 
-![The Slither Security Lab opening screen. The SLITHER and SECURITY LAB logos sweep in from the left, followed by your progress in each chapter and the installed slither version](docs/images/opening.gif)
+<p align="center">
+  <img src="docs/images/opening.gif" width="720" alt="The Slither Security Lab opening screen. The SLITHER and SECURITY LAB logos sweep in from the left, followed by your progress in each chapter and the installed slither version">
+</p>
 
 A terminal lab for learning [Slither](https://github.com/crytic/slither) by typing its commands yourself and reading what comes back.
 Built with Ratatui, it puts the lesson, the code and a terminal that works like your shell on one screen.
 The lessons are grouped into chapters.
 Basics teaches you how to use the lab and read a finding. After that comes one chapter per impact level, from High down to Optimization.
 In each lesson you analyze a vulnerable contract and its fixed version and compare the results.
-The goal is to cover every Slither detector. So far there are three chapters: 116 steps across 57 detectors.
+The goal is to cover every Slither detector. So far there are four chapters: 150 steps across 74 detectors.
 
 | Chapter | Steps | Detectors |
 | --- | --- | --- |
 | Basics | 22 | 10 detectors, starting with `tx-origin`. The first 4 steps are a tutorial |
 | High | 46 | The other 23 detectors that Slither rates High impact |
 | Medium | 48 | The other 24 detectors that Slither rates Medium impact |
+| Low | 34 | The 17 detectors that Slither rates Low impact |
 
 Basics:
 
@@ -35,6 +38,8 @@ Basics:
 High: `arbitrary-send-erc20`, `arbitrary-send-erc20-permit`, `msg-value-loop`, `delegatecall-loop`, `msg-value-in-nonpayable`, `reentrancy-balance`, `unprotected-upgrade`, `protected-vars`, `uninitialized-state`, `array-by-reference`, `encode-packed-collision`, `incorrect-exp`, `incorrect-shift`, `incorrect-return`, `return-leave`, `rtlo`, `shadowing-state`, `controlled-array-length`, `uninitialized-storage`, `public-mappings-nested`, `multiple-constructors`, `storage-array`, `abiencoderv2-array`.
 
 Medium: `reentrancy-no-eth`, `unchecked-send`, `unused-return`, `uninitialized-local`, `divide-before-multiply`, `tautology`, `tautological-compare`, `boolean-cst`, `write-after-write`, `mapping-deletion`, `erc20-interface`, `erc721-interface`, `domain-separator-collision`, `out-of-order-retryable`, `gelato-unprotected-randomness`, `chronicle-unchecked-price`, `pyth-deprecated-functions`, `pyth-unchecked-confidence`, `pyth-unchecked-publishtime`, `shadowing-abstract`, `constant-function-state`, `constant-function-asm`, `reused-constructor`, `enum-conversion`.
+
+Low: `missing-zero-check`, `events-access`, `events-maths`, `timestamp`, `calls-loop`, `reentrancy-benign`, `reentrancy-events`, `return-bomb`, `shadowing-local`, `shadowing-builtin`, `incorrect-modifier`, `void-cst`, `chainlink-feed-registry`, `optimism-deprecation`, `incorrect-unary`, `variable-scope`, `uninitialized-fptr-cst`.
 
 `name-reused` is not covered: Slither only runs it on Truffle projects, and Truffle has been discontinued.
 

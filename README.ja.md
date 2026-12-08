@@ -2,20 +2,23 @@
 
 [English](README.md) | 日本語
 
-![Slither Security Lab のオープニング画面。SLITHER と SECURITY LAB のロゴが左から順に現れ、章ごとの進み具合と slither のバージョンが表示される](docs/images/opening.ja.gif)
+<p align="center">
+  <img src="docs/images/opening.ja.gif" width="720" alt="Slither Security Lab のオープニング画面。SLITHER と SECURITY LAB のロゴが左から順に現れ、章ごとの進み具合と slither のバージョンが表示される">
+</p>
 
 Slither のコマンドを自分で入力し、出力を読むためのターミナル教材。
 Ratatui で、課題の説明、コード、シェルと同じ感覚で使えるターミナルを一つの画面に並べる。
 課題は章に分かれている。
 入門の章で教材の使い方と警告の読み方を学び、その後は影響度ごとに High から Optimization までの章が続く。
 各課題では、脆弱なコントラクトと修正版を解析して結果を比べる。
-目標は Slither の全 detector を網羅すること。現在は 3 章、57 個の detector について 116 手順がある。
+目標は Slither の全 detector を網羅すること。現在は 4 章、74 個の detector について 150 手順がある。
 
 | 章 | 手順 | detector |
 | --- | --- | --- |
 | 入門 | 22 | `tx-origin` から始まる 10 個。最初の 4 手順はチュートリアル |
 | High | 46 | Slither が影響度 High とする残りの 23 個 |
 | Medium | 48 | Slither が影響度 Medium とする残りの 24 個 |
+| Low | 34 | Slither が影響度 Low とする 17 個 |
 
 入門の章:
 
@@ -35,6 +38,8 @@ Ratatui で、課題の説明、コード、シェルと同じ感覚で使える
 High の章: `arbitrary-send-erc20`、`arbitrary-send-erc20-permit`、`msg-value-loop`、`delegatecall-loop`、`msg-value-in-nonpayable`、`reentrancy-balance`、`unprotected-upgrade`、`protected-vars`、`uninitialized-state`、`array-by-reference`、`encode-packed-collision`、`incorrect-exp`、`incorrect-shift`、`incorrect-return`、`return-leave`、`rtlo`、`shadowing-state`、`controlled-array-length`、`uninitialized-storage`、`public-mappings-nested`、`multiple-constructors`、`storage-array`、`abiencoderv2-array`。
 
 Medium の章: `reentrancy-no-eth`、`unchecked-send`、`unused-return`、`uninitialized-local`、`divide-before-multiply`、`tautology`、`tautological-compare`、`boolean-cst`、`write-after-write`、`mapping-deletion`、`erc20-interface`、`erc721-interface`、`domain-separator-collision`、`out-of-order-retryable`、`gelato-unprotected-randomness`、`chronicle-unchecked-price`、`pyth-deprecated-functions`、`pyth-unchecked-confidence`、`pyth-unchecked-publishtime`、`shadowing-abstract`、`constant-function-state`、`constant-function-asm`、`reused-constructor`、`enum-conversion`。
+
+Low の章: `missing-zero-check`、`events-access`、`events-maths`、`timestamp`、`calls-loop`、`reentrancy-benign`、`reentrancy-events`、`return-bomb`、`shadowing-local`、`shadowing-builtin`、`incorrect-modifier`、`void-cst`、`chainlink-feed-registry`、`optimism-deprecation`、`incorrect-unary`、`variable-scope`、`uninitialized-fptr-cst`。
 
 `name-reused` は扱わない。Slither はこれを Truffle のプロジェクトでしか実行せず、Truffle は開発が終了している。
 

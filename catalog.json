@@ -2434,5 +2434,719 @@
     },
     "detector": "enum-conversion",
     "expected": "clean"
+  },
+  {
+    "id": "missing-zero-check-vulnerable",
+    "chapter": "low",
+    "title": {
+      "en": "No check for zero",
+      "ja": "ゼロを確かめない"
+    },
+    "instruction": {
+      "en": "Vault's setOwner() writes newOwner without checking it. Check it with the missing-zero-check detector.",
+      "ja": "Vault の setOwner() は newOwner を確かめずに書き込む。missing-zero-check detector で調べる。"
+    },
+    "target": "lessons/missing-zero-check/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "lacks a zero-check on points at owner = newOwner, where address(0) could be stored.",
+      "ja": "lacks a zero-check on は、address(0) が保存されうる owner = newOwner を指している。"
+    },
+    "detector": "missing-zero-check",
+    "expected": "finding"
+  },
+  {
+    "id": "missing-zero-check-fixed",
+    "chapter": "low",
+    "title": {
+      "en": "Reject address(0)",
+      "ja": "address(0) を拒む"
+    },
+    "instruction": {
+      "en": "In fixed.sol setOwner() requires newOwner != address(0).",
+      "ja": "fixed.sol の setOwner() は newOwner != address(0) を要求する。"
+    },
+    "target": "lessons/missing-zero-check/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "The address is checked before it is stored, so nothing is reported.",
+      "ja": "保存する前にアドレスを確かめるので、何も報告されない。"
+    },
+    "detector": "missing-zero-check",
+    "expected": "clean"
+  },
+  {
+    "id": "events-access-vulnerable",
+    "chapter": "low",
+    "title": {
+      "en": "No event",
+      "ja": "イベントがない"
+    },
+    "instruction": {
+      "en": "Vault's setOwner() changes owner without emitting an event. Check it with the events-access detector.",
+      "ja": "Vault の setOwner() は、イベントを出さずに owner を変える。events-access detector で調べる。"
+    },
+    "target": "lessons/events-access/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "should emit an event for points at owner = newOwner.",
+      "ja": "should emit an event for は owner = newOwner を指している。"
+    },
+    "detector": "events-access",
+    "expected": "finding"
+  },
+  {
+    "id": "events-access-fixed",
+    "chapter": "low",
+    "title": {
+      "en": "Announce the change",
+      "ja": "変更を知らせる"
+    },
+    "instruction": {
+      "en": "fixed.sol emits OwnerChanged in setOwner().",
+      "ja": "fixed.sol は setOwner() で OwnerChanged を出す。"
+    },
+    "target": "lessons/events-access/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "The change is recorded in an event, so nothing is reported.",
+      "ja": "変更がイベントに残るので、何も報告されない。"
+    },
+    "detector": "events-access",
+    "expected": "clean"
+  },
+  {
+    "id": "events-maths-vulnerable",
+    "chapter": "low",
+    "title": {
+      "en": "No event",
+      "ja": "イベントがない"
+    },
+    "instruction": {
+      "en": "Market's setFee() changes feeBps without emitting an event. Check it with the events-maths detector.",
+      "ja": "Market の setFee() は、イベントを出さずに feeBps を変える。events-maths detector で調べる。"
+    },
+    "target": "lessons/events-maths/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "should emit an event for points at feeBps = newFeeBps.",
+      "ja": "should emit an event for は feeBps = newFeeBps を指している。"
+    },
+    "detector": "events-maths",
+    "expected": "finding"
+  },
+  {
+    "id": "events-maths-fixed",
+    "chapter": "low",
+    "title": {
+      "en": "Announce the change",
+      "ja": "変更を知らせる"
+    },
+    "instruction": {
+      "en": "fixed.sol emits FeeChanged in setFee().",
+      "ja": "fixed.sol は setFee() で FeeChanged を出す。"
+    },
+    "target": "lessons/events-maths/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "The change is recorded in an event, so nothing is reported.",
+      "ja": "変更がイベントに残るので、何も報告されない。"
+    },
+    "detector": "events-maths",
+    "expected": "clean"
+  },
+  {
+    "id": "timestamp-vulnerable",
+    "chapter": "low",
+    "title": {
+      "en": "Time from the block producer",
+      "ja": "ブロックの作り手が決める時刻"
+    },
+    "instruction": {
+      "en": "FlashSale's buy() compares block.timestamp with a 30-second deadline. Check it with the timestamp detector.",
+      "ja": "FlashSale の buy() は block.timestamp を 30 秒の期限と比べる。timestamp detector で調べる。"
+    },
+    "target": "lessons/timestamp/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "uses timestamp for comparisons lists the dangerous comparison.",
+      "ja": "uses timestamp for comparisons は、危ない比較を示す。"
+    },
+    "detector": "timestamp",
+    "expected": "finding"
+  },
+  {
+    "id": "timestamp-fixed",
+    "chapter": "low",
+    "title": {
+      "en": "Count blocks",
+      "ja": "ブロックを数える"
+    },
+    "instruction": {
+      "en": "fixed.sol compares block.number with startBlock + 3.",
+      "ja": "fixed.sol は block.number を startBlock + 3 と比べる。"
+    },
+    "target": "lessons/timestamp/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "No comparison uses block.timestamp, so nothing is reported.",
+      "ja": "block.timestamp を使う比較がないので、何も報告されない。"
+    },
+    "detector": "timestamp",
+    "expected": "clean"
+  },
+  {
+    "id": "calls-loop-vulnerable",
+    "chapter": "low",
+    "title": {
+      "en": "Calls in a loop",
+      "ja": "ループの中の呼び出し"
+    },
+    "instruction": {
+      "en": "Payouts' payAll() calls token.transfer for every recipient. Check it with the calls-loop detector.",
+      "ja": "Payouts の payAll() は、全員について token.transfer を呼ぶ。calls-loop detector で調べる。"
+    },
+    "target": "lessons/calls-loop/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "has external calls inside a loop points at the transfer inside the for loop.",
+      "ja": "has external calls inside a loop は、for ループの中の transfer を指している。"
+    },
+    "detector": "calls-loop",
+    "expected": "finding"
+  },
+  {
+    "id": "calls-loop-fixed",
+    "chapter": "low",
+    "title": {
+      "en": "Let each one claim",
+      "ja": "それぞれに受け取ってもらう"
+    },
+    "instruction": {
+      "en": "In fixed.sol payAll() only updates owed, and claim() sends one transfer.",
+      "ja": "fixed.sol の payAll() は owed を更新するだけで、claim() が一回だけ送金する。"
+    },
+    "target": "lessons/calls-loop/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "The loop makes no external calls, so nothing is reported.",
+      "ja": "ループが外部呼び出しをしないので、何も報告されない。"
+    },
+    "detector": "calls-loop",
+    "expected": "clean"
+  },
+  {
+    "id": "reentrancy-benign-vulnerable",
+    "chapter": "low",
+    "title": {
+      "en": "Written after the call",
+      "ja": "呼び出しのあとの書き込み"
+    },
+    "instruction": {
+      "en": "Rewards' claim() increases claims after token.transfer. Check it with the reentrancy-benign detector.",
+      "ja": "Rewards の claim() は token.transfer のあとで claims を増やす。reentrancy-benign detector で調べる。"
+    },
+    "target": "lessons/reentrancy-benign/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "State variables written after the call(s) points at claims += 1.",
+      "ja": "State variables written after the call(s) は claims += 1 を指している。"
+    },
+    "detector": "reentrancy-benign",
+    "expected": "finding"
+  },
+  {
+    "id": "reentrancy-benign-fixed",
+    "chapter": "low",
+    "title": {
+      "en": "Count first",
+      "ja": "先に数える"
+    },
+    "instruction": {
+      "en": "In fixed.sol claims += 1 comes before the transfer.",
+      "ja": "fixed.sol では claims += 1 が送金の前に来る。"
+    },
+    "target": "lessons/reentrancy-benign/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Nothing is written after the external call.",
+      "ja": "外部呼び出しのあとに書き込みがない。"
+    },
+    "detector": "reentrancy-benign",
+    "expected": "clean"
+  },
+  {
+    "id": "reentrancy-events-vulnerable",
+    "chapter": "low",
+    "title": {
+      "en": "Event after the call",
+      "ja": "呼び出しのあとのイベント"
+    },
+    "instruction": {
+      "en": "Rewards' claim() emits Claimed after token.transfer. Check it with the reentrancy-events detector.",
+      "ja": "Rewards の claim() は token.transfer のあとで Claimed を出す。reentrancy-events detector で調べる。"
+    },
+    "target": "lessons/reentrancy-events/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Event emitted after the call(s) points at Claimed(msg.sender, amount).",
+      "ja": "Event emitted after the call(s) は Claimed(msg.sender, amount) を指している。"
+    },
+    "detector": "reentrancy-events",
+    "expected": "finding"
+  },
+  {
+    "id": "reentrancy-events-fixed",
+    "chapter": "low",
+    "title": {
+      "en": "Emit first",
+      "ja": "先に知らせる"
+    },
+    "instruction": {
+      "en": "In fixed.sol emit Claimed comes before the transfer.",
+      "ja": "fixed.sol では emit Claimed が送金の前に来る。"
+    },
+    "target": "lessons/reentrancy-events/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "No event follows the external call, so nothing is reported.",
+      "ja": "外部呼び出しのあとにイベントがないので、何も報告されない。"
+    },
+    "detector": "reentrancy-events",
+    "expected": "clean"
+  },
+  {
+    "id": "return-bomb-vulnerable",
+    "chapter": "low",
+    "title": {
+      "en": "A limit that does not hold",
+      "ja": "効かない上限"
+    },
+    "instruction": {
+      "en": "Relayer's relay() calls a caller-chosen target with a gas limit. Check it with the return-bomb detector.",
+      "ja": "Relayer の relay() は、呼び出し元が選んだ target をガス上限つきで呼ぶ。return-bomb detector で調べる。"
+    },
+    "target": "lessons/return-bomb/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "tries to limit the gas of an external call that controls implicit decoding means the target still controls how much is copied afterwards.",
+      "ja": "tries to limit the gas of an external call that controls implicit decoding は、そのあとコピーされる量を target が決められることを示す。"
+    },
+    "detector": "return-bomb",
+    "expected": "finding"
+  },
+  {
+    "id": "return-bomb-fixed",
+    "chapter": "low",
+    "title": {
+      "en": "Do not copy the result",
+      "ja": "結果をコピーしない"
+    },
+    "instruction": {
+      "en": "fixed.sol uses call in assembly with an output size of 0.",
+      "ja": "fixed.sol はアセンブリの call を、出力の大きさ 0 で使う。"
+    },
+    "target": "lessons/return-bomb/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "There is no Solidity-level call left to report.",
+      "ja": "報告すべき Solidity の呼び出しがもうない。"
+    },
+    "detector": "return-bomb",
+    "expected": "clean"
+  },
+  {
+    "id": "shadowing-local-vulnerable",
+    "chapter": "low",
+    "title": {
+      "en": "A parameter that hides",
+      "ja": "隠してしまう引数"
+    },
+    "instruction": {
+      "en": "The parameter of Vault's transferOwnership() is called owner. Check it with the shadowing-local detector.",
+      "ja": "Vault の transferOwnership() の引数は owner という名前だ。shadowing-local detector で調べる。"
+    },
+    "target": "lessons/shadowing-local/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Vault.transferOwnership(address).owner ... shadows: Vault.owner shows that the parameter hides the state variable.",
+      "ja": "Vault.transferOwnership(address).owner ... shadows: Vault.owner は、引数が状態変数を隠していることを示す。"
+    },
+    "detector": "shadowing-local",
+    "expected": "finding"
+  },
+  {
+    "id": "shadowing-local-fixed",
+    "chapter": "low",
+    "title": {
+      "en": "A different name",
+      "ja": "別の名前"
+    },
+    "instruction": {
+      "en": "In fixed.sol the parameter is newOwner.",
+      "ja": "fixed.sol の引数は newOwner だ。"
+    },
+    "target": "lessons/shadowing-local/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "owner now always means the state variable.",
+      "ja": "owner はいつでも状態変数を指すようになる。"
+    },
+    "detector": "shadowing-local",
+    "expected": "clean"
+  },
+  {
+    "id": "shadowing-builtin-vulnerable",
+    "chapter": "low",
+    "title": {
+      "en": "A fake require",
+      "ja": "偽の require"
+    },
+    "instruction": {
+      "en": "Bank declares a function called require. Check it with the shadowing-builtin detector.",
+      "ja": "Bank は require という関数を宣言している。shadowing-builtin detector で調べる。"
+    },
+    "target": "lessons/shadowing-builtin/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Bank.require(bool,string) ... shadows built-in symbol names the declaration that replaces the built-in.",
+      "ja": "Bank.require(bool,string) ... shadows built-in symbol は、組み込みを置き換えている宣言を示す。"
+    },
+    "detector": "shadowing-builtin",
+    "expected": "finding"
+  },
+  {
+    "id": "shadowing-builtin-fixed",
+    "chapter": "low",
+    "title": {
+      "en": "The real require",
+      "ja": "本物の require"
+    },
+    "instruction": {
+      "en": "fixed.sol has no function called require.",
+      "ja": "fixed.sol には require という関数がない。"
+    },
+    "target": "lessons/shadowing-builtin/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "require is Solidity's own again, and the check reverts.",
+      "ja": "require は Solidity 本来のものに戻り、チェックが revert する。"
+    },
+    "detector": "shadowing-builtin",
+    "expected": "clean"
+  },
+  {
+    "id": "incorrect-modifier-vulnerable",
+    "chapter": "low",
+    "title": {
+      "en": "No revert",
+      "ja": "revert しない"
+    },
+    "instruction": {
+      "en": "Vault's onlyOwner wraps _ in an if. Check it with the incorrect-modifier detector.",
+      "ja": "Vault の onlyOwner は _ を if で包んでいる。incorrect-modifier detector で調べる。"
+    },
+    "target": "lessons/incorrect-modifier/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "does not always execute _; or revert means there is a path that does neither.",
+      "ja": "does not always execute _; or revert は、どちらもしない経路があることを示す。"
+    },
+    "detector": "incorrect-modifier",
+    "expected": "finding"
+  },
+  {
+    "id": "incorrect-modifier-fixed",
+    "chapter": "low",
+    "title": {
+      "en": "Revert instead",
+      "ja": "代わりに revert する"
+    },
+    "instruction": {
+      "en": "fixed.sol uses require(msg.sender == owner) before _.",
+      "ja": "fixed.sol は _ の前に require(msg.sender == owner) を置く。"
+    },
+    "target": "lessons/incorrect-modifier/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Every path runs _ or reverts.",
+      "ja": "どの経路でも、_ を実行するか revert する。"
+    },
+    "detector": "incorrect-modifier",
+    "expected": "clean"
+  },
+  {
+    "id": "void-cst-vulnerable",
+    "chapter": "low",
+    "title": {
+      "en": "An empty call",
+      "ja": "中身のない呼び出し"
+    },
+    "instruction": {
+      "en": "Shop's constructor calls Pausable(), which has no constructor. Check it with the void-cst detector.",
+      "ja": "Shop のコンストラクタは、コンストラクタを持たない Pausable() を呼ぶ。void-cst detector で調べる。"
+    },
+    "target": "lessons/void-cst/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Void constructor called points at Pausable().",
+      "ja": "Void constructor called は Pausable() を指している。"
+    },
+    "detector": "void-cst",
+    "expected": "finding"
+  },
+  {
+    "id": "void-cst-fixed",
+    "chapter": "low",
+    "title": {
+      "en": "Say what should happen",
+      "ja": "起きてほしいことを書く"
+    },
+    "instruction": {
+      "en": "In fixed.sol the constructor calls _unpause().",
+      "ja": "fixed.sol のコンストラクタは _unpause() を呼ぶ。"
+    },
+    "target": "lessons/void-cst/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "No empty constructor call is left.",
+      "ja": "中身のないコンストラクタ呼び出しはもうない。"
+    },
+    "detector": "void-cst",
+    "expected": "clean"
+  },
+  {
+    "id": "chainlink-feed-registry-vulnerable",
+    "chapter": "low",
+    "title": {
+      "en": "Mainnet only",
+      "ja": "メインネットだけ"
+    },
+    "instruction": {
+      "en": "Pricing calls latestRoundData on the Feed Registry. Check it with the chainlink-feed-registry detector.",
+      "ja": "Pricing は Feed Registry の latestRoundData を呼ぶ。chainlink-feed-registry detector で調べる。"
+    },
+    "target": "lessons/chainlink-feed-registry/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "The Chainlink Feed Registry is used points at the registry call.",
+      "ja": "The Chainlink Feed Registry is used は、レジストリの呼び出しを指している。"
+    },
+    "detector": "chainlink-feed-registry",
+    "expected": "finding"
+  },
+  {
+    "id": "chainlink-feed-registry-fixed",
+    "chapter": "low",
+    "title": {
+      "en": "Use the feed directly",
+      "ja": "フィードを直接使う"
+    },
+    "instruction": {
+      "en": "fixed.sol calls latestRoundData on an AggregatorV3Interface.",
+      "ja": "fixed.sol は AggregatorV3Interface の latestRoundData を呼ぶ。"
+    },
+    "target": "lessons/chainlink-feed-registry/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "The registry is no longer used.",
+      "ja": "レジストリはもう使われない。"
+    },
+    "detector": "chainlink-feed-registry",
+    "expected": "clean"
+  },
+  {
+    "id": "optimism-deprecation-vulnerable",
+    "chapter": "low",
+    "title": {
+      "en": "Deprecated predeploy",
+      "ja": "非推奨のシステムコントラクト"
+    },
+    "instruction": {
+      "en": "Snapshot calls L1BlockNumber at 0x4200…0013. Check it with the optimism-deprecation detector.",
+      "ja": "Snapshot は 0x4200…0013 の L1BlockNumber を呼ぶ。optimism-deprecation detector で調べる。"
+    },
+    "target": "lessons/optimism-deprecation/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "A deprecated Optimism predeploy or function is used points at the call.",
+      "ja": "A deprecated Optimism predeploy or function is used は、その呼び出しを指している。"
+    },
+    "detector": "optimism-deprecation",
+    "expected": "finding"
+  },
+  {
+    "id": "optimism-deprecation-fixed",
+    "chapter": "low",
+    "title": {
+      "en": "Use L1Block",
+      "ja": "L1Block を使う"
+    },
+    "instruction": {
+      "en": "fixed.sol calls number() on L1Block at 0x4200…0015.",
+      "ja": "fixed.sol は 0x4200…0015 の L1Block の number() を呼ぶ。"
+    },
+    "target": "lessons/optimism-deprecation/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "No deprecated system contract is called.",
+      "ja": "非推奨のシステムコントラクトは呼ばれない。"
+    },
+    "detector": "optimism-deprecation",
+    "expected": "clean"
+  },
+  {
+    "id": "incorrect-unary-vulnerable",
+    "chapter": "low",
+    "title": {
+      "en": "A swapped operator",
+      "ja": "入れ替わった演算子"
+    },
+    "instruction": {
+      "en": "Counter's addPoints() writes =+ amount. Check it with the incorrect-unary detector.",
+      "ja": "Counter の addPoints() は =+ amount と書いている。incorrect-unary detector で調べる。"
+    },
+    "target": "lessons/incorrect-unary/vulnerable.sol",
+    "solc": "0.4.26",
+    "sample": null,
+    "explanation": {
+      "en": "uses an dangerous unary operator shows the line as points[msg.sender] = + amount.",
+      "ja": "uses an dangerous unary operator は、その行を points[msg.sender] = + amount として示す。"
+    },
+    "detector": "incorrect-unary",
+    "expected": "finding"
+  },
+  {
+    "id": "incorrect-unary-fixed",
+    "chapter": "low",
+    "title": {
+      "en": "Add",
+      "ja": "足す"
+    },
+    "instruction": {
+      "en": "fixed.sol writes += amount.",
+      "ja": "fixed.sol は += amount と書く。"
+    },
+    "target": "lessons/incorrect-unary/fixed.sol",
+    "solc": "0.4.26",
+    "sample": null,
+    "explanation": {
+      "en": "No unary + is left.",
+      "ja": "単項の + はもうない。"
+    },
+    "detector": "incorrect-unary",
+    "expected": "clean"
+  },
+  {
+    "id": "variable-scope-vulnerable",
+    "chapter": "low",
+    "title": {
+      "en": "Used before declaration",
+      "ja": "宣言より前に使う"
+    },
+    "instruction": {
+      "en": "Payout's share() uses extra outside the if where it is declared. Check it with the variable-scope detector.",
+      "ja": "Payout の share() は、宣言した if の外で extra を使う。variable-scope detector で調べる。"
+    },
+    "target": "lessons/variable-scope/vulnerable.sol",
+    "solc": "0.4.26",
+    "sample": null,
+    "explanation": {
+      "en": "potentially used before declaration points at total / 2 + extra.",
+      "ja": "potentially used before declaration は total / 2 + extra を指している。"
+    },
+    "detector": "variable-scope",
+    "expected": "finding"
+  },
+  {
+    "id": "variable-scope-fixed",
+    "chapter": "low",
+    "title": {
+      "en": "Declare it first",
+      "ja": "先に宣言する"
+    },
+    "instruction": {
+      "en": "fixed.sol declares extra = 0 before the if.",
+      "ja": "fixed.sol は if の前で extra = 0 を宣言する。"
+    },
+    "target": "lessons/variable-scope/fixed.sol",
+    "solc": "0.4.26",
+    "sample": null,
+    "explanation": {
+      "en": "Every use of extra comes after its declaration.",
+      "ja": "extra を使うのは、どれも宣言のあとになる。"
+    },
+    "detector": "variable-scope",
+    "expected": "clean"
+  },
+  {
+    "id": "uninitialized-fptr-cst-vulnerable",
+    "chapter": "low",
+    "title": {
+      "en": "Not assigned yet",
+      "ja": "まだ値がない"
+    },
+    "instruction": {
+      "en": "Setup's constructor calls rule(base) before rule is assigned. Check it with the uninitialized-fptr-cst detector.",
+      "ja": "Setup のコンストラクタは、rule に値を入れる前に rule(base) を呼ぶ。uninitialized-fptr-cst detector で調べる。"
+    },
+    "target": "lessons/uninitialized-fptr-cst/vulnerable.sol",
+    "solc": "0.4.22",
+    "sample": null,
+    "explanation": {
+      "en": "is an uninitialized function pointer call in a constructor points at limit = rule(base).",
+      "ja": "is an uninitialized function pointer call in a constructor は limit = rule(base) を指している。"
+    },
+    "detector": "uninitialized-fptr-cst",
+    "expected": "finding"
+  },
+  {
+    "id": "uninitialized-fptr-cst-fixed",
+    "chapter": "low",
+    "title": {
+      "en": "Assign, then call",
+      "ja": "入れてから呼ぶ"
+    },
+    "instruction": {
+      "en": "In fixed.sol rule = doubled comes before the call.",
+      "ja": "fixed.sol では rule = doubled が呼び出しの前に来る。"
+    },
+    "target": "lessons/uninitialized-fptr-cst/fixed.sol",
+    "solc": "0.4.22",
+    "sample": null,
+    "explanation": {
+      "en": "The pointer has a value when it is called.",
+      "ja": "呼ぶときには、ポインタに値が入っている。"
+    },
+    "detector": "uninitialized-fptr-cst",
+    "expected": "clean"
   }
 ]

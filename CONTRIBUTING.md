@@ -36,12 +36,14 @@ The vulnerable step clears when the detector reports at least one warning; the f
 
 ### 1. Pick a detector
 
-The goal is to cover every detector, so pick one from `slither --list-detectors` that has no lesson yet.
+Every detector in Slither 0.11.6 already has a lesson, except `name-reused`.
+New lessons come from detectors that a newer Slither adds; `./lab check` lists the ones without a lesson (see [Moving to a newer Slither](#moving-to-a-newer-slither)).
+To improve the lesson of a detector that already has one, change that lesson instead of adding a second.
 Read about it with `help <detector>` inside the lab, or in the [Detector Documentation](https://github.com/crytic/slither/wiki/Detector-Documentation).
 
 - The lesson goes in the chapter for the detector's impact, as `slither --list-detectors` shows it. Basics is the fixed introduction and is not extended
 - Show the danger in a short contract, with one clear fix that brings the warnings down to zero
-- If a detector cannot be reproduced in a lesson, list it with the reason in the README instead (as `name-reused` is)
+- If a detector cannot be reproduced in a lesson, list it with the reason in the README and in `EXCLUDED` in `src/check.rs` instead (as `name-reused` is)
 
 ### 2. Write the contracts
 
@@ -125,8 +127,16 @@ Check that every step clears as expected:
 ```
 
 Every line should start with `✔`.
+At the end, it also compares the lessons with `slither --list-detectors` and fails if a detector has no lesson or a lesson uses a detector Slither does not list.
 Then open `./lab --lang en` and `./lab --lang ja` and solve your lesson for real.
 Check that the code pane marks the lines the warning points at, and that the text fits the screen in both languages.
+
+## Moving to a newer Slither
+
+1. Install the new `slither-analyzer` and raise its version in `.github/workflows/ci.yml`, the table above and the README
+2. Run `./lab check`
+3. Fix the steps that no longer clear, then add lessons for the detectors listed under "No lesson for", and rename the ones listed under "Not in slither --list-detectors"
+4. Update the detector count in the README
 
 ## Changing the code
 

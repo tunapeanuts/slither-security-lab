@@ -36,12 +36,14 @@ README の「準備」に加えて、Rust 1.88 以降が必要です。
 
 ### 1. detector を選ぶ
 
-目標は全 detector の網羅なので、`slither --list-detectors` の一覧から、まだ課題にない detector を選びます。
+Slither 0.11.6 の detector は、`name-reused` を除いてすべて課題になっています。
+新しい課題の対象は、新しい版の Slither で増えた detector です。課題のない detector は `./lab check` が一覧にします（[新しい Slither に上げる](#新しい-slither-に上げる)を参照）。
+課題のある detector の課題をよくしたいときは、2 つめを足さずにその課題を直してください。
 説明は Lab の中で `help <detector>` と打つか、[Detector Documentation](https://github.com/crytic/slither/wiki/Detector-Documentation) で読めます。
 
 - 課題は、`slither --list-detectors` が示す detector の影響度（Impact）の章に入れる。入門の章は決まった導入なので増やさない
 - なぜ危険かを短いコードで示し、修正の仕方を一つに決めて、修正版で警告が 0 件になるようにする
-- 課題で再現できない detector は、理由を添えて README に載せる（`name-reused` と同じ扱い）
+- 課題で再現できない detector は、理由を添えて README と `src/check.rs` の `EXCLUDED` に載せる（`name-reused` と同じ扱い）
 
 ### 2. コントラクトを書く
 
@@ -125,8 +127,16 @@ lessons/<detector>/
 ```
 
 すべての行に `✔` が付けば成功です。
+最後に課題と `slither --list-detectors` の一覧も突き合わせ、課題のない detector や、Slither の一覧にない detector を使う課題があれば失敗にします。
 最後に `./lab --lang en` と `./lab --lang ja` を開き、追加した課題を実際に解いてみてください。
 コード欄で警告の行に印が付くこと、説明がどちらの言語でも画面に収まることも確かめます。
+
+## 新しい Slither に上げる
+
+1. 新しい版の `slither-analyzer` を入れ、`.github/workflows/ci.yml`、上の表、README の版を上げる
+2. `./lab check` を実行する
+3. クリアできなくなった手順を直し、「課題のない detector」に出た detector の課題を足し、「slither --list-detectors にない detector」に出た detector の名前を直す
+4. README の detector の数を直す
 
 ## コードを変更する
 

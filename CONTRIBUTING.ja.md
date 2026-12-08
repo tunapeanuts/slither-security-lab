@@ -27,7 +27,7 @@ README の「準備」に加えて、Rust 1.88 以降が必要です。
 | slither-analyzer | 0.11.6 |
 | crytic-compile | 0.4.2 |
 | solc-select | 1.2.0 |
-| solc | 0.8.20 |
+| solc | 0.8.20（一部の課題は 0.5.17、0.5.9、0.4.26、0.4.22 も） |
 
 ## 課題を追加する
 
@@ -36,19 +36,19 @@ README の「準備」に加えて、Rust 1.88 以降が必要です。
 
 ### 1. detector を選ぶ
 
-`slither --list-detectors` の一覧から、まだ課題にない detector を選びます。
+目標は全 detector の網羅なので、`slither --list-detectors` の一覧から、まだ課題にない detector を選びます。
 説明は Lab の中で `help <detector>` と打つか、[Detector Documentation](https://github.com/crytic/slither/wiki/Detector-Documentation) で読めます。
-次のような detector が向いています。
 
-- 影響度（Impact）が High か Medium で、なぜ危険かを短いコードで示せる
-- 修正の仕方が一つに決まり、修正版で警告が 0 件になる
+- 課題は、`slither --list-detectors` が示す detector の影響度（Impact）の章に入れる。入門の章は決まった導入なので増やさない
+- なぜ危険かを短いコードで示し、修正の仕方を一つに決めて、修正版で警告が 0 件になるようにする
+- 課題で再現できない detector は、理由を添えて README に載せる（`name-reused` と同じ扱い）
 
 ### 2. コントラクトを書く
 
-`lessons/` に、番号と detector 名を付けたディレクトリを作ります。
+`lessons/` に、detector 名を付けたディレクトリを作ります。
 
 ```text
-lessons/11-<detector>/
+lessons/<detector>/
 ├── README.md       英語
 ├── README.ja.md    日本語
 ├── vulnerable.sol
@@ -58,13 +58,15 @@ lessons/11-<detector>/
 コントラクトは次の決まりに合わせてください。
 
 - 先頭に `// SPDX-License-Identifier: AGPL-3.0-only` と `pragma solidity 0.8.20;` を書く
+- 古いコンパイラは、コンパイラのバグや新しい版では禁止された書き方など、detector が必要とするときだけ使う。pragma で版を一つに固定し、そうした理由を README に書く
+- ファイルが複数要るときは同じディレクトリに置き、`vulnerable.sol` や `fixed.sol` から import する
 - 画面左のコード欄に収まるよう、30 行程度まで、1 行 70 文字程度までにする
 - `vulnerable.sol` と `fixed.sol` の差は、問題の箇所だけにする
 - 外部のライブラリには依存しない
 
 ### 3. README を書く
 
-英語の `README.md` と日本語の `README.ja.md` を、既存の課題（たとえば [lessons/06-suicidal/README.ja.md](lessons/06-suicidal/README.ja.md)）と同じ形で書きます。
+英語の `README.md` と日本語の `README.ja.md` を、既存の課題（たとえば [lessons/suicidal/README.ja.md](lessons/suicidal/README.ja.md)）と同じ形で書きます。
 見出しのすぐ下に、もう一方の言語へのリンク（`English | [日本語](README.ja.md)` など）を置きます。
 
 1. 何が危険で、修正版で何を変えたか
@@ -78,18 +80,18 @@ lessons/11-<detector>/
 
 ### 4. catalog.json に手順を足す
 
-脆弱版と修正版の 2 手順を、末尾に追加します。
+脆弱版と修正版の 2 手順を、その課題の章の末尾に追加します。
 
 ```json
 {
-  "id": "11-<detector>-vulnerable",
-  "phase": "challenge",
+  "id": "<detector>-vulnerable",
+  "chapter": "high",
   "title": { "en": "Short title", "ja": "短い見出し" },
   "instruction": {
     "en": "What to look at, in one sentence.",
     "ja": "何を調べるかを 1 文で。"
   },
-  "target": "lessons/11-<detector>/vulnerable.sol",
+  "target": "lessons/<detector>/vulnerable.sol",
   "solc": "0.8.20",
   "sample": null,
   "explanation": {
@@ -104,12 +106,12 @@ lessons/11-<detector>/
 | 項目 | 内容 |
 | --- | --- |
 | `id` | 一意な名前。進み具合の記録に使うので、公開後は変えない |
-| `phase` | `tutorial`（コマンドの見本あり）か `challenge`（見本なし） |
+| `chapter` | `basics`、`high`、`medium`、`low`、`informational`、`optimization` のいずれか。同じ章の手順はこの順にまとめて並べる |
 | `title` | 画面上部に出る見出し（`en` と `ja`） |
 | `instruction` | 課題の説明（`en` と `ja`） |
 | `target` | 解析するファイル。作業場所はこのファイルのディレクトリになる |
-| `solc` | 自動で使う solc の版 |
-| `sample` | 見本のコマンド。`challenge` では `null` |
+| `solc` | 自動で使う solc の版。ファイルの pragma と合わせる |
+| `sample` | 見本のコマンド。入門の章のチュートリアルで表示する。それ以外は `null` |
 | `explanation` | 「読み方」欄に出る、出力の読み方（`en` と `ja`） |
 | `detector` | クリア判定に使う detector |
 | `expected` | `finding`（1 件以上）か `clean`（0 件） |

@@ -98,7 +98,12 @@ pub fn evaluate(step: &Step, root: &Path, input: &str, result: &RunResult) -> Re
                 .and_then(|word| word.parse::<usize>().ok())
         })
         .ok_or_else(|| {
-            if result.output.contains("is not a detector") {
+            if let Some(version) = missing_solc(&result.output) {
+                t!(
+                    format!("solc {version} is not installed. Run solc-select install {version} in another terminal, then try again."),
+                    format!("solc {version} がインストールされていません。別の端末で solc-select install {version} を実行してから、もう一度試してください。")
+                )
+            } else if result.output.contains("is not a detector") {
                 t!(
                     format!("There is no detector named {detector}. Your Slither may be too old (slither --version)."),
                     format!("{detector} という detector がありません。Slither が古い可能性があります（slither --version）。")
@@ -127,18 +132,25 @@ pub fn evaluate(step: &Step, root: &Path, input: &str, result: &RunResult) -> Re
     }
 }
 
+/// The version in solc-select's "Version '0.4.22' not installed" error.
+fn missing_solc(output: &str) -> Option<&str> {
+    let (before, _) = output.split_once("' not installed")?;
+    let (_, version) = before.rsplit_once("Version '")?;
+    Some(version)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::model::Phase;
+    use crate::model::Chapter;
 
     fn step(expected: Expected) -> Step {
         Step {
-            id: "01-tx-origin-vulnerable".to_owned(),
-            phase: Phase::Tutorial,
+            id: "tx-origin-vulnerable".to_owned(),
+            chapter: Chapter::Basics,
             title: Default::default(),
             instruction: Default::default(),
-            target: Some("lessons/01-tx-origin/vulnerable.sol".to_owned()),
+            target: Some("lessons/tx-origin/vulnerable.sol".to_owned()),
             solc: Some("0.8.20".to_owned()),
             sample: None,
             explanation: Default::default(),
@@ -194,12 +206,19 @@ mod tests {
     fn clean_result_clears_the_fixed_step() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"));
         let mut fixed = step(Expected::Clean);
-        fixed.target = Some("lessons/01-tx-origin/fixed.sol".to_owned());
+        fixed.target = Some("lessons/tx-origin/fixed.sol".to_owned());
         let clean = RunResult {
             output: "fixed.sol analyzed (1 contracts with 1 detectors), 0 result(s) found"
                 .to_owned(),
             status: Some(0),
         };
         assert!(evaluate(&fixed, root, "slither fixed.sol --detect=tx-origin", &clean).is_ok());
+    }
+
+    #[test]
+    fn a_missing_compiler_is_named() {
+        let output = "argparse.ArgumentTypeError: \nVersion '0.4.22' not installed (set by SOLC_VERSION).\nRun `solc-select install 0.4.22`.";
+        assert_eq!(missing_solc(output), Some("0.4.22"));
+        assert_eq!(missing_solc("1 result(s) found"), None);
     }
 }

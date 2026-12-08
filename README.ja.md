@@ -2,27 +2,40 @@
 
 [English](README.md) | 日本語
 
-![Slither Security Lab のオープニング画面。SLITHER と SECURITY LAB のロゴが左から順に現れ、進み具合と slither のバージョンが表示される](docs/images/opening.ja.gif)
+![Slither Security Lab のオープニング画面。SLITHER と SECURITY LAB のロゴが左から順に現れ、章ごとの進み具合と slither のバージョンが表示される](docs/images/opening.ja.gif)
 
 Slither のコマンドを自分で入力し、出力を読むためのターミナル教材。
 Ratatui で、課題の説明、コード、シェルと同じ感覚で使えるターミナルを一つの画面に並べる。
-全22手順のうち、最初の4手順がチュートリアルで、その後はコマンドの見本がない課題になる。
-10 個の detector について、脆弱なコントラクトと修正版を解析して比べる。
+課題は章に分かれている。
+入門の章で教材の使い方と警告の読み方を学び、その後は影響度ごとに High から Optimization までの章が続く。
+各課題では、脆弱なコントラクトと修正版を解析して結果を比べる。
+目標は Slither の全 detector を網羅すること。現在は 2 章、33 個の detector について 68 手順がある。
+
+| 章 | 手順 | detector |
+| --- | --- | --- |
+| 入門 | 22 | `tx-origin` から始まる 10 個。最初の 4 手順はチュートリアル |
+| High | 46 | Slither が影響度 High とする残りの 23 個 |
+
+入門の章:
 
 | 課題 | detector | 影響度 | 内容 |
 | --- | --- | --- | --- |
-| 01 | `tx-origin` | Medium | `tx.origin` で権限を確かめる |
-| 02 | `unchecked-lowlevel` | Medium | 低水準 `call` の戻り値を捨てる |
-| 03 | `reentrancy-eth` | High | 送金の後に残高を更新する |
-| 04 | `controlled-delegatecall` | High | 呼び出し元が `delegatecall` の先を選べる |
-| 05 | `arbitrary-send-eth` | High | 呼び出し元が送金先を選べる |
-| 06 | `suicidal` | High | 誰でも `selfdestruct` できる |
-| 07 | `unchecked-transfer` | High | トークン送金の戻り値を捨てる |
-| 08 | `weak-prng` | High | `block.timestamp` で抽選する |
-| 09 | `incorrect-equality` | Medium | 残高を `==` で比べる |
+| 1 | `tx-origin` | Medium | `tx.origin` で権限を確かめる |
+| 2 | `unchecked-lowlevel` | Medium | 低水準 `call` の戻り値を捨てる |
+| 3 | `reentrancy-eth` | High | 送金の後に残高を更新する |
+| 4 | `controlled-delegatecall` | High | 呼び出し元が `delegatecall` の先を選べる |
+| 5 | `arbitrary-send-eth` | High | 呼び出し元が送金先を選べる |
+| 6 | `suicidal` | High | 誰でも `selfdestruct` できる |
+| 7 | `unchecked-transfer` | High | トークン送金の戻り値を捨てる |
+| 8 | `weak-prng` | High | `block.timestamp` で抽選する |
+| 9 | `incorrect-equality` | Medium | 残高を `==` で比べる |
 | 10 | `locked-ether` | Medium | 受け取った Ether を引き出せない |
 
-全課題をクリアすると達成画面が開く。後から `trophy` で開き直せる。
+High の章: `arbitrary-send-erc20`、`arbitrary-send-erc20-permit`、`msg-value-loop`、`delegatecall-loop`、`msg-value-in-nonpayable`、`reentrancy-balance`、`unprotected-upgrade`、`protected-vars`、`uninitialized-state`、`array-by-reference`、`encode-packed-collision`、`incorrect-exp`、`incorrect-shift`、`incorrect-return`、`return-leave`、`rtlo`、`shadowing-state`、`controlled-array-length`、`uninitialized-storage`、`public-mappings-nested`、`multiple-constructors`、`storage-array`、`abiencoderv2-array`。
+
+`name-reused` は扱わない。Slither はこれを Truffle のプロジェクトでしか実行せず、Truffle は開発が終了している。
+
+章をクリアするとその章の達成画面が、全課題をクリアすると全体の達成画面が開く。後から `trophy` で開き直せる。
 
 ## 準備
 
@@ -30,12 +43,13 @@ Rust 1.88 以降、Python 3.10 以降、Slither 0.11 以降、`solc-select` が�
 
 ```sh
 python3 -m pip install --user -U slither-analyzer solc-select
-solc-select install 0.8.20
+solc-select install 0.8.20 0.5.17 0.5.9 0.4.26 0.4.22
 slither --version
 ```
 
 `slither` が見つからない場合は `~/.local/bin` を `PATH` に加える。
 古い Slither では detector の名前が違い、課題をクリアできないことがある。オープニングに警告が出たら、上の `-U` 付きのコマンドで更新する。
+ほとんどの課題は solc 0.8.20 を使う。古いコンパイラは、その版にしかないバグを扱う課題のためのもの。
 `solc-select use` で全体のコンパイラを切り替える必要はない。
 
 ## 起動
@@ -57,7 +71,7 @@ cd slither-security-lab
 ./lab --lang ja
 ```
 
-![課題 7「再入可能性を調べる」を解いている画面。左に vulnerable.sol のコードと警告が指す行、右に slither vulnerable.sol --detect reentrancy-eth の出力とクリアの表示が並ぶ](docs/images/lab.ja.png)
+![入門の章の課題 7「再入可能性を調べる」を解いている画面。左に vulnerable.sol のコードと警告が指す行、右に slither vulnerable.sol --detect reentrancy-eth の出力とクリアの表示が並ぶ](docs/images/lab.ja.png)
 
 画面の上から順に、課題の見出しと進み具合、課題の説明とクリア条件、コードとターミナル、ステータスバーが並ぶ。
 ターミナルは普段のシェルと同じように使う。`$` の後にコマンドを打って Enter で実行すると、出力が下に流れ、終わると次の `$` が出る。
@@ -79,11 +93,12 @@ Slither の出力は色付きのまま表示し、`--list-detectors` の表は�
 | --- | --- |
 | `slither …` / `solc …` | 実行する。`SOLC_VERSION=… slither …` で別のコンパイラも試せる |
 | `next` / `prev` | 次 / 前の課題へ |
-| `steps` / `step N` | 課題の一覧 / N 番目の課題へ |
+| `steps` / `step N` | この章の課題の一覧 / 章の N 番目の課題へ |
+| `chapter [NAME]` | 章の一覧 / 章を移る（`basics`、`high` など） |
 | `ls` / `cat FILE` | ファイルの一覧 / 中身を表示 |
 | `less [FILE]` | コードを全画面で読む（`F2` でも開く） |
 | `clear` | 表示を消す（`Ctrl+L`） |
-| `trophy` | 全課題クリア後の達成画面を開く |
+| `trophy [NAME]` | クリアした章や全課題クリアの達成画面を開く |
 | `help` | コマンドとキーの一覧 |
 | `help DETECTOR` / `man DETECTOR` | detector の公式の説明（Slither の Wiki と同じ文面）。名前の一部でも探せる |
 | `exit` | 終了（空の行で `Ctrl+D`） |
@@ -126,7 +141,7 @@ VS Code の統合ターミナルでは `F1` や `Ctrl+P` を VS Code 自身が�
 180 秒たっても終わらないコマンドは自動で止まる。
 Slither は警告を検出したときにも終了コード `1` を返すことがあるので、本文の警告と件数を読む。
 
-TUI を使わず通常のシェルで課題を試す場合は、最初に `export SOLC_VERSION=0.8.20` を一度実行する。
+TUI を使わず通常のシェルで課題を試す場合は、各課題の README に従う。コンパイラの版とコマンドが書いてある。
 
 ## 貢献
 

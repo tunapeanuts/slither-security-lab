@@ -1,19 +1,61 @@
 use crate::i18n::Text;
 use serde::Deserialize;
 
-#[derive(Clone, Copy, Deserialize, PartialEq, Eq)]
+/// A group of lessons: the basics first, then one chapter per impact level
+/// in the order Slither ranks them.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
-pub enum Phase {
-    Tutorial,
-    Challenge,
+pub enum Chapter {
+    Basics,
+    High,
+    Medium,
+    Low,
+    Informational,
+    Optimization,
 }
 
-impl Phase {
+impl Chapter {
+    pub const ALL: [Chapter; 6] = [
+        Self::Basics,
+        Self::High,
+        Self::Medium,
+        Self::Low,
+        Self::Informational,
+        Self::Optimization,
+    ];
+
     pub fn label(self) -> &'static str {
         match self {
-            Self::Tutorial => t!("Tutorial", "チュートリアル"),
-            Self::Challenge => t!("Lesson", "課題"),
+            Self::Basics => t!("Basics", "入門"),
+            Self::High => "High",
+            Self::Medium => "Medium",
+            Self::Low => "Low",
+            Self::Informational => "Informational",
+            Self::Optimization => "Optimization",
         }
+    }
+
+    /// The name typed after `chapter`, `steps` and `trophy`.
+    pub fn key(self) -> &'static str {
+        match self {
+            Self::Basics => "basics",
+            Self::High => "high",
+            Self::Medium => "medium",
+            Self::Low => "low",
+            Self::Informational => "informational",
+            Self::Optimization => "optimization",
+        }
+    }
+
+    /// Finds a chapter from its key, its label or the start of either.
+    pub fn find(name: &str) -> Option<Self> {
+        let name = name.to_lowercase();
+        if name.is_empty() {
+            return None;
+        }
+        Self::ALL.into_iter().find(|chapter| {
+            chapter.key().starts_with(&name) || chapter.label().to_lowercase().starts_with(&name)
+        })
     }
 }
 
@@ -29,7 +71,7 @@ pub enum Expected {
 #[derive(Clone, Deserialize)]
 pub struct Step {
     pub id: String,
-    pub phase: Phase,
+    pub chapter: Chapter,
     pub title: Text,
     pub instruction: Text,
     pub target: Option<String>,

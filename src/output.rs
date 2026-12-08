@@ -7,6 +7,21 @@ use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
 pub type Run = (String, Style);
 
+/// Writes bidirectional control characters, which reorder how the text
+/// around them is shown, as visible `<U+202E>` marks instead.
+pub fn reveal_hidden(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for ch in text.chars() {
+        if matches!(ch, '\u{200e}' | '\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
+        {
+            out.push_str(&format!("<U+{:04X}>", u32::from(ch)));
+        } else {
+            out.push(ch);
+        }
+    }
+    out
+}
+
 /// Rows of terminal cells being filled left to right.
 struct Rows {
     width: usize,
@@ -692,5 +707,11 @@ mod tests {
         let rows = text(&render(raw, 10));
         assert!(rows[0].starts_with("+----"), "{rows:?}");
         assert!(rows.iter().all(|row| row.chars().count() <= 10));
+    }
+
+    #[test]
+    fn bidi_controls_are_shown() {
+        assert_eq!(reveal_hidden("a\u{202e}b\u{202d}c"), "a<U+202E>b<U+202D>c");
+        assert_eq!(reveal_hidden("日本語 ok"), "日本語 ok");
     }
 }

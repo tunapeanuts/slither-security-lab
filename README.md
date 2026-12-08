@@ -2,27 +2,40 @@
 
 English | [日本語](README.ja.md)
 
-![The Slither Security Lab opening screen. The SLITHER and SECURITY LAB logos sweep in from the left, followed by your progress and the installed slither version](docs/images/opening.gif)
+![The Slither Security Lab opening screen. The SLITHER and SECURITY LAB logos sweep in from the left, followed by your progress in each chapter and the installed slither version](docs/images/opening.gif)
 
 A terminal lab for learning [Slither](https://github.com/crytic/slither) by typing its commands yourself and reading what comes back.
 Built with Ratatui, it puts the lesson, the code and a terminal that works like your shell on one screen.
-There are 22 steps: the first 4 are a tutorial, and the rest are lessons with no sample command.
-Across 10 detectors, you analyze a vulnerable contract and its fixed version and compare the results.
+The lessons are grouped into chapters.
+Basics teaches you how to use the lab and read a finding. After that comes one chapter per impact level, from High down to Optimization.
+In each lesson you analyze a vulnerable contract and its fixed version and compare the results.
+The goal is to cover every Slither detector. So far there are two chapters: 68 steps across 33 detectors.
+
+| Chapter | Steps | Detectors |
+| --- | --- | --- |
+| Basics | 22 | 10 detectors, starting with `tx-origin`. The first 4 steps are a tutorial |
+| High | 46 | The other 23 detectors that Slither rates High impact |
+
+Basics:
 
 | Lesson | Detector | Impact | What goes wrong |
 | --- | --- | --- | --- |
-| 01 | `tx-origin` | Medium | Authorization with `tx.origin` |
-| 02 | `unchecked-lowlevel` | Medium | The return value of a low-level `call` is ignored |
-| 03 | `reentrancy-eth` | High | The balance is updated after sending Ether |
-| 04 | `controlled-delegatecall` | High | The caller chooses the `delegatecall` target |
-| 05 | `arbitrary-send-eth` | High | The caller chooses where Ether goes |
-| 06 | `suicidal` | High | Anyone can `selfdestruct` the contract |
-| 07 | `unchecked-transfer` | High | The return value of a token transfer is ignored |
-| 08 | `weak-prng` | High | A draw based on `block.timestamp` |
-| 09 | `incorrect-equality` | Medium | A balance compared with `==` |
+| 1 | `tx-origin` | Medium | Authorization with `tx.origin` |
+| 2 | `unchecked-lowlevel` | Medium | The return value of a low-level `call` is ignored |
+| 3 | `reentrancy-eth` | High | The balance is updated after sending Ether |
+| 4 | `controlled-delegatecall` | High | The caller chooses the `delegatecall` target |
+| 5 | `arbitrary-send-eth` | High | The caller chooses where Ether goes |
+| 6 | `suicidal` | High | Anyone can `selfdestruct` the contract |
+| 7 | `unchecked-transfer` | High | The return value of a token transfer is ignored |
+| 8 | `weak-prng` | High | A draw based on `block.timestamp` |
+| 9 | `incorrect-equality` | Medium | A balance compared with `==` |
 | 10 | `locked-ether` | Medium | Ether that can never be withdrawn |
 
-Clear every step and an all-clear page opens. You can bring it back later with `trophy`.
+High: `arbitrary-send-erc20`, `arbitrary-send-erc20-permit`, `msg-value-loop`, `delegatecall-loop`, `msg-value-in-nonpayable`, `reentrancy-balance`, `unprotected-upgrade`, `protected-vars`, `uninitialized-state`, `array-by-reference`, `encode-packed-collision`, `incorrect-exp`, `incorrect-shift`, `incorrect-return`, `return-leave`, `rtlo`, `shadowing-state`, `controlled-array-length`, `uninitialized-storage`, `public-mappings-nested`, `multiple-constructors`, `storage-array`, `abiencoderv2-array`.
+
+`name-reused` is not covered: Slither only runs it on Truffle projects, and Truffle has been discontinued.
+
+Clearing a chapter opens a page for it, and clearing every step opens the all-clear page. `trophy` brings them back later.
 
 ## Setup
 
@@ -30,12 +43,13 @@ You need Rust 1.88 or later, Python 3.10 or later, Slither 0.11 or later, and `s
 
 ```sh
 python3 -m pip install --user -U slither-analyzer solc-select
-solc-select install 0.8.20
+solc-select install 0.8.20 0.5.17 0.5.9 0.4.26 0.4.22
 slither --version
 ```
 
 If `slither` is not found, add `~/.local/bin` to your `PATH`.
 Older versions of Slither name some detectors differently, so some steps may not clear. If the opening screen shows a warning, update with the `-U` command above.
+Most lessons use solc 0.8.20. The older compilers are for lessons about bugs that only exist in them.
 You do not need `solc-select use` to switch your global compiler.
 
 ## Run
@@ -57,7 +71,7 @@ To choose regardless of `LANG`, pass `--lang`.
 ./lab --lang ja
 ```
 
-![Lesson 7, "Look for reentrancy". On the left, the code of vulnerable.sol with the lines the warning points at; on the right, the output of slither vulnerable.sol --detect reentrancy-eth and the cleared message](docs/images/lab.png)
+![Step 7 of Basics, "Look for reentrancy". On the left, the code of vulnerable.sol with the lines the warning points at; on the right, the output of slither vulnerable.sol --detect reentrancy-eth and the cleared message](docs/images/lab.png)
 
 From top to bottom: the step title and your progress, the lesson and what clears it, the code and the terminal, and a status bar.
 Use the terminal as you would your shell. Type a command after `$` and press Enter; the output scrolls by, and a new `$` appears when it is done.
@@ -79,11 +93,12 @@ Your progress is saved in `.slither-lab-state.json`, and the lab reopens at the 
 | --- | --- |
 | `slither …` / `solc …` | Run it. `SOLC_VERSION=… slither …` tries another compiler |
 | `next` / `prev` | Next / previous step |
-| `steps` / `step N` | List the steps / go to step N |
+| `steps` / `step N` | List the steps of this chapter / go to its step N |
+| `chapter [NAME]` | List the chapters / go to one (`basics`, `high`, …) |
 | `ls` / `cat FILE` | List files / print a file |
 | `less [FILE]` | Read the code full screen (also `F2`) |
 | `clear` | Clear the screen (`Ctrl+L`) |
-| `trophy` | Open the all-clear page once every step is cleared |
+| `trophy [NAME]` | Open the page of a cleared chapter, or the all-clear page |
 | `help` | List commands and keys |
 | `help DETECTOR` / `man DETECTOR` | The official documentation of a detector, as on the Slither wiki. Part of a name is enough |
 | `exit` | Quit (`Ctrl+D` on an empty line) |
@@ -126,7 +141,7 @@ Only `slither` and `solc` run as external commands, and pipes and redirections a
 A command that runs longer than 180 seconds is stopped.
 Slither may exit with `1` when it finds something, so read the warnings and the result count rather than the exit code.
 
-To try the lessons in a regular shell instead, run `export SOLC_VERSION=0.8.20` once first. Each lesson's README walks through the commands.
+To try the lessons in a regular shell instead, follow each lesson's README: it gives the compiler version and the commands.
 
 ## Contributing
 

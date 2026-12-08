@@ -1,7 +1,7 @@
 [
   {
     "id": "intro-version",
-    "phase": "tutorial",
+    "chapter": "basics",
     "title": {
       "en": "Call Slither",
       "ja": "Slither を呼び出す"
@@ -22,7 +22,7 @@
   },
   {
     "id": "intro-detectors",
-    "phase": "tutorial",
+    "chapter": "basics",
     "title": {
       "en": "The detector list",
       "ja": "detector の一覧"
@@ -42,8 +42,8 @@
     "expected": "detectors"
   },
   {
-    "id": "01-tx-origin-vulnerable",
-    "phase": "tutorial",
+    "id": "tx-origin-vulnerable",
+    "chapter": "basics",
     "title": {
       "en": "Get one warning",
       "ja": "警告を一つ出す"
@@ -52,7 +52,7 @@
       "en": "The --detect option narrows Slither down to a single detector.",
       "ja": "--detect オプションで detector を一つに絞れる。"
     },
-    "target": "lessons/01-tx-origin/vulnerable.sol",
+    "target": "lessons/tx-origin/vulnerable.sol",
     "solc": "0.8.20",
     "sample": "slither vulnerable.sol --detect tx-origin",
     "explanation": {
@@ -63,8 +63,8 @@
     "expected": "finding"
   },
   {
-    "id": "01-tx-origin-fixed",
-    "phase": "tutorial",
+    "id": "tx-origin-fixed",
+    "chapter": "basics",
     "title": {
       "en": "Check the fixed version",
       "ja": "修正版を調べる"
@@ -73,7 +73,7 @@
       "en": "In fixed.sol the authorization check uses msg.sender instead.",
       "ja": "fixed.sol では認可条件が msg.sender に変わっている。"
     },
-    "target": "lessons/01-tx-origin/fixed.sol",
+    "target": "lessons/tx-origin/fixed.sol",
     "solc": "0.8.20",
     "sample": "slither fixed.sol --detect tx-origin",
     "explanation": {
@@ -84,8 +84,8 @@
     "expected": "clean"
   },
   {
-    "id": "02-unchecked-lowlevel-vulnerable",
-    "phase": "challenge",
+    "id": "unchecked-lowlevel-vulnerable",
+    "chapter": "basics",
     "title": {
       "en": "Return values of call",
       "ja": "call の戻り値を調べる"
@@ -94,7 +94,7 @@
       "en": "Use the unchecked-lowlevel detector to look at the return value of a low-level call.",
       "ja": "低水準 call の戻り値を unchecked-lowlevel detector で調べる。"
     },
-    "target": "lessons/02-unchecked-lowlevel/vulnerable.sol",
+    "target": "lessons/unchecked-lowlevel/vulnerable.sol",
     "solc": "0.8.20",
     "sample": null,
     "explanation": {
@@ -105,8 +105,8 @@
     "expected": "finding"
   },
   {
-    "id": "02-unchecked-lowlevel-fixed",
-    "phase": "challenge",
+    "id": "unchecked-lowlevel-fixed",
+    "chapter": "basics",
     "title": {
       "en": "Confirm the call fix",
       "ja": "call の修正を確かめる"
@@ -115,7 +115,7 @@
       "en": "fixed.sol checks the return value of call.",
       "ja": "fixed.sol では call の戻り値を確認している。"
     },
-    "target": "lessons/02-unchecked-lowlevel/fixed.sol",
+    "target": "lessons/unchecked-lowlevel/fixed.sol",
     "solc": "0.8.20",
     "sample": null,
     "explanation": {
@@ -126,8 +126,8 @@
     "expected": "clean"
   },
   {
-    "id": "03-reentrancy-eth-vulnerable",
-    "phase": "challenge",
+    "id": "reentrancy-eth-vulnerable",
+    "chapter": "basics",
     "title": {
       "en": "Look for reentrancy",
       "ja": "再入可能性を調べる"
@@ -136,7 +136,7 @@
       "en": "Use the reentrancy-eth detector to check the order of the external call and the balance update.",
       "ja": "外部呼び出しと残高更新の順序を reentrancy-eth detector で調べる。"
     },
-    "target": "lessons/03-reentrancy-eth/vulnerable.sol",
+    "target": "lessons/reentrancy-eth/vulnerable.sol",
     "solc": "0.8.20",
     "sample": null,
     "explanation": {
@@ -147,8 +147,8 @@
     "expected": "finding"
   },
   {
-    "id": "03-reentrancy-eth-fixed",
-    "phase": "challenge",
+    "id": "reentrancy-eth-fixed",
+    "chapter": "basics",
     "title": {
       "en": "Confirm the reentrancy fix",
       "ja": "再入可能性の修正を確かめる"
@@ -157,7 +157,7 @@
       "en": "fixed.sol updates the balance first.",
       "ja": "fixed.sol では残高を先に更新している。"
     },
-    "target": "lessons/03-reentrancy-eth/fixed.sol",
+    "target": "lessons/reentrancy-eth/fixed.sol",
     "solc": "0.8.20",
     "sample": null,
     "explanation": {
@@ -168,8 +168,8 @@
     "expected": "clean"
   },
   {
-    "id": "04-controlled-delegatecall-vulnerable",
-    "phase": "challenge",
+    "id": "controlled-delegatecall-vulnerable",
+    "chapter": "basics",
     "title": {
       "en": "Where delegatecall goes",
       "ja": "delegatecall の実行先"
@@ -178,7 +178,7 @@
       "en": "The contract delegatecalls a target chosen by the caller.",
       "ja": "呼び出し元が指定した target に delegatecall している。"
     },
-    "target": "lessons/04-controlled-delegatecall/vulnerable.sol",
+    "target": "lessons/controlled-delegatecall/vulnerable.sol",
     "solc": "0.8.20",
     "sample": null,
     "explanation": {
@@ -189,8 +189,8 @@
     "expected": "finding"
   },
   {
-    "id": "04-controlled-delegatecall-fixed",
-    "phase": "challenge",
+    "id": "controlled-delegatecall-fixed",
+    "chapter": "basics",
     "title": {
       "en": "Remove the delegation",
       "ja": "委譲実行をなくす"
@@ -199,7 +199,7 @@
       "en": "fixed.sol uses a plain call to a callee fixed at construction.",
       "ja": "fixed.sol は通常の call を使い、呼び先を構築時に固定する。"
     },
-    "target": "lessons/04-controlled-delegatecall/fixed.sol",
+    "target": "lessons/controlled-delegatecall/fixed.sol",
     "solc": "0.8.20",
     "sample": null,
     "explanation": {
@@ -210,8 +210,8 @@
     "expected": "clean"
   },
   {
-    "id": "05-arbitrary-send-eth-vulnerable",
-    "phase": "challenge",
+    "id": "arbitrary-send-eth-vulnerable",
+    "chapter": "basics",
     "title": {
       "en": "Send anywhere",
       "ja": "任意の送金先"
@@ -220,7 +220,7 @@
       "en": "Check a Treasury whose caller picks the recipient.",
       "ja": "recipient を呼び出し元が指定できる Treasury を調べる。"
     },
-    "target": "lessons/05-arbitrary-send-eth/vulnerable.sol",
+    "target": "lessons/arbitrary-send-eth/vulnerable.sol",
     "solc": "0.8.20",
     "sample": null,
     "explanation": {
@@ -231,8 +231,8 @@
     "expected": "finding"
   },
   {
-    "id": "05-arbitrary-send-eth-fixed",
-    "phase": "challenge",
+    "id": "arbitrary-send-eth-fixed",
+    "chapter": "basics",
     "title": {
       "en": "Restrict the recipient",
       "ja": "送金先を制限する"
@@ -241,7 +241,7 @@
       "en": "In fixed.sol only the owner can withdraw, and only to the owner.",
       "ja": "fixed.sol は owner だけが owner 宛てに引き出せる。"
     },
-    "target": "lessons/05-arbitrary-send-eth/fixed.sol",
+    "target": "lessons/arbitrary-send-eth/fixed.sol",
     "solc": "0.8.20",
     "sample": null,
     "explanation": {
@@ -252,8 +252,8 @@
     "expected": "clean"
   },
   {
-    "id": "06-suicidal-vulnerable",
-    "phase": "challenge",
+    "id": "suicidal-vulnerable",
+    "chapter": "basics",
     "title": {
       "en": "Anyone can destroy it",
       "ja": "誰でも壊せるコントラクト"
@@ -262,7 +262,7 @@
       "en": "Vault's close() runs selfdestruct for any caller. Check it with the suicidal detector.",
       "ja": "Vault の close() は誰が呼んでも selfdestruct を実行する。suicidal detector で調べる。"
     },
-    "target": "lessons/06-suicidal/vulnerable.sol",
+    "target": "lessons/suicidal/vulnerable.sol",
     "solc": "0.8.20",
     "sample": null,
     "explanation": {
@@ -273,8 +273,8 @@
     "expected": "finding"
   },
   {
-    "id": "06-suicidal-fixed",
-    "phase": "challenge",
+    "id": "suicidal-fixed",
+    "chapter": "basics",
     "title": {
       "en": "Limit who can destroy it",
       "ja": "破壊できる人を限る"
@@ -283,7 +283,7 @@
       "en": "In fixed.sol only the owner can call close().",
       "ja": "fixed.sol の close() は owner だけが呼べる。"
     },
-    "target": "lessons/06-suicidal/fixed.sol",
+    "target": "lessons/suicidal/fixed.sol",
     "solc": "0.8.20",
     "sample": null,
     "explanation": {
@@ -294,8 +294,8 @@
     "expected": "clean"
   },
   {
-    "id": "07-unchecked-transfer-vulnerable",
-    "phase": "challenge",
+    "id": "unchecked-transfer-vulnerable",
+    "chapter": "basics",
     "title": {
       "en": "Ignore the transfer result",
       "ja": "送金結果を捨てる"
@@ -304,7 +304,7 @@
       "en": "Payout's claim() sends tokens but never uses the return value of transfer.",
       "ja": "Payout の claim() はトークンを送るが、transfer の戻り値を使っていない。"
     },
-    "target": "lessons/07-unchecked-transfer/vulnerable.sol",
+    "target": "lessons/unchecked-transfer/vulnerable.sol",
     "solc": "0.8.20",
     "sample": null,
     "explanation": {
@@ -315,8 +315,8 @@
     "expected": "finding"
   },
   {
-    "id": "07-unchecked-transfer-fixed",
-    "phase": "challenge",
+    "id": "unchecked-transfer-fixed",
+    "chapter": "basics",
     "title": {
       "en": "Check the transfer result",
       "ja": "送金結果を確かめる"
@@ -325,7 +325,7 @@
       "en": "fixed.sol checks the return value of transfer with require.",
       "ja": "fixed.sol は require で transfer の戻り値を確かめる。"
     },
-    "target": "lessons/07-unchecked-transfer/fixed.sol",
+    "target": "lessons/unchecked-transfer/fixed.sol",
     "solc": "0.8.20",
     "sample": null,
     "explanation": {
@@ -336,8 +336,8 @@
     "expected": "clean"
   },
   {
-    "id": "08-weak-prng-vulnerable",
-    "phase": "challenge",
+    "id": "weak-prng-vulnerable",
+    "chapter": "basics",
     "title": {
       "en": "A draw based on time",
       "ja": "時刻で抽選する"
@@ -346,7 +346,7 @@
       "en": "Lottery's draw() picks the winner from block.timestamp. Check it with the weak-prng detector.",
       "ja": "Lottery の draw() は block.timestamp から当選者を選ぶ。weak-prng detector で調べる。"
     },
-    "target": "lessons/08-weak-prng/vulnerable.sol",
+    "target": "lessons/weak-prng/vulnerable.sol",
     "solc": "0.8.20",
     "sample": null,
     "explanation": {
@@ -357,8 +357,8 @@
     "expected": "finding"
   },
   {
-    "id": "08-weak-prng-fixed",
-    "phase": "challenge",
+    "id": "weak-prng-fixed",
+    "chapter": "basics",
     "title": {
       "en": "Use outside randomness",
       "ja": "外部の乱数を使う"
@@ -367,7 +367,7 @@
       "en": "fixed.sol picks the winner with randomness delivered by a coordinator.",
       "ja": "fixed.sol は coordinator が届けた乱数で当選者を選ぶ。"
     },
-    "target": "lessons/08-weak-prng/fixed.sol",
+    "target": "lessons/weak-prng/fixed.sol",
     "solc": "0.8.20",
     "sample": null,
     "explanation": {
@@ -378,8 +378,8 @@
     "expected": "clean"
   },
   {
-    "id": "09-incorrect-equality-vulnerable",
-    "phase": "challenge",
+    "id": "incorrect-equality-vulnerable",
+    "chapter": "basics",
     "title": {
       "en": "Compare a balance with ==",
       "ja": "残高を == で比べる"
@@ -388,7 +388,7 @@
       "en": "Crowdfund only succeeds when the balance is exactly GOAL.",
       "ja": "Crowdfund は残高が GOAL とちょうど等しいときだけ達成になる。"
     },
-    "target": "lessons/09-incorrect-equality/vulnerable.sol",
+    "target": "lessons/incorrect-equality/vulnerable.sol",
     "solc": "0.8.20",
     "sample": null,
     "explanation": {
@@ -399,8 +399,8 @@
     "expected": "finding"
   },
   {
-    "id": "09-incorrect-equality-fixed",
-    "phase": "challenge",
+    "id": "incorrect-equality-fixed",
+    "chapter": "basics",
     "title": {
       "en": "Compare with >=",
       "ja": "以上で比べる"
@@ -409,7 +409,7 @@
       "en": "fixed.sol succeeds once the balance is at least GOAL.",
       "ja": "fixed.sol は残高が GOAL 以上なら達成にする。"
     },
-    "target": "lessons/09-incorrect-equality/fixed.sol",
+    "target": "lessons/incorrect-equality/fixed.sol",
     "solc": "0.8.20",
     "sample": null,
     "explanation": {
@@ -420,8 +420,8 @@
     "expected": "clean"
   },
   {
-    "id": "10-locked-ether-vulnerable",
-    "phase": "challenge",
+    "id": "locked-ether-vulnerable",
+    "chapter": "basics",
     "title": {
       "en": "A donation box with no way out",
       "ja": "受け取るだけの寄付箱"
@@ -430,7 +430,7 @@
       "en": "DonationBox takes Ether through donate(). Check it with the locked-ether detector.",
       "ja": "DonationBox は donate() で Ether を受け取る。locked-ether detector で調べる。"
     },
-    "target": "lessons/10-locked-ether/vulnerable.sol",
+    "target": "lessons/locked-ether/vulnerable.sol",
     "solc": "0.8.20",
     "sample": null,
     "explanation": {
@@ -441,8 +441,8 @@
     "expected": "finding"
   },
   {
-    "id": "10-locked-ether-fixed",
-    "phase": "challenge",
+    "id": "locked-ether-fixed",
+    "chapter": "basics",
     "title": {
       "en": "Add a way out",
       "ja": "引き出し口を作る"
@@ -451,7 +451,7 @@
       "en": "In fixed.sol the owner can withdraw the balance.",
       "ja": "fixed.sol は owner が残高を引き出せる。"
     },
-    "target": "lessons/10-locked-ether/fixed.sol",
+    "target": "lessons/locked-ether/fixed.sol",
     "solc": "0.8.20",
     "sample": null,
     "explanation": {
@@ -459,6 +459,972 @@
       "ja": "Ether を送り出す関数があると、この detector は警告しない。"
     },
     "detector": "locked-ether",
+    "expected": "clean"
+  },
+  {
+    "id": "arbitrary-send-erc20-vulnerable",
+    "chapter": "high",
+    "title": {
+      "en": "Taking from any wallet",
+      "ja": "誰の財布からでも引き出せる"
+    },
+    "instruction": {
+      "en": "Pool's deposit() lets the caller choose whose tokens transferFrom pulls. Check it with the arbitrary-send-erc20 detector.",
+      "ja": "Pool の deposit() は、transferFrom で誰のトークンを引き出すかを呼び出し元が選べる。arbitrary-send-erc20 detector で調べる。"
+    },
+    "target": "lessons/arbitrary-send-erc20/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "uses arbitrary from in transferFrom means the from address is whatever the caller passed, not msg.sender.",
+      "ja": "uses arbitrary from in transferFrom は、from が msg.sender ではなく、呼び出し元が渡した値であることを示す。"
+    },
+    "detector": "arbitrary-send-erc20",
+    "expected": "finding"
+  },
+  {
+    "id": "arbitrary-send-erc20-fixed",
+    "chapter": "high",
+    "title": {
+      "en": "Pull only from the caller",
+      "ja": "呼び出し元からだけ引き出す"
+    },
+    "instruction": {
+      "en": "In fixed.sol deposit() always pulls from msg.sender.",
+      "ja": "fixed.sol の deposit() は常に msg.sender から引き出す。"
+    },
+    "target": "lessons/arbitrary-send-erc20/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "When from is msg.sender, only the caller's own tokens move, so Slither has nothing to report.",
+      "ja": "from が msg.sender なら動くのは呼び出し元自身のトークンだけなので、Slither は何も報告しない。"
+    },
+    "detector": "arbitrary-send-erc20",
+    "expected": "clean"
+  },
+  {
+    "id": "arbitrary-send-erc20-permit-vulnerable",
+    "chapter": "high",
+    "title": {
+      "en": "Pulling with someone's permit",
+      "ja": "他人の permit で引き出す"
+    },
+    "instruction": {
+      "en": "Pool's depositWithPermit() calls permit and transferFrom for an address the caller chooses. Check it with the arbitrary-send-erc20-permit detector.",
+      "ja": "Pool の depositWithPermit() は、呼び出し元が選んだアドレスについて permit と transferFrom を呼ぶ。arbitrary-send-erc20-permit detector で調べる。"
+    },
+    "target": "lessons/arbitrary-send-erc20-permit/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "in combination with permit means only a permit call guards the arbitrary from, and a token without permit lets it pass.",
+      "ja": "in combination with permit は、任意の from を守るのが permit 呼び出しだけで、permit のないトークンではそれが素通りになることを示す。"
+    },
+    "detector": "arbitrary-send-erc20-permit",
+    "expected": "finding"
+  },
+  {
+    "id": "arbitrary-send-erc20-permit-fixed",
+    "chapter": "high",
+    "title": {
+      "en": "Permit for yourself only",
+      "ja": "自分の permit だけ使う"
+    },
+    "instruction": {
+      "en": "In fixed.sol both calls use msg.sender.",
+      "ja": "fixed.sol では両方の呼び出しに msg.sender を使う。"
+    },
+    "target": "lessons/arbitrary-send-erc20-permit/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "With msg.sender as the owner, a missing permit can only move the caller's own tokens.",
+      "ja": "所有者が msg.sender なら、permit が効かなくても動くのは呼び出し元自身のトークンだけになる。"
+    },
+    "detector": "arbitrary-send-erc20-permit",
+    "expected": "clean"
+  },
+  {
+    "id": "msg-value-loop-vulnerable",
+    "chapter": "high",
+    "title": {
+      "en": "One payment, many credits",
+      "ja": "一度の支払いで何度も記録する"
+    },
+    "instruction": {
+      "en": "Gifts' giveAll() reads msg.value inside a loop. Check it with the msg-value-loop detector.",
+      "ja": "Gifts の giveAll() はループの中で msg.value を読む。msg-value-loop detector で調べる。"
+    },
+    "target": "lessons/msg-value-loop/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "use msg.value in a loop points at the line that adds msg.value once per iteration.",
+      "ja": "use msg.value in a loop は、繰り返しのたびに msg.value を足している行を指す。"
+    },
+    "detector": "msg-value-loop",
+    "expected": "finding"
+  },
+  {
+    "id": "msg-value-loop-fixed",
+    "chapter": "high",
+    "title": {
+      "en": "Make the parts add up",
+      "ja": "合計を確かめる"
+    },
+    "instruction": {
+      "en": "fixed.sol takes amounts and compares their sum with msg.value after the loop.",
+      "ja": "fixed.sol は金額の配列を受け取り、ループの後で合計を msg.value と比べる。"
+    },
+    "target": "lessons/msg-value-loop/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "msg.value is read once, outside the loop, so the detector stays quiet.",
+      "ja": "msg.value はループの外で一度だけ読まれるので、detector は何も報告しない。"
+    },
+    "detector": "msg-value-loop",
+    "expected": "clean"
+  },
+  {
+    "id": "delegatecall-loop-vulnerable",
+    "chapter": "high",
+    "title": {
+      "en": "The same Ether in every call",
+      "ja": "どの呼び出しにも同じ Ether"
+    },
+    "instruction": {
+      "en": "Bank's multicall() is payable and calls delegatecall in a loop. Check it with the delegatecall-loop detector.",
+      "ja": "Bank の multicall() は payable で、ループの中で delegatecall を呼ぶ。delegatecall-loop detector で調べる。"
+    },
+    "target": "lessons/delegatecall-loop/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "has delegatecall inside a loop in a payable function: each delegatecall can reuse the msg.value sent once.",
+      "ja": "has delegatecall inside a loop in a payable function は、一度送った msg.value を各 delegatecall が使い回せることを示す。"
+    },
+    "detector": "delegatecall-loop",
+    "expected": "finding"
+  },
+  {
+    "id": "delegatecall-loop-fixed",
+    "chapter": "high",
+    "title": {
+      "en": "Take no Ether in multicall",
+      "ja": "multicall では Ether を受け取らない"
+    },
+    "instruction": {
+      "en": "In fixed.sol multicall() is not payable.",
+      "ja": "fixed.sol の multicall() は payable ではない。"
+    },
+    "target": "lessons/delegatecall-loop/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "A non-payable multicall always has a msg.value of 0, so there is nothing to reuse.",
+      "ja": "payable でない multicall では msg.value が常に 0 なので、使い回すものがない。"
+    },
+    "detector": "delegatecall-loop",
+    "expected": "clean"
+  },
+  {
+    "id": "msg-value-in-nonpayable-vulnerable",
+    "chapter": "high",
+    "title": {
+      "en": "A fee that can't be paid",
+      "ja": "払えない参加費"
+    },
+    "instruction": {
+      "en": "Club's join() is not payable, yet the function it calls checks msg.value. Check it with the msg-value-in-nonpayable detector.",
+      "ja": "Club の join() は payable ではないのに、そこから呼ぶ関数が msg.value を確かめている。msg-value-in-nonpayable detector で調べる。"
+    },
+    "target": "lessons/msg-value-in-nonpayable/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "is not reachable from any payable function, and the list below it names join() as the entry point that leads there.",
+      "ja": "is not reachable from any payable function の下に、そこへ至る入口として join() が示される。"
+    },
+    "detector": "msg-value-in-nonpayable",
+    "expected": "finding"
+  },
+  {
+    "id": "msg-value-in-nonpayable-fixed",
+    "chapter": "high",
+    "title": {
+      "en": "Let join() take Ether",
+      "ja": "join() で Ether を受け取る"
+    },
+    "instruction": {
+      "en": "In fixed.sol join() is payable.",
+      "ja": "fixed.sol の join() は payable。"
+    },
+    "target": "lessons/msg-value-in-nonpayable/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "A payable entry point now reaches _chargeFee(), so msg.value can be more than 0.",
+      "ja": "payable な入口から _chargeFee() に届くので、msg.value は 0 より大きくなりうる。"
+    },
+    "detector": "msg-value-in-nonpayable",
+    "expected": "clean"
+  },
+  {
+    "id": "reentrancy-balance-vulnerable",
+    "chapter": "high",
+    "title": {
+      "en": "A balance that goes stale",
+      "ja": "古くなる残高"
+    },
+    "instruction": {
+      "en": "Shop's buy() reads its balance, calls the buyer, and compares the balance again. Check it with the reentrancy-balance detector.",
+      "ja": "Shop の buy() は残高を読み、買い手を呼び出し、もう一度残高を比べる。reentrancy-balance detector で調べる。"
+    },
+    "target": "lessons/reentrancy-balance/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "The finding lists the external call, the balance read before it, and the condition that uses the stale variable before.",
+      "ja": "警告には外部呼び出し、その前に読んだ残高、古くなりうる変数 before を使う条件が並ぶ。"
+    },
+    "detector": "reentrancy-balance",
+    "expected": "finding"
+  },
+  {
+    "id": "reentrancy-balance-fixed",
+    "chapter": "high",
+    "title": {
+      "en": "Pull the payment",
+      "ja": "代金を自分で引き出す"
+    },
+    "instruction": {
+      "en": "fixed.sol takes the payment with transferFrom.",
+      "ja": "fixed.sol は transferFrom で代金を受け取る。"
+    },
+    "target": "lessons/reentrancy-balance/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "No balance is read before the call, so there is no stale value to compare.",
+      "ja": "呼び出しの前に残高を読まないので、比べる古い値がない。"
+    },
+    "detector": "reentrancy-balance",
+    "expected": "clean"
+  },
+  {
+    "id": "unprotected-upgrade-vulnerable",
+    "chapter": "high",
+    "title": {
+      "en": "Initialize the implementation",
+      "ja": "実装コントラクトを初期化する"
+    },
+    "instruction": {
+      "en": "Wallet's initialize() can still be called on the implementation, and execute() runs delegatecall. Check it with the unprotected-upgrade detector.",
+      "ja": "Wallet の initialize() は実装コントラクト上でも呼べて、execute() は delegatecall を実行する。unprotected-upgrade detector で調べる。"
+    },
+    "target": "lessons/unprotected-upgrade/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "does not protect its initialize functions names initialize(), and Anyone can delete the contract with names the function that reaches delegatecall.",
+      "ja": "does not protect its initialize functions は initialize() を、Anyone can delete the contract with は delegatecall に届く関数を示す。"
+    },
+    "detector": "unprotected-upgrade",
+    "expected": "finding"
+  },
+  {
+    "id": "unprotected-upgrade-fixed",
+    "chapter": "high",
+    "title": {
+      "en": "Lock the implementation",
+      "ja": "実装コントラクトを閉じる"
+    },
+    "instruction": {
+      "en": "fixed.sol calls _disableInitializers() in the constructor.",
+      "ja": "fixed.sol はコンストラクタで _disableInitializers() を呼ぶ。"
+    },
+    "target": "lessons/unprotected-upgrade/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Slither treats a constructor that disables initializers as protection.",
+      "ja": "初期化を無効にするコンストラクタがあると、Slither は保護済みとみなす。"
+    },
+    "detector": "unprotected-upgrade",
+    "expected": "clean"
+  },
+  {
+    "id": "protected-vars-vulnerable",
+    "chapter": "high",
+    "title": {
+      "en": "A function that skips the rule",
+      "ja": "規則を守らない関数"
+    },
+    "instruction": {
+      "en": "Treasury's owner may only be written under onlyOwner. Check it with the protected-vars detector.",
+      "ja": "Treasury の owner は onlyOwner の下でしか書き込めない決まり。protected-vars detector で調べる。"
+    },
+    "target": "lessons/protected-vars/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "should have Treasury.onlyOwner() to protect Treasury.owner names the function that writes owner without the modifier.",
+      "ja": "should have Treasury.onlyOwner() to protect Treasury.owner は、修飾子なしで owner に書き込む関数を示す。"
+    },
+    "detector": "protected-vars",
+    "expected": "finding"
+  },
+  {
+    "id": "protected-vars-fixed",
+    "chapter": "high",
+    "title": {
+      "en": "Follow the rule everywhere",
+      "ja": "どの関数でも規則を守る"
+    },
+    "instruction": {
+      "en": "In fixed.sol recoverOwnership() also uses onlyOwner.",
+      "ja": "fixed.sol では recoverOwnership() にも onlyOwner が付いている。"
+    },
+    "target": "lessons/protected-vars/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Every function that writes owner now goes through onlyOwner.",
+      "ja": "owner に書き込む関数がすべて onlyOwner を通るようになった。"
+    },
+    "detector": "protected-vars",
+    "expected": "clean"
+  },
+  {
+    "id": "uninitialized-state-vulnerable",
+    "chapter": "high",
+    "title": {
+      "en": "Sending to address(0)",
+      "ja": "address(0) に送る"
+    },
+    "instruction": {
+      "en": "Tips never sets treasury, but sweep() sends to it. Check it with the uninitialized-state detector.",
+      "ja": "Tips は treasury を設定しないのに、sweep() はそこへ送金する。uninitialized-state detector で調べる。"
+    },
+    "target": "lessons/uninitialized-state/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "is never initialized. It is used in: is followed by the functions that rely on the variable.",
+      "ja": "is never initialized. It is used in: の後に、その変数を使う関数が並ぶ。"
+    },
+    "detector": "uninitialized-state",
+    "expected": "finding"
+  },
+  {
+    "id": "uninitialized-state-fixed",
+    "chapter": "high",
+    "title": {
+      "en": "Set it in the constructor",
+      "ja": "コンストラクタで設定する"
+    },
+    "instruction": {
+      "en": "fixed.sol takes treasury as a constructor argument.",
+      "ja": "fixed.sol は treasury をコンストラクタの引数で受け取る。"
+    },
+    "target": "lessons/uninitialized-state/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "The variable is written once, so it is no longer uninitialized.",
+      "ja": "変数が一度書き込まれるので、未初期化ではなくなる。"
+    },
+    "detector": "uninitialized-state",
+    "expected": "clean"
+  },
+  {
+    "id": "array-by-reference-vulnerable",
+    "chapter": "high",
+    "title": {
+      "en": "Changes that vanish",
+      "ja": "消える変更"
+    },
+    "instruction": {
+      "en": "Scores' reset() passes the stored array to a function that takes a memory copy. Check it with the array-by-reference detector.",
+      "ja": "Scores の reset() は保存された配列を、memory のコピーを受け取る関数に渡す。array-by-reference detector で調べる。"
+    },
+    "target": "lessons/array-by-reference/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "which only takes arrays by value means clear() gets a copy, so its writes never reach storage.",
+      "ja": "which only takes arrays by value は、clear() がコピーを受け取るので、その書き込みが storage に届かないことを示す。"
+    },
+    "detector": "array-by-reference",
+    "expected": "finding"
+  },
+  {
+    "id": "array-by-reference-fixed",
+    "chapter": "high",
+    "title": {
+      "en": "Pass a storage reference",
+      "ja": "storage の参照を渡す"
+    },
+    "instruction": {
+      "en": "In fixed.sol clear() takes a storage array.",
+      "ja": "fixed.sol の clear() は storage の配列を受け取る。"
+    },
+    "target": "lessons/array-by-reference/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "With a storage parameter, clear() writes to scores itself.",
+      "ja": "引数が storage なら、clear() は scores そのものに書き込む。"
+    },
+    "detector": "array-by-reference",
+    "expected": "clean"
+  },
+  {
+    "id": "encode-packed-collision-vulnerable",
+    "chapter": "high",
+    "title": {
+      "en": "Where does one name end?",
+      "ja": "名前の境目はどこか"
+    },
+    "instruction": {
+      "en": "Names' register() hashes two strings with abi.encodePacked. Check it with the encode-packed-collision detector.",
+      "ja": "Names の register() は二つの文字列を abi.encodePacked でハッシュにする。encode-packed-collision detector で調べる。"
+    },
+    "target": "lessons/encode-packed-collision/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "calls abi.encodePacked() with multiple dynamic arguments: different inputs can pack into the same bytes.",
+      "ja": "calls abi.encodePacked() with multiple dynamic arguments は、異なる入力が同じバイト列になりうることを示す。"
+    },
+    "detector": "encode-packed-collision",
+    "expected": "finding"
+  },
+  {
+    "id": "encode-packed-collision-fixed",
+    "chapter": "high",
+    "title": {
+      "en": "Keep the lengths",
+      "ja": "長さも含める"
+    },
+    "instruction": {
+      "en": "fixed.sol uses abi.encode instead.",
+      "ja": "fixed.sol は代わりに abi.encode を使う。"
+    },
+    "target": "lessons/encode-packed-collision/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "abi.encode stores where each string starts and how long it is, so different inputs give different bytes.",
+      "ja": "abi.encode は各文字列の位置と長さを含めるので、異なる入力は異なるバイト列になる。"
+    },
+    "detector": "encode-packed-collision",
+    "expected": "clean"
+  },
+  {
+    "id": "incorrect-exp-vulnerable",
+    "chapter": "high",
+    "title": {
+      "en": "10 ^ 18 is 24",
+      "ja": "10 ^ 18 は 24"
+    },
+    "instruction": {
+      "en": "Coin's mint() writes 10 ^ 18 for a power of ten. Check it with the incorrect-exp detector.",
+      "ja": "Coin の mint() は 10 のべき乗のつもりで 10 ^ 18 と書いている。incorrect-exp detector で調べる。"
+    },
+    "target": "lessons/incorrect-exp/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "has bitwise-xor operator ^ instead of the exponentiation operator ** points at the line with the operator.",
+      "ja": "has bitwise-xor operator ^ instead of the exponentiation operator ** は、その演算子がある行を指す。"
+    },
+    "detector": "incorrect-exp",
+    "expected": "finding"
+  },
+  {
+    "id": "incorrect-exp-fixed",
+    "chapter": "high",
+    "title": {
+      "en": "Use **",
+      "ja": "** を使う"
+    },
+    "instruction": {
+      "en": "fixed.sol writes 10 ** 18.",
+      "ja": "fixed.sol は 10 ** 18 と書く。"
+    },
+    "target": "lessons/incorrect-exp/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "With ** there is no XOR on a constant left to report.",
+      "ja": "** にすれば、定数に対する XOR はなくなる。"
+    },
+    "detector": "incorrect-exp",
+    "expected": "clean"
+  },
+  {
+    "id": "incorrect-shift-vulnerable",
+    "chapter": "high",
+    "title": {
+      "en": "Which one is shifted?",
+      "ja": "ずらされるのはどちらか"
+    },
+    "instruction": {
+      "en": "Packer's high() reads the upper 128 bits with shr in assembly. Check it with the incorrect-shift detector.",
+      "ja": "Packer の high() はアセンブリの shr で上位 128 ビットを取り出す。incorrect-shift detector で調べる。"
+    },
+    "target": "lessons/incorrect-shift/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "contains an incorrect shift operation: value = 128 >> packed shows that the constant is what gets shifted.",
+      "ja": "contains an incorrect shift operation: value = 128 >> packed は、ずらされているのが定数のほうだと示す。"
+    },
+    "detector": "incorrect-shift",
+    "expected": "finding"
+  },
+  {
+    "id": "incorrect-shift-fixed",
+    "chapter": "high",
+    "title": {
+      "en": "Shift amount first",
+      "ja": "ずらす量を先に"
+    },
+    "instruction": {
+      "en": "fixed.sol writes shr(128, packed).",
+      "ja": "fixed.sol は shr(128, packed) と書く。"
+    },
+    "target": "lessons/incorrect-shift/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Now packed is shifted right by 128 bits, as intended.",
+      "ja": "packed が意図どおり 128 ビット右にずらされる。"
+    },
+    "detector": "incorrect-shift",
+    "expected": "clean"
+  },
+  {
+    "id": "incorrect-return-vulnerable",
+    "chapter": "high",
+    "title": {
+      "en": "Stopped halfway",
+      "ja": "途中で止まる入金"
+    },
+    "instruction": {
+      "en": "Vault's deposit() calls _fee(), which uses return in assembly. Check it with the incorrect-return detector.",
+      "ja": "Vault の deposit() は、アセンブリで return を使う _fee() を呼ぶ。incorrect-return detector で調べる。"
+    },
+    "target": "lessons/incorrect-return/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "calls Vault._fee(uint256) which halt the execution: the code after that call in deposit() may never run.",
+      "ja": "calls Vault._fee(uint256) which halt the execution は、deposit() のその呼び出しより後が実行されないことがあると示す。"
+    },
+    "detector": "incorrect-return",
+    "expected": "finding"
+  },
+  {
+    "id": "incorrect-return-fixed",
+    "chapter": "high",
+    "title": {
+      "en": "Leave, don't return",
+      "ja": "return ではなく leave"
+    },
+    "instruction": {
+      "en": "fixed.sol uses an assembly function and leave.",
+      "ja": "fixed.sol はアセンブリの関数と leave を使う。"
+    },
+    "target": "lessons/incorrect-return/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "leave only ends the assembly function, so deposit() carries on.",
+      "ja": "leave が終えるのはアセンブリの関数だけなので、deposit() は続きを実行する。"
+    },
+    "detector": "incorrect-return",
+    "expected": "clean"
+  },
+  {
+    "id": "return-leave-vulnerable",
+    "chapter": "high",
+    "title": {
+      "en": "return is not leave",
+      "ja": "return は leave ではない"
+    },
+    "instruction": {
+      "en": "Range's _order() returns two values with return in assembly. Check it with the return-leave detector.",
+      "ja": "Range の _order() はアセンブリの return で二つの値を返す。return-leave detector で調べる。"
+    },
+    "target": "lessons/return-leave/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "contains an incorrect call to return points at return(0, 64), which ends the whole call.",
+      "ja": "contains an incorrect call to return は、呼び出し全体を終える return(0, 64) を指す。"
+    },
+    "detector": "return-leave",
+    "expected": "finding"
+  },
+  {
+    "id": "return-leave-fixed",
+    "chapter": "high",
+    "title": {
+      "en": "Let Solidity return",
+      "ja": "Solidity に返させる"
+    },
+    "instruction": {
+      "en": "fixed.sol only assigns lo and hi in assembly.",
+      "ja": "fixed.sol はアセンブリで lo と hi に代入するだけ。"
+    },
+    "target": "lessons/return-leave/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Without the assembly return, the named return values reach width() normally.",
+      "ja": "アセンブリの return がなければ、名前付きの戻り値が普通に width() へ返る。"
+    },
+    "detector": "return-leave",
+    "expected": "clean"
+  },
+  {
+    "id": "rtlo-vulnerable",
+    "chapter": "high",
+    "title": {
+      "en": "A hidden character",
+      "ja": "隠れた文字"
+    },
+    "instruction": {
+      "en": "Bet's settle() looks like it pays the player, but a hidden character changes what you see. Check it with the rtlo detector.",
+      "ja": "Bet の settle() はプレイヤーに支払うように見えるが、隠れた文字が見た目を変えている。rtlo detector で調べる。"
+    },
+    "target": "lessons/rtlo/vulnerable.sol",
+    "solc": "0.5.17",
+    "sample": null,
+    "explanation": {
+      "en": "contains a unicode right-to-left-override character, followed by the line with the bytes \\xe2\\x80\\xae, which is U+202E in UTF-8.",
+      "ja": "contains a unicode right-to-left-override character の後に、U+202E を UTF-8 で表したバイト \\xe2\\x80\\xae を含む行が示される。"
+    },
+    "detector": "rtlo",
+    "expected": "finding"
+  },
+  {
+    "id": "rtlo-fixed",
+    "chapter": "high",
+    "title": {
+      "en": "What you see is what runs",
+      "ja": "見たままのコード"
+    },
+    "instruction": {
+      "en": "fixed.sol has no control characters and passes the player first.",
+      "ja": "fixed.sol には制御文字がなく、プレイヤーを先に渡す。"
+    },
+    "target": "lessons/rtlo/fixed.sol",
+    "solc": "0.5.17",
+    "sample": null,
+    "explanation": {
+      "en": "With no U+202E in the file, the detector has nothing to report.",
+      "ja": "ファイルに U+202E がなければ、detector は何も報告しない。"
+    },
+    "detector": "rtlo",
+    "expected": "clean"
+  },
+  {
+    "id": "shadowing-state-vulnerable",
+    "chapter": "high",
+    "title": {
+      "en": "A hidden owner",
+      "ja": "隠れた owner"
+    },
+    "instruction": {
+      "en": "Safe declares owner again, hiding the one in Owned. Check it with the shadowing-state detector.",
+      "ja": "Safe は owner をもう一度宣言し、Owned の owner を隠している。shadowing-state detector で調べる。"
+    },
+    "target": "lessons/shadowing-state/vulnerable.sol",
+    "solc": "0.5.17",
+    "sample": null,
+    "explanation": {
+      "en": "Safe.owner shadows: Owned.owner shows which declaration hides which.",
+      "ja": "Safe.owner shadows: Owned.owner は、どちらの宣言がどちらを隠しているかを示す。"
+    },
+    "detector": "shadowing-state",
+    "expected": "finding"
+  },
+  {
+    "id": "shadowing-state-fixed",
+    "chapter": "high",
+    "title": {
+      "en": "One owner",
+      "ja": "owner は一つ"
+    },
+    "instruction": {
+      "en": "fixed.sol keeps only Owned.owner.",
+      "ja": "fixed.sol は Owned.owner だけを残す。"
+    },
+    "target": "lessons/shadowing-state/fixed.sol",
+    "solc": "0.5.17",
+    "sample": null,
+    "explanation": {
+      "en": "With a single owner variable, the modifier and the setter use the same storage.",
+      "ja": "owner が一つなら、修飾子も書き込む関数も同じ変数を使う。"
+    },
+    "detector": "shadowing-state",
+    "expected": "clean"
+  },
+  {
+    "id": "controlled-array-length-vulnerable",
+    "chapter": "high",
+    "title": {
+      "en": "Length on demand",
+      "ja": "言いなりの長さ"
+    },
+    "instruction": {
+      "en": "Queue's resize() assigns the caller's value to items.length. Check it with the controlled-array-length detector.",
+      "ja": "Queue の resize() は、呼び出し元が渡した値を items.length に代入する。controlled-array-length detector で調べる。"
+    },
+    "target": "lessons/controlled-array-length/vulnerable.sol",
+    "solc": "0.5.17",
+    "sample": null,
+    "explanation": {
+      "en": "sets array length with a user-controlled value points at the assignment to items.length.",
+      "ja": "sets array length with a user-controlled value は、items.length への代入を指す。"
+    },
+    "detector": "controlled-array-length",
+    "expected": "finding"
+  },
+  {
+    "id": "controlled-array-length-fixed",
+    "chapter": "high",
+    "title": {
+      "en": "No length to set",
+      "ja": "長さを渡さない"
+    },
+    "instruction": {
+      "en": "fixed.sol stores the items in a mapping with a counter.",
+      "ja": "fixed.sol は要素を mapping と個数で管理する。"
+    },
+    "target": "lessons/controlled-array-length/fixed.sol",
+    "solc": "0.5.17",
+    "sample": null,
+    "explanation": {
+      "en": "Nothing assigns an array length, so there is nothing to report.",
+      "ja": "配列の長さへの代入がないので、報告するものがない。"
+    },
+    "detector": "controlled-array-length",
+    "expected": "clean"
+  },
+  {
+    "id": "uninitialized-storage-vulnerable",
+    "chapter": "high",
+    "title": {
+      "en": "Where does record point?",
+      "ja": "record はどこを指すか"
+    },
+    "instruction": {
+      "en": "Registry's register() declares a struct without memory and writes to it. Check it with the uninitialized-storage detector.",
+      "ja": "Registry の register() は memory を付けずに構造体を宣言して書き込む。uninitialized-storage detector で調べる。"
+    },
+    "target": "lessons/uninitialized-storage/vulnerable.sol",
+    "solc": "0.4.26",
+    "sample": null,
+    "explanation": {
+      "en": "is a storage variable never initialized: writes through record land in the contract's own storage, from slot 0.",
+      "ja": "is a storage variable never initialized は、record への書き込みがコントラクト自身の保存領域のスロット 0 から先に届くことを示す。"
+    },
+    "detector": "uninitialized-storage",
+    "expected": "finding"
+  },
+  {
+    "id": "uninitialized-storage-fixed",
+    "chapter": "high",
+    "title": {
+      "en": "Say memory",
+      "ja": "memory と書く"
+    },
+    "instruction": {
+      "en": "fixed.sol declares record as memory.",
+      "ja": "fixed.sol は record を memory で宣言する。"
+    },
+    "target": "lessons/uninitialized-storage/fixed.sol",
+    "solc": "0.4.26",
+    "sample": null,
+    "explanation": {
+      "en": "A memory struct is a fresh value and touches no storage.",
+      "ja": "memory の構造体は新しく作られた値で、保存領域には触れない。"
+    },
+    "detector": "uninitialized-storage",
+    "expected": "clean"
+  },
+  {
+    "id": "public-mappings-nested-vulnerable",
+    "chapter": "high",
+    "title": {
+      "en": "A generated getter",
+      "ja": "自動で作られる getter"
+    },
+    "instruction": {
+      "en": "Market's listings is a public mapping of a struct that holds another struct. Check it with the public-mappings-nested detector.",
+      "ja": "Market の listings は、構造体を含む構造体の public mapping。public-mappings-nested detector で調べる。"
+    },
+    "target": "lessons/public-mappings-nested/vulnerable.sol",
+    "solc": "0.4.26",
+    "sample": null,
+    "explanation": {
+      "en": "is a public mapping with nested variables: the getter solc 0.4 makes for it can return incorrect values.",
+      "ja": "is a public mapping with nested variables は、solc 0.4 が作る getter が誤った値を返しうることを示す。"
+    },
+    "detector": "public-mappings-nested",
+    "expected": "finding"
+  },
+  {
+    "id": "public-mappings-nested-fixed",
+    "chapter": "high",
+    "title": {
+      "en": "Write the getter yourself",
+      "ja": "getter を自分で書く"
+    },
+    "instruction": {
+      "en": "In fixed.sol listings is internal and listing() returns each field.",
+      "ja": "fixed.sol の listings は internal で、listing() が各フィールドを返す。"
+    },
+    "target": "lessons/public-mappings-nested/fixed.sol",
+    "solc": "0.4.26",
+    "sample": null,
+    "explanation": {
+      "en": "Without a public nested mapping, there is no generated getter to worry about.",
+      "ja": "public の入れ子 mapping がなければ、自動で作られる getter の心配もない。"
+    },
+    "detector": "public-mappings-nested",
+    "expected": "clean"
+  },
+  {
+    "id": "multiple-constructors-vulnerable",
+    "chapter": "high",
+    "title": {
+      "en": "Which constructor runs?",
+      "ja": "どちらのコンストラクタが動くか"
+    },
+    "instruction": {
+      "en": "Token has both constructor() and a function named Token(). Check it with the multiple-constructors detector.",
+      "ja": "Token には constructor() と、コントラクトと同じ名前の関数 Token() の両方がある。multiple-constructors detector で調べる。"
+    },
+    "target": "lessons/multiple-constructors/vulnerable.sol",
+    "solc": "0.4.22",
+    "sample": null,
+    "explanation": {
+      "en": "contains multiple constructors in the same contract is followed by both. Only one of them runs at deployment.",
+      "ja": "contains multiple constructors in the same contract の後に二つが並ぶ。デプロイ時に動くのはそのうち一つだけ。"
+    },
+    "detector": "multiple-constructors",
+    "expected": "finding"
+  },
+  {
+    "id": "multiple-constructors-fixed",
+    "chapter": "high",
+    "title": {
+      "en": "One constructor",
+      "ja": "コンストラクタは一つ"
+    },
+    "instruction": {
+      "en": "fixed.sol keeps only constructor().",
+      "ja": "fixed.sol は constructor() だけを残す。"
+    },
+    "target": "lessons/multiple-constructors/fixed.sol",
+    "solc": "0.4.22",
+    "sample": null,
+    "explanation": {
+      "en": "With a single constructor, every initial value is set.",
+      "ja": "コンストラクタが一つなら、初期値はすべて設定される。"
+    },
+    "detector": "multiple-constructors",
+    "expected": "clean"
+  },
+  {
+    "id": "storage-array-vulnerable",
+    "chapter": "high",
+    "title": {
+      "en": "Blame the compiler",
+      "ja": "原因はコンパイラ"
+    },
+    "instruction": {
+      "en": "Ledger's reset() assigns negative numbers to a signed storage array, compiled with solc 0.5.9. Check it with the storage-array detector.",
+      "ja": "Ledger の reset() は符号付きの storage 配列に負の数を代入する。solc 0.5.9 でコンパイルし、storage-array detector で調べる。"
+    },
+    "target": "lessons/storage-array/vulnerable.sol",
+    "solc": "0.5.9",
+    "sample": null,
+    "explanation": {
+      "en": "has a storage signed integer array assignment: with this compiler, the stored values can be corrupted.",
+      "ja": "has a storage signed integer array assignment は、このコンパイラでは保存される値が壊れうることを示す。"
+    },
+    "detector": "storage-array",
+    "expected": "finding"
+  },
+  {
+    "id": "storage-array-fixed",
+    "chapter": "high",
+    "title": {
+      "en": "Upgrade the compiler",
+      "ja": "コンパイラを新しくする"
+    },
+    "instruction": {
+      "en": "fixed.sol is the same code for solc 0.5.17. The header shows which solc is used.",
+      "ja": "fixed.sol は同じコードを solc 0.5.17 向けにしたもの。どの solc を使うかは画面上部に表示される。"
+    },
+    "target": "lessons/storage-array/fixed.sol",
+    "solc": "0.5.17",
+    "sample": null,
+    "explanation": {
+      "en": "With a compiler that has no such bug, Slither does not report it.",
+      "ja": "バグのない版のコンパイラなら、Slither は報告しない。"
+    },
+    "detector": "storage-array",
+    "expected": "clean"
+  },
+  {
+    "id": "abiencoderv2-array-vulnerable",
+    "chapter": "high",
+    "title": {
+      "en": "Wrong bytes out",
+      "ja": "誤ったバイト列"
+    },
+    "instruction": {
+      "en": "Board's snapshot() passes a stored 2D array to abi.encode under ABIEncoderV2 with solc 0.5.9. Check it with the abiencoderv2-array detector.",
+      "ja": "Board の snapshot() は、ABIEncoderV2 と solc 0.5.9 の下で、保存された二次元配列を abi.encode に渡す。abiencoderv2-array detector で調べる。"
+    },
+    "target": "lessons/abiencoderv2-array/vulnerable.sol",
+    "solc": "0.5.9",
+    "sample": null,
+    "explanation": {
+      "en": "trigger an abi encoding bug points at abi.encode(grid), whose output this compiler can get wrong.",
+      "ja": "trigger an abi encoding bug は、このコンパイラが誤った出力を作りうる abi.encode(grid) を指す。"
+    },
+    "detector": "abiencoderv2-array",
+    "expected": "finding"
+  },
+  {
+    "id": "abiencoderv2-array-fixed",
+    "chapter": "high",
+    "title": {
+      "en": "Encode with a fixed compiler",
+      "ja": "直ったコンパイラでエンコードする"
+    },
+    "instruction": {
+      "en": "fixed.sol is the same code for solc 0.5.17.",
+      "ja": "fixed.sol は同じコードを solc 0.5.17 向けにしたもの。"
+    },
+    "target": "lessons/abiencoderv2-array/fixed.sol",
+    "solc": "0.5.17",
+    "sample": null,
+    "explanation": {
+      "en": "solc 0.5.10 and later encode these arrays correctly, so Slither stays quiet.",
+      "ja": "solc 0.5.10 以降はこうした配列を正しくエンコードするので、Slither は何も報告しない。"
+    },
+    "detector": "abiencoderv2-array",
     "expected": "clean"
   }
 ]

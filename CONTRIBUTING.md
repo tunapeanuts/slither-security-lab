@@ -27,7 +27,7 @@ Lesson results can change with the versions of Slither and solc, so the lessons 
 | slither-analyzer | 0.11.6 |
 | crytic-compile | 0.4.2 |
 | solc-select | 1.2.0 |
-| solc | 0.8.20 |
+| solc | 0.8.20 (also 0.5.17, 0.5.9, 0.4.26, 0.4.22 for some lessons) |
 
 ## Adding a lesson
 
@@ -36,19 +36,19 @@ The vulnerable step clears when the detector reports at least one warning; the f
 
 ### 1. Pick a detector
 
-Pick a detector that has no lesson yet from `slither --list-detectors`.
+The goal is to cover every detector, so pick one from `slither --list-detectors` that has no lesson yet.
 Read about it with `help <detector>` inside the lab, or in the [Detector Documentation](https://github.com/crytic/slither/wiki/Detector-Documentation).
-Good candidates:
 
-- Have High or Medium impact, and the danger can be shown in a short contract
-- Have one clear fix that brings the warnings down to zero
+- The lesson goes in the chapter for the detector's impact, as `slither --list-detectors` shows it. Basics is the fixed introduction and is not extended
+- Show the danger in a short contract, with one clear fix that brings the warnings down to zero
+- If a detector cannot be reproduced in a lesson, list it with the reason in the README instead (as `name-reused` is)
 
 ### 2. Write the contracts
 
-Create a directory under `lessons/` named with a number and the detector.
+Create a directory under `lessons/` named after the detector.
 
 ```text
-lessons/11-<detector>/
+lessons/<detector>/
 ├── README.md       English
 ├── README.ja.md    Japanese
 ├── vulnerable.sol
@@ -58,13 +58,15 @@ lessons/11-<detector>/
 Follow these rules for the contracts:
 
 - Start with `// SPDX-License-Identifier: AGPL-3.0-only` and `pragma solidity 0.8.20;`
+- Use an older compiler only when the detector needs it, for example for a compiler bug or a rule that later compilers enforce. Pin the exact version in the pragma and explain the choice in the README
+- If the lesson needs more than one file, put the others in the same directory and import them from `vulnerable.sol` / `fixed.sol`
 - Keep them to about 30 lines of at most about 70 characters, so they fit the code pane
 - Make `vulnerable.sol` and `fixed.sol` differ only where the problem is
 - Do not depend on outside libraries
 
 ### 3. Write the READMEs
 
-Write an English `README.md` and a Japanese `README.ja.md` in the same shape as the existing lessons (for example [lessons/06-suicidal/README.md](lessons/06-suicidal/README.md)).
+Write an English `README.md` and a Japanese `README.ja.md` in the same shape as the existing lessons (for example [lessons/suicidal/README.md](lessons/suicidal/README.md)).
 Right under the title, link to the other language (`English | [日本語](README.ja.md)` and so on).
 
 1. What is dangerous, and what the fixed version changes
@@ -78,18 +80,18 @@ If you can only write one of the two languages, say so in the pull request and a
 
 ### 4. Add the steps to catalog.json
 
-Append two steps, one for the vulnerable version and one for the fixed version.
+Add two steps at the end of the lesson's chapter, one for the vulnerable version and one for the fixed version.
 
 ```json
 {
-  "id": "11-<detector>-vulnerable",
-  "phase": "challenge",
+  "id": "<detector>-vulnerable",
+  "chapter": "high",
   "title": { "en": "Short title", "ja": "短い見出し" },
   "instruction": {
     "en": "What to look at, in one sentence.",
     "ja": "何を調べるかを 1 文で。"
   },
-  "target": "lessons/11-<detector>/vulnerable.sol",
+  "target": "lessons/<detector>/vulnerable.sol",
   "solc": "0.8.20",
   "sample": null,
   "explanation": {
@@ -104,12 +106,12 @@ Append two steps, one for the vulnerable version and one for the fixed version.
 | Field | Meaning |
 | --- | --- |
 | `id` | A unique name. Progress is saved under it, so never change it once published |
-| `phase` | `tutorial` (with a sample command) or `challenge` (without) |
+| `chapter` | `basics`, `high`, `medium`, `low`, `informational` or `optimization`. Steps of a chapter sit together, in this order |
 | `title` | The title at the top of the screen (`en` and `ja`) |
 | `instruction` | What the lesson is about (`en` and `ja`) |
 | `target` | The file to analyze. Commands run in its directory |
-| `solc` | The solc version used automatically |
-| `sample` | A sample command. `null` for `challenge` |
+| `solc` | The solc version used automatically. Match the file's pragma |
+| `sample` | A sample command, shown in the tutorial steps of Basics. `null` elsewhere |
 | `explanation` | How to read the output, shown under "Reading" (`en` and `ja`) |
 | `detector` | The detector the step is graded on |
 | `expected` | `finding` (at least one warning) or `clean` (none) |

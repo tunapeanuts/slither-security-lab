@@ -1,8 +1,8 @@
 use crate::code::{Mark, Marks};
-use crate::model::{Expected, Phase, Step};
+use crate::model::{Chapter, Expected, Step};
 use crate::output::{self, wrap, wrap_plain};
 use crate::scan::TIMEOUT;
-use crate::{App, Scroll, SourceView, Status, TerminalView};
+use crate::{App, Page, Scroll, SourceView, Status, TerminalView};
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Constraint, Layout, Position, Rect};
 use ratatui::style::{Color, Modifier, Style};
@@ -79,9 +79,16 @@ pub fn draw(frame: &mut Frame, app: &App) {
         frame.render_widget(Paragraph::new(message).alignment(Alignment::Center), middle);
         return;
     }
-    if let Some(opened) = app.celebration {
-        draw_celebration(frame, app, area, opened.elapsed());
-        return;
+    match app.celebration {
+        Some((Page::AllClear, opened)) => {
+            draw_celebration(frame, app, area, opened.elapsed());
+            return;
+        }
+        Some((Page::Chapter(chapter), opened)) => {
+            draw_chapter_clear(frame, app, chapter, area, opened.elapsed());
+            return;
+        }
+        None => {}
     }
     if let Some(opened) = app.opening {
         draw_opening(frame, app, area, opened.elapsed());
@@ -139,22 +146,53 @@ pub fn draw(frame: &mut Frame, app: &App) {
     draw_status(frame, app, status);
 }
 
+/// The colour that stands for a chapter, matching Slither's impact colours.
+fn chapter_color(chapter: Chapter) -> Color {
+    match chapter {
+        Chapter::Basics => ACCENT,
+        Chapter::High => Color::Red,
+        Chapter::Medium => Color::Yellow,
+        Chapter::Low => Color::Green,
+        Chapter::Informational => Color::Blue,
+        Chapter::Optimization => Color::Magenta,
+    }
+}
+
+/// A chapter's steps as a bar: one cell per step while they fit in `cells`,
+/// otherwise filled in proportion. `current` is highlighted when it is shown.
+fn chapter_bar(
+    app: &App,
+    chapter: Chapter,
+    cells: usize,
+    current: Option<usize>,
+) -> Vec<Span<'static>> {
+    let range = app.chapter_steps(chapter);
+    if range.len() <= cells {
+        return range
+            .map(|index| {
+                if Some(index) == current {
+                    Span::styled("▰", fg(ACCENT).add_modifier(Modifier::BOLD))
+                } else if app.passed[index] {
+                    Span::styled("▰", fg(Color::Green))
+                } else {
+                    Span::styled("▱", fg(DIM))
+                }
+            })
+            .collect();
+    }
+    let (passed, total) = app.chapter_progress(chapter);
+    let filled = passed * cells / total.max(1);
+    vec![
+        Span::styled("▰".repeat(filled), fg(Color::Green)),
+        Span::styled("▱".repeat(cells - filled), fg(DIM)),
+    ]
+}
+
+/// The header's progress: the current chapter's bar and the overall count.
 fn progress_spans(app: &App, bar: bool) -> Vec<Span<'static>> {
     let mut spans = Vec::new();
-    let mut previous: Option<Phase> = None;
-    for (index, step) in app.steps.iter().enumerate().filter(|_| bar) {
-        if previous.is_some_and(|phase| phase != step.phase) {
-            spans.push(Span::raw(" "));
-        }
-        previous = Some(step.phase);
-        let span = if index == app.step {
-            Span::styled("▰", fg(ACCENT).add_modifier(Modifier::BOLD))
-        } else if app.passed[index] {
-            Span::styled("▰", fg(Color::Green))
-        } else {
-            Span::styled("▱", fg(DIM))
-        };
-        spans.push(span);
+    if bar {
+        spans.extend(chapter_bar(app, app.current().chapter, 24, Some(app.step)));
     }
     spans.push(Span::styled(
         format!("  {}/{} ", app.passed_count(), app.steps.len()),
@@ -193,12 +231,13 @@ fn draw_header(frame: &mut Frame, app: &App, area: Rect) {
             .bg(Color::Green)
             .add_modifier(Modifier::BOLD),
     );
+    let range = app.chapter_steps(step.chapter);
     let phase = Span::styled(
         format!(
             "  {} {}/{}  ",
-            step.phase.label(),
-            app.step + 1,
-            app.steps.len()
+            step.chapter.label(),
+            app.step - range.start + 1,
+            range.len()
         ),
         fg(ACCENT),
     );
@@ -966,6 +1005,32 @@ fn running_label(elapsed: Duration) -> String {
     )
 }
 
+/// Packs items into rows of at most `width` columns, indented by two and
+/// separated by `gap` spaces. An item is never split across rows.
+fn pack(items: Vec<Vec<Span<'static>>>, width: usize, gap: usize) -> Vec<Line<'static>> {
+    let mut lines = Vec::new();
+    let mut row: Vec<Span> = vec![Span::raw("  ")];
+    let mut used = 2;
+    for item in items {
+        let cells: usize = item.iter().map(Span::width).sum();
+        if used > 2 && used + gap + cells > width {
+            lines.push(Line::from(std::mem::replace(
+                &mut row,
+                vec![Span::raw("  ")],
+            )));
+            used = 2;
+        }
+        if used > 2 {
+            row.push(Span::raw(" ".repeat(gap)));
+            used += gap;
+        }
+        row.extend(item);
+        used += cells;
+    }
+    lines.push(Line::from(row));
+    lines
+}
+
 fn section(title: &str) -> Line<'static> {
     Line::styled(title.to_owned(), fg(ACCENT).add_modifier(Modifier::BOLD))
 }
@@ -1000,48 +1065,46 @@ fn draw_celebration(frame: &mut Frame, app: &App, area: Rect, elapsed: Duration)
         ),
         bold(),
     ));
-    let (steps, count, runs) = (app.steps.len(), detectors.len(), app.commands_run());
-    head.push(Line::styled(
-        t!(
-            format!("{steps} steps   {count} detectors   {runs} commands run this session"),
-            format!("{steps} 手順   {count} detectors   このセッションで {runs} 回実行")
-        ),
-        fg(DIM),
-    ));
+    let (steps, count) = (app.steps.len(), detectors.len());
+    let mut stats = t!(
+        format!("{steps} steps   {count} detectors"),
+        format!("{steps} 手順   detector {count} 個")
+    );
+    // Opened later with `trophy`, this session may not have run anything yet.
+    let runs = app.commands_run();
+    if runs > 0 {
+        stats.push_str(&t!(
+            format!(
+                "   {runs} command{} run this session",
+                if runs == 1 { "" } else { "s" }
+            ),
+            format!("   このセッションで {runs} 回実行")
+        ));
+    }
+    head.push(Line::styled(stats, fg(DIM)));
 
     let column_width = area.width.saturating_sub(4).min(72);
     let inner_width = usize::from(column_width).saturating_sub(2);
     let mut body = vec![section(t!("Detectors you used", "身につけた detector"))];
-    let known = match &app.docs {
-        Some(Ok(known)) => known.as_slice(),
-        _ => &[],
-    };
-    // Names are packed into rows whole, never split across them.
-    let mut row: Vec<Span> = vec![Span::raw("  ")];
-    let mut used = 2;
-    for detector in &detectors {
-        let style = crate::docs::find(known, detector)
-            .ok()
-            .and_then(|found| output::severity_style(&found.impact))
-            .unwrap_or_default();
-        if used > 2 && used + 2 + detector.width() > usize::from(column_width) {
-            body.push(Line::from(std::mem::replace(
-                &mut row,
-                vec![Span::raw("  ")],
-            )));
-            used = 2;
-        }
-        if used > 2 {
-            row.push(Span::raw("  "));
-            used += 2;
-        }
-        row.push(Span::styled((*detector).to_owned(), style));
-        used += detector.width();
-    }
-    body.push(Line::from(row));
+    // Every chapter with how many detectors it taught, in its colour.
+    let items = app
+        .chapters()
+        .into_iter()
+        .map(|chapter| {
+            vec![
+                Span::styled(chapter.label().to_owned(), fg(chapter_color(chapter))),
+                Span::styled(format!(" {}", app.chapter_detectors(chapter).len()), bold()),
+            ]
+        })
+        .collect();
+    body.extend(pack(items, usize::from(column_width), 3));
     body.push(Line::default());
     body.push(section(t!("Next steps", "次の一歩")));
-    let read_all = match known.len() {
+    let known = match &app.docs {
+        Some(Ok(known)) => known.len(),
+        _ => 0,
+    };
+    let read_all = match known {
         0 => t!(
             "read about every detector",
             "すべての detector の説明を読む"
@@ -1156,6 +1219,271 @@ fn draw_celebration(frame: &mut Frame, app: &App, area: Rect, elapsed: Duration)
     confetti(frame, area, content, elapsed);
 }
 
+/// A letter of the light three-row font, for chapter names.
+fn light_letter(ch: char) -> [&'static str; 3] {
+    match ch {
+        'A' => ["┏━┓", "┣━┫", "╹ ╹"],
+        'B' => ["┏┓ ", "┣┻┓", "┗━┛"],
+        'C' => ["┏━╸", "┃  ", "┗━╸"],
+        'D' => ["┳━┓", "┃ ┃", "┻━┛"],
+        'E' => ["┏━╸", "┣╸ ", "┗━╸"],
+        'F' => ["┏━╸", "┣╸ ", "╹  "],
+        'G' => ["┏━╸", "┃╺┓", "┗━┛"],
+        'H' => ["╻ ╻", "┣━┫", "╹ ╹"],
+        'I' => ["╻", "┃", "╹"],
+        'L' => ["╻  ", "┃  ", "┗━╸"],
+        'M' => ["┏┳┓", "┃┃┃", "╹╹╹"],
+        'N' => ["┏┓╻", "┃┗┫", "╹ ╹"],
+        'O' => ["┏━┓", "┃ ┃", "┗━┛"],
+        'P' => ["┏━┓", "┣━┛", "╹  "],
+        'R' => ["┏━┓", "┣┳┛", "╹┗╸"],
+        'S' => ["┏━┓", "┗━┓", "┗━┛"],
+        'T' => ["╺┳╸", " ┃ ", " ╹ "],
+        'U' => ["╻ ╻", "┃ ┃", "┗━┛"],
+        'W' => ["╻ ╻", "┃┃┃", "┗┻┛"],
+        'Y' => ["╻ ╻", "┗┳┛", " ╹ "],
+        'Z' => ["╺━┓", "┏━┛", "┗━╸"],
+        _ => ["", "", ""],
+    }
+}
+
+/// How long the chapter page takes to settle.
+const CHAPTER_ANIMATION: Duration = Duration::from_millis(1600);
+
+/// Reveals `rows` left to right in one colour, with a bright head.
+fn reveal(rows: &[String], progress: f32, color: Color) -> Vec<Line<'static>> {
+    let width = rows
+        .iter()
+        .map(|row| row.chars().count())
+        .max()
+        .unwrap_or(0);
+    let head = (progress * (width + 6) as f32) as usize;
+    rows.iter()
+        .map(|row| {
+            let spans: Vec<Span> = row
+                .chars()
+                .enumerate()
+                .map(|(column, ch)| {
+                    if column >= head {
+                        Span::raw(" ")
+                    } else if column + 2 >= head && progress < 1.0 {
+                        Span::styled(
+                            ch.to_string(),
+                            fg(Color::White).add_modifier(Modifier::BOLD),
+                        )
+                    } else {
+                        Span::styled(ch.to_string(), fg(color).add_modifier(Modifier::BOLD))
+                    }
+                })
+                .collect();
+            Line::from(spans)
+        })
+        .collect()
+}
+
+/// Draws a rounded frame around `area`, clockwise from the top left, as far
+/// as `progress` (0 to 1) has got.
+fn trace_frame(frame: &mut Frame, area: Rect, progress: f32, color: Color) {
+    if area.width < 2 || area.height < 2 {
+        return;
+    }
+    let (left, top) = (area.x, area.y);
+    let (right, bottom) = (area.right() - 1, area.bottom() - 1);
+    let mut cells: Vec<(u16, u16, char)> = Vec::new();
+    cells.push((left, top, '╭'));
+    cells.extend((left + 1..right).map(|x| (x, top, '─')));
+    cells.push((right, top, '╮'));
+    cells.extend((top + 1..bottom).map(|y| (right, y, '│')));
+    cells.push((right, bottom, '╯'));
+    cells.extend((left + 1..right).rev().map(|x| (x, bottom, '─')));
+    cells.push((left, bottom, '╰'));
+    cells.extend((top + 1..bottom).rev().map(|y| (left, y, '│')));
+    let shown = (progress.clamp(0.0, 1.0) * cells.len() as f32).ceil() as usize;
+    let buffer = frame.buffer_mut();
+    for (x, y, ch) in cells.into_iter().take(shown) {
+        if let Some(cell) = buffer.cell_mut(Position::new(x, y)) {
+            cell.set_char(ch).set_fg(color);
+        }
+    }
+}
+
+/// The page shown when a chapter is cleared: a card that traces itself in the
+/// chapter's colour, the chapter's name, what it taught, where to go next, and
+/// a row of medals with the new one lighting up.
+fn draw_chapter_clear(
+    frame: &mut Frame,
+    app: &App,
+    chapter: Chapter,
+    area: Rect,
+    elapsed: Duration,
+) {
+    let color = chapter_color(chapter);
+    let seconds = elapsed.as_secs_f32() / CHAPTER_ANIMATION.as_secs_f32();
+    let progress = |start: f32, end: f32| ((seconds - start) / (end - start)).clamp(0.0, 1.0);
+    let card_width = area.width.saturating_sub(4).min(72);
+    let inner_width = usize::from(card_width.saturating_sub(4));
+
+    let name: Vec<[&str; 3]> = chapter
+        .key()
+        .to_uppercase()
+        .chars()
+        .map(light_letter)
+        .collect();
+    let name_rows = letter_rows(&name, 1);
+    let big = name_rows[0].chars().count() + 4 <= inner_width && area.height >= 30;
+
+    let mut head = vec![
+        Line::default(),
+        Line::styled(
+            "C H A P T E R   C L E A R",
+            fg(color).add_modifier(Modifier::BOLD),
+        ),
+        Line::default(),
+    ];
+    if big {
+        head.extend(reveal(&name_rows, progress(0.15, 0.6), color));
+    } else {
+        head.extend(reveal(
+            &[chapter.key().to_uppercase()],
+            progress(0.15, 0.6),
+            color,
+        ));
+    }
+    head.push(Line::default());
+    let label = chapter.label();
+    head.push(Line::styled(
+        t!(
+            format!("You cleared the {label} chapter!"),
+            format!("{label} の章をクリアしました！")
+        ),
+        bold(),
+    ));
+    let detectors = app.chapter_detectors(chapter);
+    let (_, steps) = app.chapter_progress(chapter);
+    let count = detectors.len();
+    head.push(Line::styled(
+        t!(
+            format!(
+                "{count} detector{}   {steps} step{}",
+                plural(count),
+                plural(steps)
+            ),
+            format!("detector {count} 個   {steps} 手順")
+        ),
+        fg(DIM),
+    ));
+    head.push(Line::default());
+
+    let mut body = vec![section(t!("Detectors you used", "身につけた detector"))];
+    let items = detectors
+        .iter()
+        .map(|detector| vec![Span::styled((*detector).to_owned(), fg(color))])
+        .collect();
+    body.extend(pack(items, inner_width, 2));
+    let chapters = app.chapters();
+    let here = chapters.iter().position(|c| *c == chapter).unwrap_or(0);
+    let next = chapters[here + 1..]
+        .iter()
+        .chain(&chapters[..here])
+        .find(|c| !app.chapter_clear(**c))
+        .copied();
+    if let Some(next) = next {
+        body.push(Line::default());
+        body.push(section(t!("Next chapter", "次の章")));
+        let left = app.chapter_detectors(next).len();
+        body.push(Line::from(vec![
+            Span::raw("  "),
+            Span::styled(format!("$ chapter {}", next.key()), fg(ACCENT)),
+            Span::raw("  "),
+            Span::styled(
+                t!(
+                    format!("{} · {left} detector{}", next.label(), plural(left)),
+                    format!("{} · {left} 個の detector", next.label())
+                ),
+                fg(DIM),
+            ),
+        ]));
+    }
+    body.push(Line::default());
+
+    // The medals: cleared chapters are lit, and this one blinks in.
+    let lit = progress(0.6, 1.0);
+    let medals = chapters
+        .iter()
+        .map(|c| {
+            let (star, style) = if *c == chapter {
+                let on = lit >= 1.0 || (lit > 0.0 && (elapsed.as_millis() / 120).is_multiple_of(2));
+                if on {
+                    ("★", fg(color).add_modifier(Modifier::BOLD))
+                } else {
+                    ("☆", fg(DIM))
+                }
+            } else if app.chapter_clear(*c) {
+                ("★", fg(chapter_color(*c)))
+            } else {
+                ("☆", fg(DIM))
+            };
+            vec![
+                Span::styled(star, style),
+                Span::styled(
+                    format!(" {}", c.label()),
+                    if style.fg == Some(DIM) {
+                        fg(DIM)
+                    } else {
+                        Style::default()
+                    },
+                ),
+            ]
+        })
+        .collect();
+    let medal_lines = pack(medals, inner_width, 3);
+
+    let content_height = head.len() + body.len() + medal_lines.len() + 1;
+    let card_height = (content_height as u16 + 2).min(area.height.saturating_sub(2));
+    let top = area.y + area.height.saturating_sub(card_height + 2) / 2;
+    let card = Rect::new(
+        area.x + (area.width - card_width) / 2,
+        top,
+        card_width,
+        card_height,
+    );
+    let inner = Rect::new(
+        card.x + 2,
+        card.y + 1,
+        card.width.saturating_sub(4),
+        card.height.saturating_sub(2),
+    );
+    let [head_area, body_area, medal_area] = Layout::vertical([
+        Constraint::Length(head.len() as u16),
+        Constraint::Length(body.len() as u16),
+        Constraint::Length(medal_lines.len() as u16),
+    ])
+    .areas(inner);
+    frame.render_widget(
+        Paragraph::new(Text::from(head)).alignment(Alignment::Center),
+        head_area,
+    );
+    frame.render_widget(Paragraph::new(Text::from(body)), body_area);
+    let medals_width = medal_lines.iter().map(Line::width).max().unwrap_or(0) as u16;
+    let medal_area = Rect {
+        x: medal_area.x + medal_area.width.saturating_sub(medals_width) / 2,
+        width: medals_width.min(medal_area.width),
+        ..medal_area
+    };
+    frame.render_widget(Paragraph::new(Text::from(medal_lines)), medal_area);
+    trace_frame(frame, card, progress(0.0, 0.45), color);
+
+    let footer = Line::from(hints(&[(
+        "Enter",
+        t!("back to the terminal", "ターミナルに戻る"),
+    )]));
+    let footer_area = Rect::new(area.x, card.bottom() + 1, area.width, 1).intersection(area);
+    frame.render_widget(
+        Paragraph::new(footer).alignment(Alignment::Center),
+        footer_area,
+    );
+}
+
 /// The oldest Slither whose detector names match the lessons.
 const MIN_SLITHER: &str = "0.11";
 
@@ -1173,25 +1501,63 @@ fn supported_slither(version: &str) -> bool {
     }
 }
 
-fn phase_progress(app: &App, phase: Phase) -> Vec<Span<'static>> {
-    let mut spans = vec![Span::styled(format!("{} ", phase.label()), fg(DIM))];
-    for (index, step) in app.steps.iter().enumerate() {
-        if step.phase == phase {
-            spans.push(if app.passed[index] {
-                Span::styled("▰", fg(Color::Green))
+/// The English plural ending for a count.
+fn plural(count: usize) -> &'static str {
+    if count == 1 { "" } else { "s" }
+}
+
+/// One row per chapter: its name, a bar and the count, aligned as a table.
+fn chapter_table(app: &App) -> Vec<Line<'static>> {
+    let chapters = app.chapters();
+    let width = chapters
+        .iter()
+        .map(|chapter| chapter.label().width())
+        .max()
+        .unwrap_or(0);
+    // Every row is as wide as the others, so the centred rows line up.
+    let cells = chapters
+        .iter()
+        .map(|&chapter| app.chapter_steps(chapter).len())
+        .max()
+        .unwrap_or(0)
+        .min(20);
+    chapters
+        .into_iter()
+        .map(|chapter| {
+            let (passed, total) = app.chapter_progress(chapter);
+            let label = chapter.label();
+            let clear = passed == total;
+            let mut spans = vec![Span::styled(
+                format!("{label}{}  ", " ".repeat(width - label.width())),
+                if clear {
+                    fg(chapter_color(chapter))
+                } else {
+                    fg(DIM)
+                },
+            )];
+            let bar = chapter_bar(app, chapter, cells, None);
+            let drawn: usize = bar.iter().map(|span| span.content.width()).sum();
+            spans.extend(bar);
+            spans.push(Span::raw(" ".repeat(cells.saturating_sub(drawn))));
+            spans.push(Span::styled(format!("  {passed:>3}/{total:<3}"), fg(DIM)));
+            spans.push(if clear {
+                Span::styled(" ✔", fg(Color::Green))
             } else {
-                Span::styled("▱", fg(DIM))
+                Span::raw("  ")
             });
-        }
-    }
-    spans
+            Line::from(spans)
+        })
+        .collect()
 }
 
 fn draw_opening(frame: &mut Frame, app: &App, area: Rect, elapsed: Duration) {
     let title = letter_rows(&LOGO, 0);
     let subtitle = letter_rows(&SUBTITLE, 1);
     let logo_width = title[0].chars().count();
-    let big = usize::from(area.width) >= logo_width + 4 && area.height >= 22;
+    let table = chapter_table(app);
+    // The logo takes 10 rows and the rest of the page 10 plus the table.
+    let big =
+        usize::from(area.width) >= logo_width + 4 && usize::from(area.height) >= 20 + table.len();
     // "SLITHER" sweeps in first, then "SECURITY LAB" follows before it ends.
     let first = stage(elapsed, 0.0, 0.6);
     let second = stage(elapsed, 0.45, 1.0);
@@ -1220,17 +1586,17 @@ fn draw_opening(frame: &mut Frame, app: &App, area: Rect, elapsed: Duration) {
     )));
     lines.push(Line::default());
 
-    let mut progress = phase_progress(app, Phase::Tutorial);
-    progress.push(Span::raw("    "));
-    progress.extend(phase_progress(app, Phase::Challenge));
-    progress.push(Span::styled(
-        t!(
-            format!("    {}/{} cleared", app.passed_count(), app.steps.len()),
-            format!("    {}/{} クリア", app.passed_count(), app.steps.len())
-        ),
-        fg(DIM),
-    ));
-    lines.push(Line::from(progress));
+    if usize::from(area.height) >= lines.len() + 9 + table.len() {
+        lines.extend(table);
+    } else {
+        lines.push(Line::styled(
+            t!(
+                format!("{}/{} cleared", app.passed_count(), app.steps.len()),
+                format!("{}/{} クリア", app.passed_count(), app.steps.len())
+            ),
+            fg(DIM),
+        ));
+    }
     lines.push(Line::default());
 
     lines.push(match &app.slither_version {
@@ -1262,7 +1628,12 @@ fn draw_opening(frame: &mut Frame, app: &App, area: Rect, elapsed: Duration) {
         Span::styled("Enter", bold()),
         Span::raw(format!("  {action}  ")),
         Span::styled(
-            format!("{}. {}", app.step + 1, app.current().title.get()),
+            format!(
+                "{} {}. {}",
+                app.current().chapter.label(),
+                app.step - app.chapter_steps(app.current().chapter).start + 1,
+                app.current().title.get()
+            ),
             fg(DIM),
         ),
     ]));

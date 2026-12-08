@@ -3,8 +3,9 @@
 use std::path::Path;
 
 /// Commands the lab understands itself, besides `slither` and `solc`.
-pub const BUILTINS: [&str; 11] = [
-    "help", "next", "prev", "steps", "step", "ls", "cat", "less", "clear", "trophy", "exit",
+pub const BUILTINS: [&str; 12] = [
+    "help", "next", "prev", "steps", "step", "chapter", "ls", "cat", "less", "clear", "trophy",
+    "exit",
 ];
 
 const PROGRAMS: [&str; 2] = ["slither", "solc"];
@@ -31,11 +32,12 @@ Commands
   slither …  solc …   run in the directory of the current lesson
   help DETECTOR       official documentation of a detector (also man)
   next / prev         next / previous step
-  steps / step N      list the steps / go to step N
+  steps / step N      this chapter's steps / go to its step N
+  chapter [NAME]      list the chapters / go to one (basics, high, …)
   ls / cat FILE       list files / print a file
   less [FILE]         read the code full screen (also F2)
   clear               clear the screen (Ctrl+L)
-  trophy              the all-clear page, once every step is cleared
+  trophy [NAME]       the page of a cleared chapter, or of clearing them all
   exit                quit (Ctrl+D on an empty line)
 
 Keys
@@ -54,11 +56,12 @@ const HELP_JA: &str = "\
   slither …  solc …   作業場所は表示中の課題のディレクトリ
   help DETECTOR       detector の公式の説明（man でも同じ）
   next / prev         次 / 前の課題へ
-  steps / step N      課題の一覧 / N 番目の課題へ
+  steps / step N      この章の課題の一覧 / 章の N 番目の課題へ
+  chapter [NAME]      章の一覧 / 章を移る（basics, high, …）
   ls / cat FILE       ファイルの一覧 / 中身を表示
   less [FILE]         コードを全画面で読む（F2 でも開く）
   clear               表示を消す（Ctrl+L）
-  trophy              全課題クリア後の達成画面
+  trophy [NAME]       クリアした章や全課題クリアの達成画面
   exit                終了（空の行で Ctrl+D）
 
 キー
@@ -257,6 +260,13 @@ fn candidates(line: &str, workdir: &Path, detectors: &[String]) -> (usize, Vec<S
         names.dedup();
         return (char_index(word_start), names, true);
     }
+    if matches!(program, "chapter" | "chapters" | "steps" | "trophy") && before.len() == 1 {
+        let names = crate::model::Chapter::ALL
+            .iter()
+            .map(|chapter| chapter.key().to_owned())
+            .collect();
+        return (char_index(word_start), names, true);
+    }
     if before.last() == Some(&"--detect") || word.starts_with("--detect=") {
         let list_start = word.rfind(['=', ',']).map_or(0, |index| index + 1);
         let mut names: Vec<String> = detectors.to_vec();
@@ -304,7 +314,7 @@ mod tests {
     use std::path::PathBuf;
 
     fn lesson_dir() -> PathBuf {
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("lessons/01-tx-origin")
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("lessons/tx-origin")
     }
 
     fn complete(text: &str) -> (String, Option<Vec<String>>) {

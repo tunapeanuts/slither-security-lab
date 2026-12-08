@@ -15,7 +15,7 @@ use crossterm::event::{
     self, DisableBracketedPaste, DisableMouseCapture, EnableBracketedPaste, EnableMouseCapture,
     Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers, MouseEvent, MouseEventKind,
 };
-use model::{Expected, Step};
+use model::{Chapter, Expected, Step};
 use progress::Progress;
 use ratatui::layout::{Position, Rect};
 use scan::{Finish, Job, Message, RunResult};
@@ -26,6 +26,7 @@ use std::io::IsTerminal;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::time::{Duration, Instant};
+use unicode_width::UnicodeWidthStr;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Status {
@@ -76,7 +77,7 @@ impl SourceView {
         let lines: Vec<String> = match std::fs::read_to_string(&path) {
             Ok(content) => content
                 .lines()
-                .map(|line| line.replace('\t', "    "))
+                .map(|line| output::reveal_hidden(&line.replace('\t', "    ")))
                 .collect(),
             Err(error) => vec![t!(
                 format!("Cannot read: {error}"),
@@ -169,6 +170,13 @@ struct Running {
     started: Instant,
 }
 
+/// Which completion page is open.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Page {
+    AllClear,
+    Chapter(Chapter),
+}
+
 pub struct App {
     root: PathBuf,
     steps: Vec<Step>,
@@ -183,8 +191,8 @@ pub struct App {
     feedback: Vec<Option<Result<(), String>>>,
     /// When the opening screen was shown, while it is still up.
     opening: Option<Instant>,
-    /// When the completion page was opened, while it is up.
-    celebration: Option<Instant>,
+    /// The completion page and when it was opened, while it is up.
+    celebration: Option<(Page, Instant)>,
     source: Option<SourceView>,
     /// The full-screen code reader, while it is open.
     viewer: Option<SourceView>,
@@ -270,6 +278,54 @@ impl App {
 
     fn all_clear(&self) -> bool {
         self.passed_count() == self.steps.len()
+    }
+
+    /// The chapters in the catalog, in order.
+    fn chapters(&self) -> Vec<Chapter> {
+        Chapter::ALL
+            .into_iter()
+            .filter(|chapter| self.steps.iter().any(|step| step.chapter == *chapter))
+            .collect()
+    }
+
+    /// The steps of `chapter`, which sit next to each other in the catalog.
+    fn chapter_steps(&self, chapter: Chapter) -> std::ops::Range<usize> {
+        let start = self
+            .steps
+            .iter()
+            .position(|step| step.chapter == chapter)
+            .unwrap_or(0);
+        let end = self
+            .steps
+            .iter()
+            .rposition(|step| step.chapter == chapter)
+            .map_or(start, |last| last + 1);
+        start..end
+    }
+
+    /// Cleared and total steps in `chapter`.
+    fn chapter_progress(&self, chapter: Chapter) -> (usize, usize) {
+        let range = self.chapter_steps(chapter);
+        let total = range.len();
+        (range.filter(|index| self.passed[*index]).count(), total)
+    }
+
+    fn chapter_clear(&self, chapter: Chapter) -> bool {
+        let (passed, total) = self.chapter_progress(chapter);
+        total > 0 && passed == total
+    }
+
+    /// The detectors taught in `chapter`, in catalog order.
+    fn chapter_detectors(&self, chapter: Chapter) -> Vec<&str> {
+        let mut detectors: Vec<&str> = Vec::new();
+        for step in &self.steps[self.chapter_steps(chapter)] {
+            if let Some(detector) = step.detector.as_deref()
+                && !detectors.contains(&detector)
+            {
+                detectors.push(detector);
+            }
+        }
+        detectors
     }
 
     /// How many commands were run in this session, for the completion page.
@@ -420,18 +476,14 @@ impl App {
         }
     }
 
-    fn steps_listing(&self) -> String {
-        let mut text = String::new();
-        let mut phase = None;
-        for (index, step) in self.steps.iter().enumerate() {
-            if phase != Some(step.phase) {
-                if phase.is_some() {
-                    text.push('\n');
-                }
-                text.push_str(step.phase.label());
-                text.push('\n');
-                phase = Some(step.phase);
-            }
+    /// The steps of one chapter, numbered within it.
+    fn steps_listing(&self, chapter: Chapter) -> String {
+        let (passed, total) = self.chapter_progress(chapter);
+        let mut text = format!("{}  {passed}/{total}\n", chapter.label());
+        let range = self.chapter_steps(chapter);
+        let start = range.start;
+        let digits = range.len().to_string().len();
+        for index in range {
             let mark = if index == self.step {
                 "▸"
             } else if self.passed[index] {
@@ -440,13 +492,67 @@ impl App {
                 " "
             };
             text.push_str(&format!(
-                "  {mark} {:>2}  {}\n",
-                index + 1,
-                step.title.get()
+                "  {mark} {:>digits$}  {}\n",
+                index - start + 1,
+                self.steps[index].title.get()
             ));
         }
-        text.push_str(t!("\nType step N to go there", "\nstep N で移動"));
+        text.push_str(t!(
+            "\nstep N goes to a step · chapter lists the chapters",
+            "\nstep N で移動 · chapter で章の一覧"
+        ));
         text
+    }
+
+    /// Every chapter with its progress.
+    fn chapters_listing(&self) -> String {
+        let current = self.current().chapter;
+        let chapters = self.chapters();
+        let width = chapters
+            .iter()
+            .map(|chapter| chapter.label().width())
+            .max()
+            .unwrap_or(0);
+        let mut text = String::new();
+        for chapter in chapters {
+            let (passed, total) = self.chapter_progress(chapter);
+            let mark = if chapter == current {
+                "▸"
+            } else if passed == total {
+                "✔"
+            } else {
+                " "
+            };
+            let label = chapter.label();
+            let pad = " ".repeat(width - label.width());
+            text.push_str(&format!(
+                "  {mark} {label}{pad}  {passed:>3}/{total:<3}  chapter {}\n",
+                chapter.key()
+            ));
+        }
+        text.push_str(t!(
+            "\nchapter NAME moves to a chapter · steps lists its steps",
+            "\nchapter NAME で章を移る · steps でその章の課題の一覧"
+        ));
+        text
+    }
+
+    /// Reads a chapter name typed after a command, or explains what is valid.
+    fn chapter_arg(&self, command: &str, name: &str) -> Result<Chapter, String> {
+        Chapter::find(name)
+            .filter(|chapter| self.chapters().contains(chapter))
+            .ok_or_else(|| {
+                let names: Vec<&str> = self
+                    .chapters()
+                    .iter()
+                    .map(|chapter| chapter.key())
+                    .collect();
+                let names = names.join(", ");
+                t!(
+                    format!("{command}: no chapter named {name}. Chapters: {names}"),
+                    format!("{command}: {name} という章はありません。章: {names}")
+                )
+            })
     }
 
     fn submit(&mut self) {
@@ -504,36 +610,93 @@ impl App {
                 }
             }
             "steps" => {
-                let listing = self.steps_listing();
-                self.push(&command, listing, Status::Note);
+                let chapter = match args.first() {
+                    Some(name) => self.chapter_arg("steps", name),
+                    None => Ok(self.current().chapter),
+                };
+                match chapter {
+                    Ok(chapter) => {
+                        let listing = self.steps_listing(chapter);
+                        self.push(&command, listing, Status::Note);
+                    }
+                    Err(message) => self.push(&command, message, Status::Error),
+                }
             }
-            "step" => match args.first().and_then(|value| value.parse::<usize>().ok()) {
-                Some(number) if (1..=self.steps.len()).contains(&number) => {
-                    self.go_to_step(number - 1);
+            "step" => {
+                let range = self.chapter_steps(self.current().chapter);
+                match args.first().and_then(|value| value.parse::<usize>().ok()) {
+                    Some(number) if (1..=range.len()).contains(&number) => {
+                        self.go_to_step(range.start + number - 1);
+                    }
+                    _ => {
+                        let total = range.len();
+                        let chapter = self.current().chapter.label();
+                        let message = t!(
+                            format!("step: give a number from 1 to {total} ({chapter})."),
+                            format!("step: 1〜{total} の番号を指定してください（{chapter}）。")
+                        );
+                        self.push(&command, message, Status::Error);
+                    }
                 }
-                _ => {
-                    let total = self.steps.len();
-                    let message = t!(
-                        format!("step: give a number from 1 to {total}."),
-                        format!("step: 1〜{total} の番号を指定してください。")
-                    );
-                    self.push(&command, message, Status::Error);
+            }
+            "chapter" | "chapters" => match args.first() {
+                None => {
+                    let listing = self.chapters_listing();
+                    self.push(&command, listing, Status::Note);
                 }
+                Some(name) => match self.chapter_arg("chapter", name) {
+                    Ok(chapter) => {
+                        let range = self.chapter_steps(chapter);
+                        let target = range
+                            .clone()
+                            .find(|index| !self.passed[*index])
+                            .unwrap_or(range.start);
+                        self.go_to_step(target);
+                    }
+                    Err(message) => self.push(&command, message, Status::Error),
+                },
             },
             "clear" => self.clear_screen(),
             "exit" | "quit" | "logout" => self.quit = true,
-            "trophy" => {
-                if self.all_clear() {
-                    self.celebration = Some(Instant::now());
-                } else {
+            "trophy" => match args.first() {
+                None if self.all_clear() => {
+                    self.celebration = Some((Page::AllClear, Instant::now()));
+                }
+                None if self.chapter_clear(self.current().chapter) => {
+                    let chapter = self.current().chapter;
+                    self.celebration = Some((Page::Chapter(chapter), Instant::now()));
+                }
+                None => {
                     let left = self.steps.len() - self.passed_count();
                     let message = t!(
-                        format!("trophy: {left} more step(s) to clear them all."),
-                        format!("trophy: あと {left} 手順で全課題クリアです。")
+                        format!(
+                            "trophy: {left} more step(s) to clear them all. A cleared chapter's page opens with trophy NAME.\n\n{}",
+                            self.chapters_listing()
+                        ),
+                        format!(
+                            "trophy: あと {left} 手順で全課題クリアです。クリアした章の画面は trophy NAME で開きます。\n\n{}",
+                            self.chapters_listing()
+                        )
                     );
                     self.push(&command, message, Status::Note);
                 }
-            }
+                Some(name) => match self.chapter_arg("trophy", name) {
+                    Ok(chapter) if self.chapter_clear(chapter) => {
+                        self.celebration = Some((Page::Chapter(chapter), Instant::now()));
+                    }
+                    Ok(chapter) => {
+                        let (passed, total) = self.chapter_progress(chapter);
+                        let left = total - passed;
+                        let label = chapter.label();
+                        let message = t!(
+                            format!("trophy: {left} more step(s) to clear {label}."),
+                            format!("trophy: {label} はあと {left} 手順でクリアです。")
+                        );
+                        self.push(&command, message, Status::Note);
+                    }
+                    Err(message) => self.push(&command, message, Status::Error),
+                },
+            },
             "ls" => {
                 let (output, status) = self.list_files(args.first().copied().unwrap_or("."));
                 self.push(&command, output, status);
@@ -548,7 +711,9 @@ impl App {
                 }
                 for arg in args {
                     match std::fs::read_to_string(self.workdir().join(arg)) {
-                        Ok(content) => self.push(&command, content, Status::Note),
+                        Ok(content) => {
+                            self.push(&command, output::reveal_hidden(&content), Status::Note)
+                        }
                         Err(error) => {
                             self.push(&command, format!("cat: {arg}: {error}"), Status::Error);
                         }
@@ -762,6 +927,8 @@ impl App {
         let verdict = grade::evaluate(&self.steps[step], &self.root, &entry.command, &result);
         let mut save_error = None;
         let was_all_clear = self.all_clear();
+        let chapter = self.steps[step].chapter;
+        let was_chapter_clear = self.chapter_clear(chapter);
         if verdict.is_ok() {
             self.passed[step] = true;
             self.progress.completed.insert(self.steps[step].id.clone());
@@ -772,7 +939,9 @@ impl App {
             entry.verdict = Some(verdict);
         }
         if !was_all_clear && self.all_clear() {
-            self.celebration = Some(Instant::now());
+            self.celebration = Some((Page::AllClear, Instant::now()));
+        } else if !was_chapter_clear && self.chapter_clear(chapter) {
+            self.celebration = Some((Page::Chapter(chapter), Instant::now()));
         }
         if let Some(error) = save_error {
             let message = t!(
@@ -815,7 +984,7 @@ impl App {
         let alt = key.modifiers.contains(KeyModifiers::ALT);
         let shift = key.modifiers.contains(KeyModifiers::SHIFT);
 
-        if let Some(opened) = self.celebration {
+        if let Some((_, opened)) = self.celebration {
             // Ignore keys typed just before the page appeared.
             if opened.elapsed() >= Duration::from_millis(800) {
                 self.celebration = None;
@@ -1140,6 +1309,20 @@ fn main() -> Result<(), Box<dyn Error>> {
         )
         .into());
     }
+    // Chapters must each be one run of steps, in the order of Chapter::ALL.
+    let mut order = steps.iter().map(|step| step.chapter).collect::<Vec<_>>();
+    order.dedup();
+    let rank = |chapter: &Chapter| Chapter::ALL.iter().position(|c| c == chapter);
+    if order
+        .windows(2)
+        .any(|pair| rank(&pair[0]) >= rank(&pair[1]))
+    {
+        return Err(t!(
+            "catalog.json must list each chapter's steps together, in chapter order.",
+            "catalog.json では、章ごとの手順を章の順にまとめて並べる必要があります。"
+        )
+        .into());
+    }
     let unique_ids: std::collections::HashSet<_> = steps.iter().map(|step| &step.id).collect();
     if unique_ids.len() != steps.len() || steps.iter().any(|step| step.id.is_empty()) {
         return Err(t!(
@@ -1174,12 +1357,12 @@ fn main() -> Result<(), Box<dyn Error>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use model::{Expected, Phase};
+    use model::{Chapter, Expected};
 
     fn step() -> Step {
         Step {
             id: String::new(),
-            phase: Phase::Tutorial,
+            chapter: Chapter::Basics,
             title: Default::default(),
             instruction: Default::default(),
             target: None,
@@ -1322,6 +1505,76 @@ mod tests {
         assert_eq!(app.entries[0][3].status, Status::Error);
     }
 
+    /// Steps "a" "b" in Basics and "c" "d" "e" in High.
+    fn chaptered(root: PathBuf, progress: Progress) -> App {
+        let steps = ["a", "b", "c", "d", "e"]
+            .iter()
+            .enumerate()
+            .map(|(index, id)| Step {
+                id: (*id).to_owned(),
+                chapter: if index < 2 {
+                    Chapter::Basics
+                } else {
+                    Chapter::High
+                },
+                ..step()
+            })
+            .collect();
+        App::new(root, steps, progress)
+    }
+
+    #[test]
+    fn steps_and_step_count_within_the_chapter() {
+        let mut app = chaptered(
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")),
+            Progress::default(),
+        );
+        assert_eq!(app.chapters(), [Chapter::Basics, Chapter::High]);
+        assert_eq!(app.chapter_steps(Chapter::High), 2..5);
+        type_line(&mut app, "chapter high");
+        assert_eq!(app.step, 2);
+        type_line(&mut app, "step 3");
+        assert_eq!(app.step, 4);
+        type_line(&mut app, "step 4");
+        assert_eq!(app.step, 4, "High has only three steps");
+        type_line(&mut app, "chapter b");
+        assert_eq!(app.step, 0);
+        type_line(&mut app, "chapter nowhere");
+        assert_eq!(app.entries[0].last().unwrap().status, Status::Error);
+    }
+
+    #[test]
+    fn clearing_a_chapter_opens_its_page() {
+        let root = std::env::temp_dir().join(format!("slither-lab-chapter-{}", std::process::id()));
+        std::fs::create_dir_all(&root).unwrap();
+        let mut progress = Progress::default();
+        for id in ["c", "d"] {
+            progress.completed.insert(id.to_owned());
+        }
+        let mut app = chaptered(root.clone(), progress);
+        type_line(&mut app, "trophy high");
+        assert!(app.celebration.is_none(), "High is not clear yet");
+        app.entries[4].push(Entry {
+            command: "slither --version".to_owned(),
+            output: "0.11.6\n".to_owned(),
+            status: Status::Exited(Some(0)),
+            verdict: None,
+        });
+        app.finish(4);
+        assert!(!app.all_clear());
+        assert!(matches!(
+            app.celebration,
+            Some((Page::Chapter(Chapter::High), _))
+        ));
+        app.celebration = None;
+        type_line(&mut app, "trophy high");
+        assert!(matches!(
+            app.celebration,
+            Some((Page::Chapter(Chapter::High), _))
+        ));
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
     #[test]
     fn clearing_the_last_step_opens_the_completion_page() {
         // Clearing saves progress, so give it a directory of its own.
@@ -1349,7 +1602,7 @@ mod tests {
 
         key(&mut app, KeyCode::Enter, KeyModifiers::NONE);
         assert!(app.celebration.is_some(), "a key right away is ignored");
-        app.celebration = Some(Instant::now() - Duration::from_secs(1));
+        app.celebration = Some((Page::AllClear, Instant::now() - Duration::from_secs(1)));
         key(&mut app, KeyCode::Enter, KeyModifiers::NONE);
         assert!(app.celebration.is_none());
         type_line(&mut app, "trophy");

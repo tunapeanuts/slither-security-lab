@@ -2,6 +2,8 @@
 
 [English](README.md) | 日本語
 
+[![CI](https://github.com/tunapeanuts/slither-security-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/tunapeanuts/slither-security-lab/actions/workflows/ci.yml)
+
 <p align="center">
   <img src="docs/images/opening.ja.gif" width="720" alt="Slither Security Lab のオープニング画面。SLITHER と SECURITY LAB のロゴが左から順に現れ、章ごとの進み具合と slither のバージョンが表示される">
 </p>

@@ -5,6 +5,7 @@ labels: bug
 ---
 
 <!-- English or Japanese is fine. 日本語で書いてもかまいません。 -->
+<!-- A security problem in the lab? Do not open an issue: see SECURITY.md. セキュリティの問題は issue にせず、SECURITY.ja.md を見てください。 -->
 
 ## What happened
 

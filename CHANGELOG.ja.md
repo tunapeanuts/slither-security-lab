@@ -25,3 +25,4 @@ Slither 0.11.6 の `slither --list-detectors` に載る 101 個の detector の�
 - 章をクリアするとその章の画面、全手順をクリアすると ALL CLEAR の画面が開く。`trophy` でまた開ける
 - 英語と日本語。`LANG` か `--lang` で選ぶ
 - `./lab check` で全手順を確かめ、Slither の一覧に課題のない detector があれば失敗にする
+- セキュリティポリシー（SECURITY.ja.md）と、対応する最も古い Rust 1.88 でも試す CI

@@ -25,3 +25,4 @@ The lessons cover 100 of the 101 detectors that `slither --list-detectors` shows
 - A page for each cleared chapter and an all-clear page, brought back with `trophy`
 - English and Japanese, chosen from `LANG` or with `--lang`
 - `./lab check` runs every step and fails when a detector Slither lists has no lesson
+- A security policy (SECURITY.md) and CI that also tests the oldest supported Rust, 1.88

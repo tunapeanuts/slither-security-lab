@@ -1,0 +1,19 @@
+# Proposes updates once a month, one pull request per ecosystem.
+# Slither, crytic-compile and solc-select are pinned in ci.yml and are
+# raised by hand: see "Moving to a newer Slither" in CONTRIBUTING.md.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      crates:
+        patterns: ["*"]

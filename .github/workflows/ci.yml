@@ -17,6 +17,14 @@ jobs:
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
 
+  msrv:
+    # The oldest Rust that Cargo.toml's rust-version promises.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.88
+      - run: cargo test --locked
+
   lessons:
     # Runs every lesson against the Slither version the lessons were written for.
     runs-on: ubuntu-latest

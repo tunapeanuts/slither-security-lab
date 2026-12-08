@@ -3148,5 +3148,887 @@
     },
     "detector": "uninitialized-fptr-cst",
     "expected": "clean"
+  },
+  {
+    "id": "reentrancy-unlimited-gas-vulnerable",
+    "chapter": "informational",
+    "title": {
+      "en": "The same order as reentrancy-eth",
+      "ja": "reentrancy-eth と同じ順番"
+    },
+    "instruction": {
+      "en": "Bank's withdraw() sets the balance to zero after transfer. Check it with the reentrancy-unlimited-gas detector.",
+      "ja": "Bank の withdraw() は transfer のあとで残高を 0 にする。reentrancy-unlimited-gas detector で調べる。"
+    },
+    "target": "lessons/reentrancy-unlimited-gas/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "State variables written after the call(s) points at balanceOf[msg.sender] = 0 after the transfer.",
+      "ja": "State variables written after the call(s) は、transfer のあとの balanceOf[msg.sender] = 0 を指している。"
+    },
+    "detector": "reentrancy-unlimited-gas",
+    "expected": "finding"
+  },
+  {
+    "id": "reentrancy-unlimited-gas-fixed",
+    "chapter": "informational",
+    "title": {
+      "en": "Clear the balance first",
+      "ja": "先に残高を消す"
+    },
+    "instruction": {
+      "en": "In fixed.sol withdraw() sets the balance to zero before transfer.",
+      "ja": "fixed.sol の withdraw() は transfer の前に残高を 0 にする。"
+    },
+    "target": "lessons/reentrancy-unlimited-gas/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "The code is safe no matter how much gas the call forwards.",
+      "ja": "呼び出しが渡すガスの量に関係なく安全になる。"
+    },
+    "detector": "reentrancy-unlimited-gas",
+    "expected": "clean"
+  },
+  {
+    "id": "dead-code-vulnerable",
+    "chapter": "informational",
+    "title": {
+      "en": "Never used",
+      "ja": "一度も使われない"
+    },
+    "instruction": {
+      "en": "Vault defines _checkOwner() but never calls it. Check it with the dead-code detector.",
+      "ja": "Vault は _checkOwner() を定義しているが、一度も呼ばない。dead-code detector で調べる。"
+    },
+    "target": "lessons/dead-code/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "is never used and should be removed names the function no code reaches.",
+      "ja": "is never used and should be removed は、どのコードからも届かない関数を示す。"
+    },
+    "detector": "dead-code",
+    "expected": "finding"
+  },
+  {
+    "id": "dead-code-fixed",
+    "chapter": "informational",
+    "title": {
+      "en": "Call the check",
+      "ja": "チェックを呼ぶ"
+    },
+    "instruction": {
+      "en": "In fixed.sol withdraw() calls _checkOwner() first.",
+      "ja": "fixed.sol の withdraw() は最初に _checkOwner() を呼ぶ。"
+    },
+    "target": "lessons/dead-code/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "The function is used, and withdraw is protected.",
+      "ja": "関数が使われ、withdraw も守られる。"
+    },
+    "detector": "dead-code",
+    "expected": "clean"
+  },
+  {
+    "id": "unused-state-vulnerable",
+    "chapter": "informational",
+    "title": {
+      "en": "Declared, never read",
+      "ja": "宣言だけで読まれない"
+    },
+    "instruction": {
+      "en": "Faucet's maxPerCall is never used. Check it with the unused-state detector.",
+      "ja": "Faucet の maxPerCall はどこでも使われない。unused-state detector で調べる。"
+    },
+    "target": "lessons/unused-state/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Faucet.maxPerCall ... is never used names the variable.",
+      "ja": "Faucet.maxPerCall ... is never used は、その変数を示す。"
+    },
+    "detector": "unused-state",
+    "expected": "finding"
+  },
+  {
+    "id": "unused-state-fixed",
+    "chapter": "informational",
+    "title": {
+      "en": "Enforce the limit",
+      "ja": "上限を守らせる"
+    },
+    "instruction": {
+      "en": "fixed.sol requires amount <= maxPerCall in drip().",
+      "ja": "fixed.sol は drip() で amount <= maxPerCall を要求する。"
+    },
+    "target": "lessons/unused-state/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "The variable is read, so nothing is reported.",
+      "ja": "変数が読まれるので、何も報告されない。"
+    },
+    "detector": "unused-state",
+    "expected": "clean"
+  },
+  {
+    "id": "redundant-statements-vulnerable",
+    "chapter": "informational",
+    "title": {
+      "en": "A line that does nothing",
+      "ja": "何もしない一行"
+    },
+    "instruction": {
+      "en": "Router's swap() contains the statement deadline;. Check it with the redundant-statements detector.",
+      "ja": "Router の swap() には deadline; という文がある。redundant-statements detector で調べる。"
+    },
+    "target": "lessons/redundant-statements/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Redundant expression \"deadline ...\" points at the statement with no effect.",
+      "ja": "Redundant expression \"deadline ...\" は、効果のない文を指している。"
+    },
+    "detector": "redundant-statements",
+    "expected": "finding"
+  },
+  {
+    "id": "redundant-statements-fixed",
+    "chapter": "informational",
+    "title": {
+      "en": "Check the deadline",
+      "ja": "期限を確かめる"
+    },
+    "instruction": {
+      "en": "fixed.sol requires block.timestamp <= deadline.",
+      "ja": "fixed.sol は block.timestamp <= deadline を要求する。"
+    },
+    "target": "lessons/redundant-statements/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "deadline is really used, and the useless line is gone.",
+      "ja": "deadline が本当に使われ、無駄な一行がなくなる。"
+    },
+    "detector": "redundant-statements",
+    "expected": "clean"
+  },
+  {
+    "id": "boolean-equal-vulnerable",
+    "chapter": "informational",
+    "title": {
+      "en": "Comparing with a constant",
+      "ja": "定数と比べる"
+    },
+    "instruction": {
+      "en": "Shop's buy() requires paused == false. Check it with the boolean-equal detector.",
+      "ja": "Shop の buy() は paused == false を要求する。boolean-equal detector で調べる。"
+    },
+    "target": "lessons/boolean-equal/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "compares to a boolean constant points at the require.",
+      "ja": "compares to a boolean constant は、その require を指している。"
+    },
+    "detector": "boolean-equal",
+    "expected": "finding"
+  },
+  {
+    "id": "boolean-equal-fixed",
+    "chapter": "informational",
+    "title": {
+      "en": "Use the bool",
+      "ja": "bool をそのまま使う"
+    },
+    "instruction": {
+      "en": "fixed.sol requires !paused.",
+      "ja": "fixed.sol は !paused を要求する。"
+    },
+    "target": "lessons/boolean-equal/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "No comparison with true or false remains.",
+      "ja": "true や false との比較はもうない。"
+    },
+    "detector": "boolean-equal",
+    "expected": "clean"
+  },
+  {
+    "id": "too-many-digits-vulnerable",
+    "chapter": "informational",
+    "title": {
+      "en": "Too many zeros",
+      "ja": "ゼロが多すぎる"
+    },
+    "instruction": {
+      "en": "Faucet sets DRIP with a long literal. Check it with the too-many-digits detector.",
+      "ja": "Faucet は DRIP を長い数字で設定している。too-many-digits detector で調べる。"
+    },
+    "target": "lessons/too-many-digits/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "uses literals with too many digits shows the literal.",
+      "ja": "uses literals with too many digits は、その数字を示す。"
+    },
+    "detector": "too-many-digits",
+    "expected": "finding"
+  },
+  {
+    "id": "too-many-digits-fixed",
+    "chapter": "informational",
+    "title": {
+      "en": "Say it with a unit",
+      "ja": "単位で書く"
+    },
+    "instruction": {
+      "en": "fixed.sol sets DRIP = 1 ether.",
+      "ja": "fixed.sol は DRIP = 1 ether とする。"
+    },
+    "target": "lessons/too-many-digits/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "The amount is written with a unit, and there are no long literals.",
+      "ja": "額が単位で書かれ、長い数字はない。"
+    },
+    "detector": "too-many-digits",
+    "expected": "clean"
+  },
+  {
+    "id": "unindexed-event-address-vulnerable",
+    "chapter": "informational",
+    "title": {
+      "en": "No indexed address",
+      "ja": "indexed のアドレスがない"
+    },
+    "instruction": {
+      "en": "Bank's Deposited event has an address parameter that is not indexed. Check it with the unindexed-event-address detector.",
+      "ja": "Bank の Deposited イベントには、indexed でないアドレスの引数がある。unindexed-event-address detector で調べる。"
+    },
+    "target": "lessons/unindexed-event-address/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "has address parameters but no indexed parameters names the event.",
+      "ja": "has address parameters but no indexed parameters は、そのイベントを示す。"
+    },
+    "detector": "unindexed-event-address",
+    "expected": "finding"
+  },
+  {
+    "id": "unindexed-event-address-fixed",
+    "chapter": "informational",
+    "title": {
+      "en": "Index the address",
+      "ja": "アドレスを indexed にする"
+    },
+    "instruction": {
+      "en": "fixed.sol declares address indexed user.",
+      "ja": "fixed.sol は address indexed user と宣言する。"
+    },
+    "target": "lessons/unindexed-event-address/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "The event can be filtered by user.",
+      "ja": "利用者ごとにイベントを絞り込める。"
+    },
+    "detector": "unindexed-event-address",
+    "expected": "clean"
+  },
+  {
+    "id": "erc20-indexed-vulnerable",
+    "chapter": "informational",
+    "title": {
+      "en": "from and to",
+      "ja": "from と to"
+    },
+    "instruction": {
+      "en": "Coin's Transfer event has no indexed parameters. Check it with the erc20-indexed detector.",
+      "ja": "Coin の Transfer イベントには indexed の引数がない。erc20-indexed detector で調べる。"
+    },
+    "target": "lessons/erc20-indexed/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "does not index parameter appears once for from and once for to.",
+      "ja": "does not index parameter が、from と to について一回ずつ出る。"
+    },
+    "detector": "erc20-indexed",
+    "expected": "finding"
+  },
+  {
+    "id": "erc20-indexed-fixed",
+    "chapter": "informational",
+    "title": {
+      "en": "Follow ERC-20",
+      "ja": "ERC-20 に合わせる"
+    },
+    "instruction": {
+      "en": "fixed.sol declares address indexed from and address indexed to.",
+      "ja": "fixed.sol は address indexed from と address indexed to と宣言する。"
+    },
+    "target": "lessons/erc20-indexed/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "The event matches the standard.",
+      "ja": "イベントが標準どおりになる。"
+    },
+    "detector": "erc20-indexed",
+    "expected": "clean"
+  },
+  {
+    "id": "naming-convention-vulnerable",
+    "chapter": "informational",
+    "title": {
+      "en": "A capitalized function",
+      "ja": "大文字で始まる関数"
+    },
+    "instruction": {
+      "en": "Token has a function called Mint. Check it with the naming-convention detector.",
+      "ja": "Token には Mint という関数がある。naming-convention detector で調べる。"
+    },
+    "target": "lessons/naming-convention/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "is not in mixedCase names the function.",
+      "ja": "is not in mixedCase は、その関数を示す。"
+    },
+    "detector": "naming-convention",
+    "expected": "finding"
+  },
+  {
+    "id": "naming-convention-fixed",
+    "chapter": "informational",
+    "title": {
+      "en": "Follow the style guide",
+      "ja": "スタイルガイドに合わせる"
+    },
+    "instruction": {
+      "en": "fixed.sol uses mint and MAX_SUPPLY.",
+      "ja": "fixed.sol は mint と MAX_SUPPLY を使う。"
+    },
+    "target": "lessons/naming-convention/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Every name follows the convention.",
+      "ja": "どの名前も決まりどおりになる。"
+    },
+    "detector": "naming-convention",
+    "expected": "clean"
+  },
+  {
+    "id": "costly-loop-vulnerable",
+    "chapter": "informational",
+    "title": {
+      "en": "The same slot, again and again",
+      "ja": "同じ場所に何度も"
+    },
+    "instruction": {
+      "en": "Airdrop's drop() updates totalDropped inside the loop. Check it with the costly-loop detector.",
+      "ja": "Airdrop の drop() はループの中で totalDropped を更新する。costly-loop detector で調べる。"
+    },
+    "target": "lessons/costly-loop/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "has costly operations inside a loop points at totalDropped += amount.",
+      "ja": "has costly operations inside a loop は totalDropped += amount を指している。"
+    },
+    "detector": "costly-loop",
+    "expected": "finding"
+  },
+  {
+    "id": "costly-loop-fixed",
+    "chapter": "informational",
+    "title": {
+      "en": "Write once",
+      "ja": "一度だけ書く"
+    },
+    "instruction": {
+      "en": "fixed.sol updates totalDropped once, after the loop.",
+      "ja": "fixed.sol はループのあとで一度だけ totalDropped を更新する。"
+    },
+    "target": "lessons/costly-loop/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "No state variable is written repeatedly in the loop.",
+      "ja": "ループの中で同じ状態変数を書き続けることはない。"
+    },
+    "detector": "costly-loop",
+    "expected": "clean"
+  },
+  {
+    "id": "function-init-state-vulnerable",
+    "chapter": "informational",
+    "title": {
+      "en": "Initialized from a function",
+      "ja": "関数で初期化する"
+    },
+    "instruction": {
+      "en": "Pricing's fee is initialized with defaultFee(), which reads price. Check it with the function-init-state detector.",
+      "ja": "Pricing の fee は、price を読む defaultFee() で初期化される。function-init-state detector で調べる。"
+    },
+    "target": "lessons/function-init-state/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "is set pre-construction with a non-constant function or state variable points at defaultFee().",
+      "ja": "is set pre-construction with a non-constant function or state variable は defaultFee() を指している。"
+    },
+    "detector": "function-init-state",
+    "expected": "finding"
+  },
+  {
+    "id": "function-init-state-fixed",
+    "chapter": "informational",
+    "title": {
+      "en": "Set it in the constructor",
+      "ja": "コンストラクタで設定する"
+    },
+    "instruction": {
+      "en": "In fixed.sol the constructor sets fee = price / 100.",
+      "ja": "fixed.sol のコンストラクタは fee = price / 100 と設定する。"
+    },
+    "target": "lessons/function-init-state/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "By the time the constructor runs, price already has its value.",
+      "ja": "コンストラクタが実行されるときには、price にもう値が入っている。"
+    },
+    "detector": "function-init-state",
+    "expected": "clean"
+  },
+  {
+    "id": "assert-state-change-vulnerable",
+    "chapter": "informational",
+    "title": {
+      "en": "A side effect inside assert",
+      "ja": "assert の中の副作用"
+    },
+    "instruction": {
+      "en": "Tickets' buy() increases sold inside assert. Check it with the assert-state-change detector.",
+      "ja": "Tickets の buy() は assert の中で sold を増やす。assert-state-change detector で調べる。"
+    },
+    "target": "lessons/assert-state-change/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "has an assert() call which possibly changes state points at assert(++sold <= MAX).",
+      "ja": "has an assert() call which possibly changes state は assert(++sold <= MAX) を指している。"
+    },
+    "detector": "assert-state-change",
+    "expected": "finding"
+  },
+  {
+    "id": "assert-state-change-fixed",
+    "chapter": "informational",
+    "title": {
+      "en": "Check, then count",
+      "ja": "確かめてから数える"
+    },
+    "instruction": {
+      "en": "fixed.sol uses require(sold < MAX) and then sold += 1.",
+      "ja": "fixed.sol は require(sold < MAX) のあとで sold += 1 とする。"
+    },
+    "target": "lessons/assert-state-change/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "No assert changes state.",
+      "ja": "状態を変える assert はない。"
+    },
+    "detector": "assert-state-change",
+    "expected": "clean"
+  },
+  {
+    "id": "low-level-calls-vulnerable",
+    "chapter": "informational",
+    "title": {
+      "en": "A raw call",
+      "ja": "生の call"
+    },
+    "instruction": {
+      "en": "Payer's pay() uses token.call with abi.encodeWithSignature. Check it with the low-level-calls detector.",
+      "ja": "Payer の pay() は abi.encodeWithSignature と token.call を使う。low-level-calls detector で調べる。"
+    },
+    "target": "lessons/low-level-calls/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Low level call in Payer.pay points at the call.",
+      "ja": "Low level call in Payer.pay は、その呼び出しを指している。"
+    },
+    "detector": "low-level-calls",
+    "expected": "finding"
+  },
+  {
+    "id": "low-level-calls-fixed",
+    "chapter": "informational",
+    "title": {
+      "en": "Use the interface",
+      "ja": "インターフェースを使う"
+    },
+    "instruction": {
+      "en": "fixed.sol calls token.transfer through IERC20.",
+      "ja": "fixed.sol は IERC20 を通して token.transfer を呼ぶ。"
+    },
+    "target": "lessons/low-level-calls/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "The compiler checks the function and the call reverts if there is no code at the address.",
+      "ja": "コンパイラが関数を確かめ、アドレスにコードがなければ呼び出しは revert する。"
+    },
+    "detector": "low-level-calls",
+    "expected": "clean"
+  },
+  {
+    "id": "assembly-vulnerable",
+    "chapter": "informational",
+    "title": {
+      "en": "Inline assembly",
+      "ja": "インラインアセンブリ"
+    },
+    "instruction": {
+      "en": "Registry's list() reads extcodesize in assembly. Check it with the assembly detector.",
+      "ja": "Registry の list() はアセンブリで extcodesize を読む。assembly detector で調べる。"
+    },
+    "target": "lessons/assembly/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "uses assembly points at the INLINE ASM block.",
+      "ja": "uses assembly は INLINE ASM のブロックを指している。"
+    },
+    "detector": "assembly",
+    "expected": "finding"
+  },
+  {
+    "id": "assembly-fixed",
+    "chapter": "informational",
+    "title": {
+      "en": "Plain Solidity",
+      "ja": "普通の Solidity"
+    },
+    "instruction": {
+      "en": "fixed.sol checks target.code.length > 0.",
+      "ja": "fixed.sol は target.code.length > 0 を確かめる。"
+    },
+    "target": "lessons/assembly/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "No assembly is left.",
+      "ja": "アセンブリはもうない。"
+    },
+    "detector": "assembly",
+    "expected": "clean"
+  },
+  {
+    "id": "missing-inheritance-vulnerable",
+    "chapter": "informational",
+    "title": {
+      "en": "Missing is",
+      "ja": "is がない"
+    },
+    "instruction": {
+      "en": "Vault has the functions of IVault but does not inherit it. Check it with the missing-inheritance detector.",
+      "ja": "Vault は IVault の関数を持っているが、継承していない。missing-inheritance detector で調べる。"
+    },
+    "target": "lessons/missing-inheritance/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "should inherit from IVault names the missing interface.",
+      "ja": "should inherit from IVault は、抜けているインターフェースを示す。"
+    },
+    "detector": "missing-inheritance",
+    "expected": "finding"
+  },
+  {
+    "id": "missing-inheritance-fixed",
+    "chapter": "informational",
+    "title": {
+      "en": "Declare the interface",
+      "ja": "インターフェースを宣言する"
+    },
+    "instruction": {
+      "en": "fixed.sol declares contract Vault is IVault.",
+      "ja": "fixed.sol は contract Vault is IVault と宣言する。"
+    },
+    "target": "lessons/missing-inheritance/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "The compiler now checks Vault against IVault.",
+      "ja": "コンパイラが Vault と IVault の食い違いを確かめるようになる。"
+    },
+    "detector": "missing-inheritance",
+    "expected": "clean"
+  },
+  {
+    "id": "unimplemented-functions-vulnerable",
+    "chapter": "informational",
+    "title": {
+      "en": "A missing withdraw",
+      "ja": "足りない withdraw"
+    },
+    "instruction": {
+      "en": "Vault is abstract and does not implement withdraw. Check it with the unimplemented-functions detector.",
+      "ja": "Vault は abstract で、withdraw を実装していない。unimplemented-functions detector で調べる。"
+    },
+    "target": "lessons/unimplemented-functions/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "does not implement functions lists IVault.withdraw(uint256).",
+      "ja": "does not implement functions は IVault.withdraw(uint256) を示す。"
+    },
+    "detector": "unimplemented-functions",
+    "expected": "finding"
+  },
+  {
+    "id": "unimplemented-functions-fixed",
+    "chapter": "informational",
+    "title": {
+      "en": "Implement it",
+      "ja": "実装する"
+    },
+    "instruction": {
+      "en": "fixed.sol implements withdraw and is a normal contract.",
+      "ja": "fixed.sol は withdraw を実装し、普通のコントラクトになる。"
+    },
+    "target": "lessons/unimplemented-functions/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Every function of IVault is implemented.",
+      "ja": "IVault の関数がすべて実装される。"
+    },
+    "detector": "unimplemented-functions",
+    "expected": "clean"
+  },
+  {
+    "id": "incorrect-using-for-vulnerable",
+    "chapter": "informational",
+    "title": {
+      "en": "Nothing matches",
+      "ja": "合う関数がない"
+    },
+    "instruction": {
+      "en": "The file uses Percent for uint256, but percentOf takes uint128. Check it with the incorrect-using-for detector.",
+      "ja": "ファイルは uint256 に Percent を使うと書くが、percentOf は uint128 を受け取る。incorrect-using-for detector で調べる。"
+    },
+    "target": "lessons/incorrect-using-for/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "no matching function for uint256 found in Percent explains why the using-for line has no effect.",
+      "ja": "no matching function for uint256 found in Percent は、using-for の行が効かない理由を示す。"
+    },
+    "detector": "incorrect-using-for",
+    "expected": "finding"
+  },
+  {
+    "id": "incorrect-using-for-fixed",
+    "chapter": "informational",
+    "title": {
+      "en": "Match the type",
+      "ja": "型を合わせる"
+    },
+    "instruction": {
+      "en": "In fixed.sol percentOf takes uint256, and fee() calls amount.percentOf(3).",
+      "ja": "fixed.sol の percentOf は uint256 を受け取り、fee() は amount.percentOf(3) と呼ぶ。"
+    },
+    "target": "lessons/incorrect-using-for/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "The library function attaches to uint256 as intended.",
+      "ja": "ライブラリの関数が意図どおり uint256 に結びつく。"
+    },
+    "detector": "incorrect-using-for",
+    "expected": "clean"
+  },
+  {
+    "id": "cyclomatic-complexity-vulnerable",
+    "chapter": "informational",
+    "title": {
+      "en": "13 paths",
+      "ja": "13 の経路"
+    },
+    "instruction": {
+      "en": "Shipping's cost() has a long chain of if and else. Check it with the cyclomatic-complexity detector.",
+      "ja": "Shipping の cost() には if と else が長く続く。cyclomatic-complexity detector で調べる。"
+    },
+    "target": "lessons/cyclomatic-complexity/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "has a high cyclomatic complexity (13) shows the number of paths.",
+      "ja": "has a high cyclomatic complexity (13) は経路の数を示す。"
+    },
+    "detector": "cyclomatic-complexity",
+    "expected": "finding"
+  },
+  {
+    "id": "cyclomatic-complexity-fixed",
+    "chapter": "informational",
+    "title": {
+      "en": "Smaller functions",
+      "ja": "小さな関数に分ける"
+    },
+    "instruction": {
+      "en": "fixed.sol moves the zone and weight logic into their own functions.",
+      "ja": "fixed.sol は地域と重さの処理を別の関数に移す。"
+    },
+    "target": "lessons/cyclomatic-complexity/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Each function stays under the threshold.",
+      "ja": "どの関数もしきい値を下回る。"
+    },
+    "detector": "cyclomatic-complexity",
+    "expected": "clean"
+  },
+  {
+    "id": "solc-version-vulnerable",
+    "chapter": "informational",
+    "title": {
+      "en": "Three known bugs",
+      "ja": "三つの既知バグ"
+    },
+    "instruction": {
+      "en": "vulnerable.sol uses pragma solidity 0.8.20. Check it with the solc-version detector.",
+      "ja": "vulnerable.sol は pragma solidity 0.8.20 を使う。solc-version detector で調べる。"
+    },
+    "target": "lessons/solc-version/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "contains known severe issues lists the bugs of 0.8.20 by name.",
+      "ja": "contains known severe issues は 0.8.20 のバグを名前で示す。"
+    },
+    "detector": "solc-version",
+    "expected": "finding"
+  },
+  {
+    "id": "solc-version-fixed",
+    "chapter": "informational",
+    "title": {
+      "en": "A newer compiler",
+      "ja": "新しいコンパイラ"
+    },
+    "instruction": {
+      "en": "fixed.sol uses pragma solidity 0.8.24.",
+      "ja": "fixed.sol は pragma solidity 0.8.24 を使う。"
+    },
+    "target": "lessons/solc-version/fixed.sol",
+    "solc": "0.8.24",
+    "sample": null,
+    "explanation": {
+      "en": "No known bugs are listed for 0.8.24.",
+      "ja": "0.8.24 には既知のバグが挙がっていない。"
+    },
+    "detector": "solc-version",
+    "expected": "clean"
+  },
+  {
+    "id": "pragma-vulnerable",
+    "chapter": "informational",
+    "title": {
+      "en": "^0.8.0 and 0.8.20",
+      "ja": "^0.8.0 と 0.8.20"
+    },
+    "instruction": {
+      "en": "vulnerable.sol uses ^0.8.0 and imports Ownable.sol, which uses 0.8.20. Check it with the pragma detector.",
+      "ja": "vulnerable.sol は ^0.8.0 を使い、0.8.20 を使う Ownable.sol を import する。pragma detector で調べる。"
+    },
+    "target": "lessons/pragma/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "2 different versions of Solidity are used lists each version and the files that use it.",
+      "ja": "2 different versions of Solidity are used は、版ごとにそれを使うファイルを並べて示す。"
+    },
+    "detector": "pragma",
+    "expected": "finding"
+  },
+  {
+    "id": "pragma-fixed",
+    "chapter": "informational",
+    "title": {
+      "en": "One version",
+      "ja": "版は一つ"
+    },
+    "instruction": {
+      "en": "fixed.sol uses pragma solidity 0.8.20, like Ownable.sol.",
+      "ja": "fixed.sol は Ownable.sol と同じ pragma solidity 0.8.20 を使う。"
+    },
+    "target": "lessons/pragma/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Every file in the build uses the same version.",
+      "ja": "ビルドに入るファイルがすべて同じ版を使う。"
+    },
+    "detector": "pragma",
+    "expected": "clean"
+  },
+  {
+    "id": "deprecated-standards-vulnerable",
+    "chapter": "informational",
+    "title": {
+      "en": "Old syntax",
+      "ja": "古い書き方"
+    },
+    "instruction": {
+      "en": "Wallet uses throw and suicide. Check it with the deprecated-standards detector.",
+      "ja": "Wallet は throw と suicide を使う。deprecated-standards detector で調べる。"
+    },
+    "target": "lessons/deprecated-standards/vulnerable.sol",
+    "solc": "0.4.26",
+    "sample": null,
+    "explanation": {
+      "en": "Deprecated standard detected appears for each throw and for suicide, with the replacement to use.",
+      "ja": "Deprecated standard detected が、それぞれの throw と suicide について、代わりに使うものと一緒に出る。"
+    },
+    "detector": "deprecated-standards",
+    "expected": "finding"
+  },
+  {
+    "id": "deprecated-standards-fixed",
+    "chapter": "informational",
+    "title": {
+      "en": "Current syntax",
+      "ja": "今の書き方"
+    },
+    "instruction": {
+      "en": "fixed.sol uses require and selfdestruct.",
+      "ja": "fixed.sol は require と selfdestruct を使う。"
+    },
+    "target": "lessons/deprecated-standards/fixed.sol",
+    "solc": "0.4.26",
+    "sample": null,
+    "explanation": {
+      "en": "No deprecated keywords are left.",
+      "ja": "非推奨のキーワードはもうない。"
+    },
+    "detector": "deprecated-standards",
+    "expected": "clean"
   }
 ]

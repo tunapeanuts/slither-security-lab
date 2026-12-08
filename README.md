@@ -11,7 +11,7 @@ Built with Ratatui, it puts the lesson, the code and a terminal that works like 
 The lessons are grouped into chapters.
 Basics teaches you how to use the lab and read a finding. After that comes one chapter per impact level, from High down to Optimization.
 In each lesson you analyze a vulnerable contract and its fixed version and compare the results.
-The goal is to cover every Slither detector. So far there are four chapters: 150 steps across 74 detectors.
+The goal is to cover every Slither detector. So far there are five chapters: 192 steps across 95 detectors.
 
 | Chapter | Steps | Detectors |
 | --- | --- | --- |
@@ -19,6 +19,7 @@ The goal is to cover every Slither detector. So far there are four chapters: 150
 | High | 46 | The other 23 detectors that Slither rates High impact |
 | Medium | 48 | The other 24 detectors that Slither rates Medium impact |
 | Low | 34 | The 17 detectors that Slither rates Low impact |
+| Informational | 42 | The 21 detectors that Slither rates Informational |
 
 Basics:
 
@@ -41,6 +42,8 @@ Medium: `reentrancy-no-eth`, `unchecked-send`, `unused-return`, `uninitialized-l
 
 Low: `missing-zero-check`, `events-access`, `events-maths`, `timestamp`, `calls-loop`, `reentrancy-benign`, `reentrancy-events`, `return-bomb`, `shadowing-local`, `shadowing-builtin`, `incorrect-modifier`, `void-cst`, `chainlink-feed-registry`, `optimism-deprecation`, `incorrect-unary`, `variable-scope`, `uninitialized-fptr-cst`.
 
+Informational: `reentrancy-unlimited-gas`, `dead-code`, `unused-state`, `redundant-statements`, `boolean-equal`, `too-many-digits`, `unindexed-event-address`, `erc20-indexed`, `naming-convention`, `costly-loop`, `function-init-state`, `assert-state-change`, `low-level-calls`, `assembly`, `missing-inheritance`, `unimplemented-functions`, `incorrect-using-for`, `cyclomatic-complexity`, `solc-version`, `pragma`, `deprecated-standards`.
+
 `name-reused` is not covered: Slither only runs it on Truffle projects, and Truffle has been discontinued.
 
 Clearing a chapter opens a page for it, and clearing every step opens the all-clear page. `trophy` brings them back later.
@@ -51,13 +54,13 @@ You need Rust 1.88 or later, Python 3.10 or later, Slither 0.11 or later, and `s
 
 ```sh
 python3 -m pip install --user -U slither-analyzer solc-select
-solc-select install 0.8.20 0.5.17 0.5.9 0.4.26 0.4.22 0.4.4
+solc-select install 0.8.20 0.8.24 0.5.17 0.5.9 0.4.26 0.4.22 0.4.4
 slither --version
 ```
 
 If `slither` is not found, add `~/.local/bin` to your `PATH`.
 Older versions of Slither name some detectors differently, so some steps may not clear. If the opening screen shows a warning, update with the `-U` command above.
-Most lessons use solc 0.8.20. The older compilers are for lessons about bugs that only exist in them.
+Most lessons use solc 0.8.20. The other versions are for lessons about a particular compiler: bugs in old versions, code that newer versions reject, and the version check itself.
 You do not need `solc-select use` to switch your global compiler.
 
 ## Run

@@ -1586,7 +1586,9 @@ fn draw_opening(frame: &mut Frame, app: &App, area: Rect, elapsed: Duration) {
     )));
     lines.push(Line::default());
 
-    if usize::from(area.height) >= lines.len() + 9 + table.len() {
+    // Below the table come 6 more rows: the slither check, the Enter line,
+    // the quit hint and a blank row before each.
+    if usize::from(area.height) >= lines.len() + 6 + table.len() {
         lines.extend(table);
     } else {
         lines.push(Line::styled(

@@ -11,7 +11,7 @@ Ratatui で、課題の説明、コード、シェルと同じ感覚で使える
 課題は章に分かれている。
 入門の章で教材の使い方と警告の読み方を学び、その後は影響度ごとに High から Optimization までの章が続く。
 各課題では、脆弱なコントラクトと修正版を解析して結果を比べる。
-目標は Slither の全 detector を網羅すること。現在は 4 章、74 個の detector について 150 手順がある。
+目標は Slither の全 detector を網羅すること。現在は 5 章、95 個の detector について 192 手順がある。
 
 | 章 | 手順 | detector |
 | --- | --- | --- |
@@ -19,6 +19,7 @@ Ratatui で、課題の説明、コード、シェルと同じ感覚で使える
 | High | 46 | Slither が影響度 High とする残りの 23 個 |
 | Medium | 48 | Slither が影響度 Medium とする残りの 24 個 |
 | Low | 34 | Slither が影響度 Low とする 17 個 |
+| Informational | 42 | Slither が影響度 Informational とする 21 個 |
 
 入門の章:
 
@@ -41,6 +42,8 @@ Medium の章: `reentrancy-no-eth`、`unchecked-send`、`unused-return`、`unini
 
 Low の章: `missing-zero-check`、`events-access`、`events-maths`、`timestamp`、`calls-loop`、`reentrancy-benign`、`reentrancy-events`、`return-bomb`、`shadowing-local`、`shadowing-builtin`、`incorrect-modifier`、`void-cst`、`chainlink-feed-registry`、`optimism-deprecation`、`incorrect-unary`、`variable-scope`、`uninitialized-fptr-cst`。
 
+Informational の章: `reentrancy-unlimited-gas`、`dead-code`、`unused-state`、`redundant-statements`、`boolean-equal`、`too-many-digits`、`unindexed-event-address`、`erc20-indexed`、`naming-convention`、`costly-loop`、`function-init-state`、`assert-state-change`、`low-level-calls`、`assembly`、`missing-inheritance`、`unimplemented-functions`、`incorrect-using-for`、`cyclomatic-complexity`、`solc-version`、`pragma`、`deprecated-standards`。
+
 `name-reused` は扱わない。Slither はこれを Truffle のプロジェクトでしか実行せず、Truffle は開発が終了している。
 
 章をクリアするとその章の達成画面が、全課題をクリアすると全体の達成画面が開く。後から `trophy` で開き直せる。
@@ -51,13 +54,13 @@ Rust 1.88 以降、Python 3.10 以降、Slither 0.11 以降、`solc-select` が�
 
 ```sh
 python3 -m pip install --user -U slither-analyzer solc-select
-solc-select install 0.8.20 0.5.17 0.5.9 0.4.26 0.4.22 0.4.4
+solc-select install 0.8.20 0.8.24 0.5.17 0.5.9 0.4.26 0.4.22 0.4.4
 slither --version
 ```
 
 `slither` が見つからない場合は `~/.local/bin` を `PATH` に加える。
 古い Slither では detector の名前が違い、課題をクリアできないことがある。オープニングに警告が出たら、上の `-U` 付きのコマンドで更新する。
-ほとんどの課題は solc 0.8.20 を使う。古いコンパイラは、その版にしかないバグを扱う課題のためのもの。
+ほとんどの課題は solc 0.8.20 を使う。ほかの版は、特定のコンパイラに関わる課題のためのもの。古い版のバグ、新しい版では通らない書き方、版のチェックそのものを扱う。
 `solc-select use` で全体のコンパイラを切り替える必要はない。
 
 ## 起動

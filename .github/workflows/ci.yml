@@ -27,5 +27,5 @@ jobs:
         with:
           python-version: "3.10"
       - run: python -m pip install slither-analyzer==0.11.6 crytic-compile==0.4.2 solc-select==1.2.0
-      - run: solc-select install 0.8.20
+      - run: solc-select install 0.8.20 0.5.17 0.5.9 0.4.26 0.4.22 0.4.4
       - run: ./lab check

@@ -58,7 +58,7 @@ lessons/<detector>/
 コントラクトは次の決まりに合わせてください。
 
 - 先頭に `// SPDX-License-Identifier: AGPL-3.0-only` と `pragma solidity 0.8.20;` を書く
-- 古いコンパイラは、コンパイラのバグや新しい版では禁止された書き方など、detector が必要とするときだけ使う。pragma で版を一つに固定し、そうした理由を README に書く
+- 古いコンパイラは、コンパイラのバグや新しい版では禁止された書き方など、detector が必要とするときだけ使う。pragma で版を一つに固定し、そうした理由を README に書く。初めて使う版なら、両方の README と `.github/workflows/ci.yml` の `solc-select install` の行に加える
 - ファイルが複数要るときは同じディレクトリに置き、`vulnerable.sol` や `fixed.sol` から import する
 - 画面左のコード欄に収まるよう、30 行程度まで、1 行 70 文字程度までにする
 - `vulnerable.sol` と `fixed.sol` の差は、問題の箇所だけにする

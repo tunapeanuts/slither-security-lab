@@ -58,7 +58,7 @@ lessons/<detector>/
 Follow these rules for the contracts:
 
 - Start with `// SPDX-License-Identifier: AGPL-3.0-only` and `pragma solidity 0.8.20;`
-- Use an older compiler only when the detector needs it, for example for a compiler bug or a rule that later compilers enforce. Pin the exact version in the pragma and explain the choice in the README
+- Use an older compiler only when the detector needs it, for example for a compiler bug or a rule that later compilers enforce. Pin the exact version in the pragma and explain the choice in the README. If the version is new to the lab, add it to the `solc-select install` lines in both READMEs and in `.github/workflows/ci.yml`
 - If the lesson needs more than one file, put the others in the same directory and import them from `vulnerable.sol` / `fixed.sol`
 - Keep them to about 30 lines of at most about 70 characters, so they fit the code pane
 - Make `vulnerable.sol` and `fixed.sol` differ only where the problem is

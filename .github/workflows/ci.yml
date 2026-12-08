@@ -22,7 +22,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@1.88
+      # The version goes in `toolchain`, not in the ref: Dependabot takes a
+      # ref like @1.88 for the action's own version and "updates" it.
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.88"
       - run: cargo test --locked
 
   lessons:

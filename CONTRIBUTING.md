@@ -27,7 +27,7 @@ Lesson results can change with the versions of Slither and solc, so the lessons 
 | slither-analyzer | 0.11.6 |
 | crytic-compile | 0.4.2 |
 | solc-select | 1.2.0 |
-| solc | 0.8.20 (also 0.5.17, 0.5.9, 0.4.26, 0.4.22 for some lessons) |
+| solc | 0.8.20 (also 0.5.17, 0.5.9, 0.4.26, 0.4.22, 0.4.4 for some lessons) |
 
 ## Adding a lesson
 

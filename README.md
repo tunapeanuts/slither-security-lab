@@ -9,12 +9,13 @@ Built with Ratatui, it puts the lesson, the code and a terminal that works like 
 The lessons are grouped into chapters.
 Basics teaches you how to use the lab and read a finding. After that comes one chapter per impact level, from High down to Optimization.
 In each lesson you analyze a vulnerable contract and its fixed version and compare the results.
-The goal is to cover every Slither detector. So far there are two chapters: 68 steps across 33 detectors.
+The goal is to cover every Slither detector. So far there are three chapters: 116 steps across 57 detectors.
 
 | Chapter | Steps | Detectors |
 | --- | --- | --- |
 | Basics | 22 | 10 detectors, starting with `tx-origin`. The first 4 steps are a tutorial |
 | High | 46 | The other 23 detectors that Slither rates High impact |
+| Medium | 48 | The other 24 detectors that Slither rates Medium impact |
 
 Basics:
 
@@ -33,6 +34,8 @@ Basics:
 
 High: `arbitrary-send-erc20`, `arbitrary-send-erc20-permit`, `msg-value-loop`, `delegatecall-loop`, `msg-value-in-nonpayable`, `reentrancy-balance`, `unprotected-upgrade`, `protected-vars`, `uninitialized-state`, `array-by-reference`, `encode-packed-collision`, `incorrect-exp`, `incorrect-shift`, `incorrect-return`, `return-leave`, `rtlo`, `shadowing-state`, `controlled-array-length`, `uninitialized-storage`, `public-mappings-nested`, `multiple-constructors`, `storage-array`, `abiencoderv2-array`.
 
+Medium: `reentrancy-no-eth`, `unchecked-send`, `unused-return`, `uninitialized-local`, `divide-before-multiply`, `tautology`, `tautological-compare`, `boolean-cst`, `write-after-write`, `mapping-deletion`, `erc20-interface`, `erc721-interface`, `domain-separator-collision`, `out-of-order-retryable`, `gelato-unprotected-randomness`, `chronicle-unchecked-price`, `pyth-deprecated-functions`, `pyth-unchecked-confidence`, `pyth-unchecked-publishtime`, `shadowing-abstract`, `constant-function-state`, `constant-function-asm`, `reused-constructor`, `enum-conversion`.
+
 `name-reused` is not covered: Slither only runs it on Truffle projects, and Truffle has been discontinued.
 
 Clearing a chapter opens a page for it, and clearing every step opens the all-clear page. `trophy` brings them back later.
@@ -43,7 +46,7 @@ You need Rust 1.88 or later, Python 3.10 or later, Slither 0.11 or later, and `s
 
 ```sh
 python3 -m pip install --user -U slither-analyzer solc-select
-solc-select install 0.8.20 0.5.17 0.5.9 0.4.26 0.4.22
+solc-select install 0.8.20 0.5.17 0.5.9 0.4.26 0.4.22 0.4.4
 slither --version
 ```
 

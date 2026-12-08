@@ -1426,5 +1426,1013 @@
     },
     "detector": "abiencoderv2-array",
     "expected": "clean"
+  },
+  {
+    "id": "reentrancy-no-eth-vulnerable",
+    "chapter": "medium",
+    "title": {
+      "en": "Balance cleared too late",
+      "ja": "残高を消すのが遅い"
+    },
+    "instruction": {
+      "en": "TokenVault's withdraw() sets the balance to zero after the token transfer. Check it with the reentrancy-no-eth detector.",
+      "ja": "TokenVault の withdraw() は、トークンを送ったあとで残高を 0 にする。reentrancy-no-eth detector で調べる。"
+    },
+    "target": "lessons/reentrancy-no-eth/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "State variables written after the call(s) points at balanceOf[msg.sender] = 0, which runs after token.transfer.",
+      "ja": "State variables written after the call(s) は、token.transfer のあとで実行される balanceOf[msg.sender] = 0 を指している。"
+    },
+    "detector": "reentrancy-no-eth",
+    "expected": "finding"
+  },
+  {
+    "id": "reentrancy-no-eth-fixed",
+    "chapter": "medium",
+    "title": {
+      "en": "Clear the balance first",
+      "ja": "先に残高を消す"
+    },
+    "instruction": {
+      "en": "In fixed.sol withdraw() sets the balance to zero before calling transfer.",
+      "ja": "fixed.sol の withdraw() は、transfer を呼ぶ前に残高を 0 にする。"
+    },
+    "target": "lessons/reentrancy-no-eth/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "No state changes after the external call, so a reentrant call sees a zero balance.",
+      "ja": "外部呼び出しのあとで状態を変えないので、再入した呼び出しから見える残高は 0 になる。"
+    },
+    "detector": "reentrancy-no-eth",
+    "expected": "clean"
+  },
+  {
+    "id": "unchecked-send-vulnerable",
+    "chapter": "medium",
+    "title": {
+      "en": "Ignoring send's result",
+      "ja": "send の結果を無視する"
+    },
+    "instruction": {
+      "en": "Refunds' refund() calls send and ignores whether it worked. Check it with the unchecked-send detector.",
+      "ja": "Refunds の refund() は send を呼び、成功したかどうかを見ていない。unchecked-send detector で調べる。"
+    },
+    "target": "lessons/unchecked-send/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "ignores return value by ... send(amount) points at the send whose true or false nobody reads.",
+      "ja": "ignores return value by ... send(amount) は、true か false かを誰も読んでいない send を指している。"
+    },
+    "detector": "unchecked-send",
+    "expected": "finding"
+  },
+  {
+    "id": "unchecked-send-fixed",
+    "chapter": "medium",
+    "title": {
+      "en": "Check the result",
+      "ja": "結果を確かめる"
+    },
+    "instruction": {
+      "en": "In fixed.sol refund() wraps send in require.",
+      "ja": "fixed.sol の refund() は send を require で包む。"
+    },
+    "target": "lessons/unchecked-send/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "The return value is used, so a failed payment reverts the whole refund.",
+      "ja": "戻り値を使っているので、支払いに失敗すれば返金の処理全体が取り消される。"
+    },
+    "detector": "unchecked-send",
+    "expected": "clean"
+  },
+  {
+    "id": "unused-return-vulnerable",
+    "chapter": "medium",
+    "title": {
+      "en": "A swap without a limit",
+      "ja": "下限のない交換"
+    },
+    "instruction": {
+      "en": "Seller's sell() calls pool.swap and throws away the amount it returns. Check it with the unused-return detector.",
+      "ja": "Seller の sell() は pool.swap を呼び、返ってきた量を捨てている。unused-return detector で調べる。"
+    },
+    "target": "lessons/unused-return/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "ignores return value by pool.swap(amountIn) shows the call whose result is never used.",
+      "ja": "ignores return value by pool.swap(amountIn) は、結果が使われていない呼び出しを示す。"
+    },
+    "detector": "unused-return",
+    "expected": "finding"
+  },
+  {
+    "id": "unused-return-fixed",
+    "chapter": "medium",
+    "title": {
+      "en": "Set a minimum",
+      "ja": "下限を決める"
+    },
+    "instruction": {
+      "en": "In fixed.sol sell() stores amountOut and compares it with minOut.",
+      "ja": "fixed.sol の sell() は amountOut を受け取り、minOut と比べる。"
+    },
+    "target": "lessons/unused-return/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "The return value is read, so Slither has nothing to report.",
+      "ja": "戻り値を読んでいるので、Slither は何も報告しない。"
+    },
+    "detector": "unused-return",
+    "expected": "clean"
+  },
+  {
+    "id": "uninitialized-local-vulnerable",
+    "chapter": "medium",
+    "title": {
+      "en": "Paid to nobody",
+      "ja": "誰でもない宛先への支払い"
+    },
+    "instruction": {
+      "en": "In Payroll's pay(), to is set only inside an if. Check it with the uninitialized-local detector.",
+      "ja": "Payroll の pay() では、to は if の中でしか設定されない。uninitialized-local detector で調べる。"
+    },
+    "target": "lessons/uninitialized-local/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Payroll.pay(address).to ... is a local variable never initialized means there is a path where to is used before it gets a value.",
+      "ja": "Payroll.pay(address).to ... is a local variable never initialized は、to が値を持たないまま使われる経路があることを示す。"
+    },
+    "detector": "uninitialized-local",
+    "expected": "finding"
+  },
+  {
+    "id": "uninitialized-local-fixed",
+    "chapter": "medium",
+    "title": {
+      "en": "Give it a starting value",
+      "ja": "最初の値を決める"
+    },
+    "instruction": {
+      "en": "In fixed.sol to starts as employee.",
+      "ja": "fixed.sol の to は employee で始まる。"
+    },
+    "target": "lessons/uninitialized-local/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Every path now gives to a value before it is used.",
+      "ja": "どの経路でも、to は使われる前に値を持つ。"
+    },
+    "detector": "uninitialized-local",
+    "expected": "clean"
+  },
+  {
+    "id": "divide-before-multiply-vulnerable",
+    "chapter": "medium",
+    "title": {
+      "en": "Losing the remainder",
+      "ja": "余りが消える"
+    },
+    "instruction": {
+      "en": "Exchange's pay() divides by 10_000 before multiplying by FEE_BPS. Check it with the divide-before-multiply detector.",
+      "ja": "Exchange の pay() は FEE_BPS を掛ける前に 10_000 で割っている。divide-before-multiply detector で調べる。"
+    },
+    "target": "lessons/divide-before-multiply/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "performs a multiplication on the result of a division points at fee = amount / 10_000 * FEE_BPS.",
+      "ja": "performs a multiplication on the result of a division は、fee = amount / 10_000 * FEE_BPS を指している。"
+    },
+    "detector": "divide-before-multiply",
+    "expected": "finding"
+  },
+  {
+    "id": "divide-before-multiply-fixed",
+    "chapter": "medium",
+    "title": {
+      "en": "Multiply, then divide",
+      "ja": "掛けてから割る"
+    },
+    "instruction": {
+      "en": "In fixed.sol the fee is amount * FEE_BPS / 10_000.",
+      "ja": "fixed.sol の手数料は amount * FEE_BPS / 10_000 だ。"
+    },
+    "target": "lessons/divide-before-multiply/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "The division comes last, so only the final result is rounded down.",
+      "ja": "割り算が最後に来るので、切り捨てられるのは最後の結果だけになる。"
+    },
+    "detector": "divide-before-multiply",
+    "expected": "clean"
+  },
+  {
+    "id": "tautology-vulnerable",
+    "chapter": "medium",
+    "title": {
+      "en": "Always true",
+      "ja": "いつも真"
+    },
+    "instruction": {
+      "en": "Shop's setPrice() requires newPrice >= 0. Check it with the tautology detector.",
+      "ja": "Shop の setPrice() は newPrice >= 0 を要求する。tautology detector で調べる。"
+    },
+    "target": "lessons/tautology/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "contains a tautology or contradiction means the result of the comparison is decided by the type alone.",
+      "ja": "contains a tautology or contradiction は、比較の結果が型だけで決まってしまうことを示す。"
+    },
+    "detector": "tautology",
+    "expected": "finding"
+  },
+  {
+    "id": "tautology-fixed",
+    "chapter": "medium",
+    "title": {
+      "en": "Reject zero",
+      "ja": "0 を拒む"
+    },
+    "instruction": {
+      "en": "fixed.sol requires newPrice > 0.",
+      "ja": "fixed.sol は newPrice > 0 を要求する。"
+    },
+    "target": "lessons/tautology/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "newPrice > 0 can be true or false, so it really checks something.",
+      "ja": "newPrice > 0 は真にも偽にもなりうるので、本当に何かを確かめている。"
+    },
+    "detector": "tautology",
+    "expected": "clean"
+  },
+  {
+    "id": "tautological-compare-vulnerable",
+    "chapter": "medium",
+    "title": {
+      "en": "A lock that never locks",
+      "ja": "かからないロック"
+    },
+    "instruction": {
+      "en": "TimeLock's withdraw() requires unlock <= unlock. Check it with the tautological-compare detector.",
+      "ja": "TimeLock の withdraw() は unlock <= unlock を要求する。tautological-compare detector で調べる。"
+    },
+    "target": "lessons/tautological-compare/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "compares a variable to itself points at the require that can never fail.",
+      "ja": "compares a variable to itself は、決して失敗しない require を指している。"
+    },
+    "detector": "tautological-compare",
+    "expected": "finding"
+  },
+  {
+    "id": "tautological-compare-fixed",
+    "chapter": "medium",
+    "title": {
+      "en": "Compare with the time",
+      "ja": "時刻と比べる"
+    },
+    "instruction": {
+      "en": "fixed.sol requires unlock <= block.timestamp.",
+      "ja": "fixed.sol は unlock <= block.timestamp を要求する。"
+    },
+    "target": "lessons/tautological-compare/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Two different values are compared, so the lock works.",
+      "ja": "異なる二つの値を比べるので、ロックが効く。"
+    },
+    "detector": "tautological-compare",
+    "expected": "clean"
+  },
+  {
+    "id": "boolean-cst-vulnerable",
+    "chapter": "medium",
+    "title": {
+      "en": "Anyone is the owner",
+      "ja": "誰でも owner"
+    },
+    "instruction": {
+      "en": "Treasury's withdraw() requires msg.sender == owner || true. Check it with the boolean-cst detector.",
+      "ja": "Treasury の withdraw() は msg.sender == owner || true を要求する。boolean-cst detector で調べる。"
+    },
+    "target": "lessons/boolean-cst/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "uses a Boolean constant improperly points at the condition where true decides the result.",
+      "ja": "uses a Boolean constant improperly は、true が結果を決めてしまっている条件を指している。"
+    },
+    "detector": "boolean-cst",
+    "expected": "finding"
+  },
+  {
+    "id": "boolean-cst-fixed",
+    "chapter": "medium",
+    "title": {
+      "en": "Only the owner",
+      "ja": "owner だけ"
+    },
+    "instruction": {
+      "en": "fixed.sol requires msg.sender == owner.",
+      "ja": "fixed.sol は msg.sender == owner を要求する。"
+    },
+    "target": "lessons/boolean-cst/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Without the constant, the condition depends on who calls.",
+      "ja": "定数がなくなり、条件は呼び出した人で決まる。"
+    },
+    "detector": "boolean-cst",
+    "expected": "clean"
+  },
+  {
+    "id": "write-after-write-vulnerable",
+    "chapter": "medium",
+    "title": {
+      "en": "The sell fee goes missing",
+      "ja": "売りの手数料が消える"
+    },
+    "instruction": {
+      "en": "Market's setFees() assigns buyFee twice in a row. Check it with the write-after-write detector.",
+      "ja": "Market の setFees() は buyFee に続けて二度代入する。write-after-write detector で調べる。"
+    },
+    "target": "lessons/write-after-write/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Market.buyFee ... is written in both lists the two assignments, and the first one is never read.",
+      "ja": "Market.buyFee ... is written in both は二つの代入を並べて示す。最初の代入は一度も読まれない。"
+    },
+    "detector": "write-after-write",
+    "expected": "finding"
+  },
+  {
+    "id": "write-after-write-fixed",
+    "chapter": "medium",
+    "title": {
+      "en": "Each fee in its place",
+      "ja": "それぞれの手数料をそれぞれの変数へ"
+    },
+    "instruction": {
+      "en": "fixed.sol assigns buyFee and then sellFee.",
+      "ja": "fixed.sol は buyFee に代入してから sellFee に代入する。"
+    },
+    "target": "lessons/write-after-write/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Every write is used, so the detector stays quiet.",
+      "ja": "どの書き込みも使われるので、detector は何も報告しない。"
+    },
+    "detector": "write-after-write",
+    "expected": "clean"
+  },
+  {
+    "id": "mapping-deletion-vulnerable",
+    "chapter": "medium",
+    "title": {
+      "en": "Permissions that survive",
+      "ja": "残り続ける許可"
+    },
+    "instruction": {
+      "en": "Wallets' close() deletes a struct that contains a mapping. Check it with the mapping-deletion detector.",
+      "ja": "Wallets の close() は、mapping を含む構造体を delete する。mapping-deletion detector で調べる。"
+    },
+    "target": "lessons/mapping-deletion/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "deletes Wallets.Wallet ... which contains a mapping points at the delete that leaves canSpend in place.",
+      "ja": "deletes Wallets.Wallet ... which contains a mapping は、canSpend を残したままにする delete を指している。"
+    },
+    "detector": "mapping-deletion",
+    "expected": "finding"
+  },
+  {
+    "id": "mapping-deletion-fixed",
+    "chapter": "medium",
+    "title": {
+      "en": "Start a new version",
+      "ja": "新しい版にする"
+    },
+    "instruction": {
+      "en": "In fixed.sol close() sets the balance to zero and increases version.",
+      "ja": "fixed.sol の close() は残高を 0 にし、version を 1 増やす。"
+    },
+    "target": "lessons/mapping-deletion/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Nothing is deleted. Old permissions stay in storage but belong to an old version and are never checked again.",
+      "ja": "何も delete しない。古い許可は保存されたままだが、古い版のものなので二度と確かめられない。"
+    },
+    "detector": "mapping-deletion",
+    "expected": "clean"
+  },
+  {
+    "id": "erc20-interface-vulnerable",
+    "chapter": "medium",
+    "title": {
+      "en": "Missing return value",
+      "ja": "戻り値がない"
+    },
+    "instruction": {
+      "en": "Coin's transfer() returns nothing. Check it with the erc20-interface detector.",
+      "ja": "Coin の transfer() は何も返さない。erc20-interface detector で調べる。"
+    },
+    "target": "lessons/erc20-interface/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "has incorrect ERC20 function interface:Coin.transfer(address,uint256) names the function that does not match the standard.",
+      "ja": "has incorrect ERC20 function interface:Coin.transfer(address,uint256) は、標準と合わない関数の名前を示す。"
+    },
+    "detector": "erc20-interface",
+    "expected": "finding"
+  },
+  {
+    "id": "erc20-interface-fixed",
+    "chapter": "medium",
+    "title": {
+      "en": "Return a bool",
+      "ja": "bool を返す"
+    },
+    "instruction": {
+      "en": "In fixed.sol transfer() returns true.",
+      "ja": "fixed.sol の transfer() は true を返す。"
+    },
+    "target": "lessons/erc20-interface/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "All ERC-20 functions now have the standard return types.",
+      "ja": "ERC-20 の関数がすべて標準どおりの型を返す。"
+    },
+    "detector": "erc20-interface",
+    "expected": "clean"
+  },
+  {
+    "id": "erc721-interface-vulnerable",
+    "chapter": "medium",
+    "title": {
+      "en": "Extra return values",
+      "ja": "余分な戻り値"
+    },
+    "instruction": {
+      "en": "Art's approve() and transferFrom() return bool. Check it with the erc721-interface detector.",
+      "ja": "Art の approve() と transferFrom() は bool を返す。erc721-interface detector で調べる。"
+    },
+    "target": "lessons/erc721-interface/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "has incorrect ERC721 function interface appears once for approve and once for transferFrom.",
+      "ja": "has incorrect ERC721 function interface が、approve と transferFrom について一回ずつ出る。"
+    },
+    "detector": "erc721-interface",
+    "expected": "finding"
+  },
+  {
+    "id": "erc721-interface-fixed",
+    "chapter": "medium",
+    "title": {
+      "en": "Follow ERC-721",
+      "ja": "ERC-721 に合わせる"
+    },
+    "instruction": {
+      "en": "In fixed.sol approve() and transferFrom() return nothing.",
+      "ja": "fixed.sol の approve() と transferFrom() は何も返さない。"
+    },
+    "target": "lessons/erc721-interface/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Every ERC-721 function now has the standard signature.",
+      "ja": "ERC-721 の関数がすべて標準どおりの形になる。"
+    },
+    "detector": "erc721-interface",
+    "expected": "clean"
+  },
+  {
+    "id": "domain-separator-collision-vulnerable",
+    "chapter": "medium",
+    "title": {
+      "en": "Same 4 bytes",
+      "ja": "同じ 4 バイト"
+    },
+    "instruction": {
+      "en": "Coin has a function called fopwCDKKK(). Check it with the domain-separator-collision detector.",
+      "ja": "Coin には fopwCDKKK() という関数がある。domain-separator-collision detector で調べる。"
+    },
+    "target": "lessons/domain-separator-collision/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "collides with DOMAIN_SEPARATOR means a call to DOMAIN_SEPARATOR() would end up in fopwCDKKK().",
+      "ja": "collides with DOMAIN_SEPARATOR は、DOMAIN_SEPARATOR() の呼び出しが fopwCDKKK() に届いてしまうことを示す。"
+    },
+    "detector": "domain-separator-collision",
+    "expected": "finding"
+  },
+  {
+    "id": "domain-separator-collision-fixed",
+    "chapter": "medium",
+    "title": {
+      "en": "The real DOMAIN_SEPARATOR",
+      "ja": "本物の DOMAIN_SEPARATOR"
+    },
+    "instruction": {
+      "en": "fixed.sol replaces fopwCDKKK() with DOMAIN_SEPARATOR(), which returns bytes32.",
+      "ja": "fixed.sol は fopwCDKKK() を、bytes32 を返す DOMAIN_SEPARATOR() に置き換える。"
+    },
+    "target": "lessons/domain-separator-collision/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "No other function shares the selector, and the return type is right.",
+      "ja": "同じセレクタを持つ関数はほかになく、戻り値の型も正しい。"
+    },
+    "detector": "domain-separator-collision",
+    "expected": "clean"
+  },
+  {
+    "id": "out-of-order-retryable-vulnerable",
+    "chapter": "medium",
+    "title": {
+      "en": "Order is not guaranteed",
+      "ja": "順番は保証されない"
+    },
+    "instruction": {
+      "en": "StakingGateway's exit() creates two retryable tickets. Check it with the out-of-order-retryable detector.",
+      "ja": "StakingGateway の exit() は retryable ticket を二枚作る。out-of-order-retryable detector で調べる。"
+    },
+    "target": "lessons/out-of-order-retryable/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Multiple retryable tickets created in the same function lists both tickets.",
+      "ja": "Multiple retryable tickets created in the same function は、二枚のチケットを並べて示す。"
+    },
+    "detector": "out-of-order-retryable",
+    "expected": "finding"
+  },
+  {
+    "id": "out-of-order-retryable-fixed",
+    "chapter": "medium",
+    "title": {
+      "en": "One ticket",
+      "ja": "チケットは一枚"
+    },
+    "instruction": {
+      "en": "In fixed.sol exit() sends a single ticket that calls claimAndUnstake.",
+      "ja": "fixed.sol の exit() は、claimAndUnstake を呼ぶチケットを一枚だけ送る。"
+    },
+    "target": "lessons/out-of-order-retryable/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "With one ticket, the steps run together on L2 or not at all.",
+      "ja": "チケットが一枚なら、L2 での処理はまとめて実行されるか、まったく実行されないかのどちらかになる。"
+    },
+    "detector": "out-of-order-retryable",
+    "expected": "clean"
+  },
+  {
+    "id": "gelato-unprotected-randomness-vulnerable",
+    "chapter": "medium",
+    "title": {
+      "en": "Anyone can draw",
+      "ja": "誰でも抽選できる"
+    },
+    "instruction": {
+      "en": "Lottery's draw() calls _requestRandomness with no access check. Check it with the gelato-unprotected-randomness detector.",
+      "ja": "Lottery の draw() は、呼び出し元を確かめずに _requestRandomness を呼ぶ。gelato-unprotected-randomness detector で調べる。"
+    },
+    "target": "lessons/gelato-unprotected-randomness/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "is unprotected and request randomness from Gelato VRF names the public function that anyone can use to ask for randomness.",
+      "ja": "is unprotected and request randomness from Gelato VRF は、誰でも乱数を頼めてしまう公開関数を示す。"
+    },
+    "detector": "gelato-unprotected-randomness",
+    "expected": "finding"
+  },
+  {
+    "id": "gelato-unprotected-randomness-fixed",
+    "chapter": "medium",
+    "title": {
+      "en": "Only the owner draws",
+      "ja": "抽選するのは owner だけ"
+    },
+    "instruction": {
+      "en": "In fixed.sol draw() requires msg.sender == owner.",
+      "ja": "fixed.sol の draw() は msg.sender == owner を要求する。"
+    },
+    "target": "lessons/gelato-unprotected-randomness/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "The request is behind an access check, so players cannot draw again.",
+      "ja": "乱数の要求は呼び出し元の確認の後ろにあるので、参加者は引き直せない。"
+    },
+    "detector": "gelato-unprotected-randomness",
+    "expected": "clean"
+  },
+  {
+    "id": "chronicle-unchecked-price-vulnerable",
+    "chapter": "medium",
+    "title": {
+      "en": "An unchecked price",
+      "ja": "確かめていない価格"
+    },
+    "instruction": {
+      "en": "Loans' maxBorrow() passes oracle.read() straight into the calculation. Check it with the chronicle-unchecked-price detector.",
+      "ja": "Loans の maxBorrow() は oracle.read() の値をそのまま計算に渡す。chronicle-unchecked-price detector で調べる。"
+    },
+    "target": "lessons/chronicle-unchecked-price/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Chronicle price is not checked to be valid points at the line that uses the price without a check.",
+      "ja": "Chronicle price is not checked to be valid は、価格を確かめずに使っている行を指している。"
+    },
+    "detector": "chronicle-unchecked-price",
+    "expected": "finding"
+  },
+  {
+    "id": "chronicle-unchecked-price-fixed",
+    "chapter": "medium",
+    "title": {
+      "en": "Check the value and its age",
+      "ja": "値と古さを確かめる"
+    },
+    "instruction": {
+      "en": "In fixed.sol maxBorrow() requires ok and a recent age.",
+      "ja": "fixed.sol の maxBorrow() は ok と、新しい age を要求する。"
+    },
+    "target": "lessons/chronicle-unchecked-price/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "The price is used only after it passes the checks.",
+      "ja": "価格はチェックを通ってから使われる。"
+    },
+    "detector": "chronicle-unchecked-price",
+    "expected": "clean"
+  },
+  {
+    "id": "pyth-deprecated-functions-vulnerable",
+    "chapter": "medium",
+    "title": {
+      "en": "Using getPrice",
+      "ja": "getPrice を使う"
+    },
+    "instruction": {
+      "en": "Loans' maxBorrow() calls pyth.getPrice. Check it with the pyth-deprecated-functions detector.",
+      "ja": "Loans の maxBorrow() は pyth.getPrice を呼ぶ。pyth-deprecated-functions detector で調べる。"
+    },
+    "target": "lessons/pyth-deprecated-functions/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "The following Pyth deprecated function is used points at the getPrice call.",
+      "ja": "The following Pyth deprecated function is used は、getPrice の呼び出しを指している。"
+    },
+    "detector": "pyth-deprecated-functions",
+    "expected": "finding"
+  },
+  {
+    "id": "pyth-deprecated-functions-fixed",
+    "chapter": "medium",
+    "title": {
+      "en": "Say how old is too old",
+      "ja": "許す古さを書く"
+    },
+    "instruction": {
+      "en": "fixed.sol calls getPriceNoOlderThan(priceId, 60).",
+      "ja": "fixed.sol は getPriceNoOlderThan(priceId, 60) を呼ぶ。"
+    },
+    "target": "lessons/pyth-deprecated-functions/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "getPriceNoOlderThan is not deprecated, so Slither has nothing to report.",
+      "ja": "getPriceNoOlderThan は非推奨ではないので、Slither は何も報告しない。"
+    },
+    "detector": "pyth-deprecated-functions",
+    "expected": "clean"
+  },
+  {
+    "id": "pyth-unchecked-confidence-vulnerable",
+    "chapter": "medium",
+    "title": {
+      "en": "Price without its error bar",
+      "ja": "誤差を見ない価格"
+    },
+    "instruction": {
+      "en": "Loans' maxBorrow() never reads p.conf. Check it with the pyth-unchecked-confidence detector.",
+      "ja": "Loans の maxBorrow() は p.conf を読まない。pyth-unchecked-confidence detector で調べる。"
+    },
+    "target": "lessons/pyth-unchecked-confidence/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Pyth price conf field is not checked points at the call whose conf is never compared.",
+      "ja": "Pyth price conf field is not checked は、conf が一度も比べられていない呼び出しを指している。"
+    },
+    "detector": "pyth-unchecked-confidence",
+    "expected": "finding"
+  },
+  {
+    "id": "pyth-unchecked-confidence-fixed",
+    "chapter": "medium",
+    "title": {
+      "en": "Reject uncertain prices",
+      "ja": "不確かな価格を拒む"
+    },
+    "instruction": {
+      "en": "fixed.sol requires p.conf * 50 <= p.price.",
+      "ja": "fixed.sol は p.conf * 50 <= p.price を要求する。"
+    },
+    "target": "lessons/pyth-unchecked-confidence/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "conf is compared with the price, so the detector stays quiet.",
+      "ja": "conf を価格と比べているので、detector は何も報告しない。"
+    },
+    "detector": "pyth-unchecked-confidence",
+    "expected": "clean"
+  },
+  {
+    "id": "pyth-unchecked-publishtime-vulnerable",
+    "chapter": "medium",
+    "title": {
+      "en": "No age check",
+      "ja": "古さを見ない"
+    },
+    "instruction": {
+      "en": "Loans' maxBorrow() uses getPriceUnsafe and never reads p.publishTime. Check it with the pyth-unchecked-publishtime detector.",
+      "ja": "Loans の maxBorrow() は getPriceUnsafe を使い、p.publishTime を読まない。pyth-unchecked-publishtime detector で調べる。"
+    },
+    "target": "lessons/pyth-unchecked-publishtime/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Pyth price publishTime field is not checked points at the call whose time is never compared.",
+      "ja": "Pyth price publishTime field is not checked は、時刻が一度も比べられていない呼び出しを指している。"
+    },
+    "detector": "pyth-unchecked-publishtime",
+    "expected": "finding"
+  },
+  {
+    "id": "pyth-unchecked-publishtime-fixed",
+    "chapter": "medium",
+    "title": {
+      "en": "Check the time",
+      "ja": "時刻を確かめる"
+    },
+    "instruction": {
+      "en": "fixed.sol requires block.timestamp - p.publishTime <= 60.",
+      "ja": "fixed.sol は block.timestamp - p.publishTime <= 60 を要求する。"
+    },
+    "target": "lessons/pyth-unchecked-publishtime/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "publishTime is compared with the current time, so the detector stays quiet.",
+      "ja": "publishTime を現在の時刻と比べているので、detector は何も報告しない。"
+    },
+    "detector": "pyth-unchecked-publishtime",
+    "expected": "clean"
+  },
+  {
+    "id": "shadowing-abstract-vulnerable",
+    "chapter": "medium",
+    "title": {
+      "en": "A hidden admin",
+      "ja": "隠れた admin"
+    },
+    "instruction": {
+      "en": "Vault declares admin again, hiding the one in VaultStorage. Check it with the shadowing-abstract detector.",
+      "ja": "Vault は admin をもう一度宣言し、VaultStorage の admin を隠している。shadowing-abstract detector で調べる。"
+    },
+    "target": "lessons/shadowing-abstract/vulnerable.sol",
+    "solc": "0.5.17",
+    "sample": null,
+    "explanation": {
+      "en": "Vault.admin ... shadows: VaultStorage.admin shows which declaration hides which.",
+      "ja": "Vault.admin ... shadows: VaultStorage.admin は、どちらの宣言がどちらを隠しているかを示す。"
+    },
+    "detector": "shadowing-abstract",
+    "expected": "finding"
+  },
+  {
+    "id": "shadowing-abstract-fixed",
+    "chapter": "medium",
+    "title": {
+      "en": "One admin",
+      "ja": "admin は一つ"
+    },
+    "instruction": {
+      "en": "fixed.sol keeps only VaultStorage.admin.",
+      "ja": "fixed.sol は VaultStorage.admin だけを残す。"
+    },
+    "target": "lessons/shadowing-abstract/fixed.sol",
+    "solc": "0.5.17",
+    "sample": null,
+    "explanation": {
+      "en": "pause and withdraw now check the same admin.",
+      "ja": "pause も withdraw も同じ admin を確かめる。"
+    },
+    "detector": "shadowing-abstract",
+    "expected": "clean"
+  },
+  {
+    "id": "constant-function-state-vulnerable",
+    "chapter": "medium",
+    "title": {
+      "en": "view, but not really",
+      "ja": "view なのに"
+    },
+    "instruction": {
+      "en": "PriceFeed's latestPrice() is view but changes reads. Check it with the constant-function-state detector.",
+      "ja": "PriceFeed の latestPrice() は view なのに reads を変える。constant-function-state detector で調べる。"
+    },
+    "target": "lessons/constant-function-state/vulnerable.sol",
+    "solc": "0.4.26",
+    "sample": null,
+    "explanation": {
+      "en": "is declared view but changes state variables names the function and the variable it writes.",
+      "ja": "is declared view but changes state variables は、関数と、それが書き込む変数を示す。"
+    },
+    "detector": "constant-function-state",
+    "expected": "finding"
+  },
+  {
+    "id": "constant-function-state-fixed",
+    "chapter": "medium",
+    "title": {
+      "en": "Say what it does",
+      "ja": "やることをそのまま書く"
+    },
+    "instruction": {
+      "en": "In fixed.sol latestPrice() is no longer view.",
+      "ja": "fixed.sol の latestPrice() はもう view ではない。"
+    },
+    "target": "lessons/constant-function-state/fixed.sol",
+    "solc": "0.4.26",
+    "sample": null,
+    "explanation": {
+      "en": "The declaration matches the behavior, so nothing is reported.",
+      "ja": "宣言と動作が一致するので、何も報告されない。"
+    },
+    "detector": "constant-function-state",
+    "expected": "clean"
+  },
+  {
+    "id": "constant-function-asm-vulnerable",
+    "chapter": "medium",
+    "title": {
+      "en": "Unchecked by the compiler",
+      "ja": "コンパイラが確かめない"
+    },
+    "instruction": {
+      "en": "PriceFeed's latestPrice() is view and contains assembly. Check it with the constant-function-asm detector.",
+      "ja": "PriceFeed の latestPrice() は view で、アセンブリを含む。constant-function-asm detector で調べる。"
+    },
+    "target": "lessons/constant-function-asm/vulnerable.sol",
+    "solc": "0.4.26",
+    "sample": null,
+    "explanation": {
+      "en": "is declared view but contains assembly code names the function the compiler could not verify.",
+      "ja": "is declared view but contains assembly code は、コンパイラが確かめられなかった関数を示す。"
+    },
+    "detector": "constant-function-asm",
+    "expected": "finding"
+  },
+  {
+    "id": "constant-function-asm-fixed",
+    "chapter": "medium",
+    "title": {
+      "en": "Not a view",
+      "ja": "view にしない"
+    },
+    "instruction": {
+      "en": "In fixed.sol latestPrice() is no longer view.",
+      "ja": "fixed.sol の latestPrice() はもう view ではない。"
+    },
+    "target": "lessons/constant-function-asm/fixed.sol",
+    "solc": "0.4.26",
+    "sample": null,
+    "explanation": {
+      "en": "Without view there is no promise to break, so nothing is reported.",
+      "ja": "view でなければ破る約束もないので、何も報告されない。"
+    },
+    "detector": "constant-function-asm",
+    "expected": "clean"
+  },
+  {
+    "id": "reused-constructor-vulnerable",
+    "chapter": "medium",
+    "title": {
+      "en": "Two fees, one constructor",
+      "ja": "手数料が二つ、コンストラクタは一つ"
+    },
+    "instruction": {
+      "en": "Store and DiscountStore both pass a fee to the Fees constructor. Check it with the reused-constructor detector.",
+      "ja": "Store と DiscountStore がどちらも Fees のコンストラクタに手数料を渡す。reused-constructor detector で調べる。"
+    },
+    "target": "lessons/reused-constructor/vulnerable.sol",
+    "solc": "0.4.26",
+    "sample": null,
+    "explanation": {
+      "en": "arguments more than once in inheritance hierarchy lists the two places that pass an argument.",
+      "ja": "arguments more than once in inheritance hierarchy は、引数を渡している二つの場所を並べて示す。"
+    },
+    "detector": "reused-constructor",
+    "expected": "finding"
+  },
+  {
+    "id": "reused-constructor-fixed",
+    "chapter": "medium",
+    "title": {
+      "en": "Pass it once",
+      "ja": "一度だけ渡す"
+    },
+    "instruction": {
+      "en": "In fixed.sol only Store calls Fees, with the value DiscountStore gives it.",
+      "ja": "fixed.sol では、Fees を呼ぶのは Store だけで、値は DiscountStore から受け取る。"
+    },
+    "target": "lessons/reused-constructor/fixed.sol",
+    "solc": "0.4.26",
+    "sample": null,
+    "explanation": {
+      "en": "Each constructor gets its arguments from exactly one place.",
+      "ja": "どのコンストラクタも、引数をちょうど一か所から受け取る。"
+    },
+    "detector": "reused-constructor",
+    "expected": "clean"
+  },
+  {
+    "id": "enum-conversion-vulnerable",
+    "chapter": "medium",
+    "title": {
+      "en": "Status 7",
+      "ja": "状態 7"
+    },
+    "instruction": {
+      "en": "Orders' setStatus() converts any number to Status, compiled with solc 0.4.4. Check it with the enum-conversion detector.",
+      "ja": "Orders の setStatus() は、どんな数値でも Status に変換する。solc 0.4.4 でコンパイルする。enum-conversion detector で調べる。"
+    },
+    "target": "lessons/enum-conversion/vulnerable.sol",
+    "solc": "0.4.4",
+    "sample": null,
+    "explanation": {
+      "en": "has a dangerous enum conversion points at Status(status), which this compiler does not check.",
+      "ja": "has a dangerous enum conversion は、このコンパイラが確かめない Status(status) を指している。"
+    },
+    "detector": "enum-conversion",
+    "expected": "finding"
+  },
+  {
+    "id": "enum-conversion-fixed",
+    "chapter": "medium",
+    "title": {
+      "en": "A compiler that checks",
+      "ja": "確かめるコンパイラ"
+    },
+    "instruction": {
+      "en": "fixed.sol is the same code compiled with solc 0.4.26.",
+      "ja": "fixed.sol は同じコードを solc 0.4.26 でコンパイルする。"
+    },
+    "target": "lessons/enum-conversion/fixed.sol",
+    "solc": "0.4.26",
+    "sample": null,
+    "explanation": {
+      "en": "From 0.4.5 the conversion is checked, so Slither has nothing to report.",
+      "ja": "0.4.5 からは変換が確かめられるので、Slither は何も報告しない。"
+    },
+    "detector": "enum-conversion",
+    "expected": "clean"
   }
 ]

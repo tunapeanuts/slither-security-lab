@@ -9,12 +9,13 @@ Ratatui で、課題の説明、コード、シェルと同じ感覚で使える
 課題は章に分かれている。
 入門の章で教材の使い方と警告の読み方を学び、その後は影響度ごとに High から Optimization までの章が続く。
 各課題では、脆弱なコントラクトと修正版を解析して結果を比べる。
-目標は Slither の全 detector を網羅すること。現在は 2 章、33 個の detector について 68 手順がある。
+目標は Slither の全 detector を網羅すること。現在は 3 章、57 個の detector について 116 手順がある。
 
 | 章 | 手順 | detector |
 | --- | --- | --- |
 | 入門 | 22 | `tx-origin` から始まる 10 個。最初の 4 手順はチュートリアル |
 | High | 46 | Slither が影響度 High とする残りの 23 個 |
+| Medium | 48 | Slither が影響度 Medium とする残りの 24 個 |
 
 入門の章:
 
@@ -33,6 +34,8 @@ Ratatui で、課題の説明、コード、シェルと同じ感覚で使える
 
 High の章: `arbitrary-send-erc20`、`arbitrary-send-erc20-permit`、`msg-value-loop`、`delegatecall-loop`、`msg-value-in-nonpayable`、`reentrancy-balance`、`unprotected-upgrade`、`protected-vars`、`uninitialized-state`、`array-by-reference`、`encode-packed-collision`、`incorrect-exp`、`incorrect-shift`、`incorrect-return`、`return-leave`、`rtlo`、`shadowing-state`、`controlled-array-length`、`uninitialized-storage`、`public-mappings-nested`、`multiple-constructors`、`storage-array`、`abiencoderv2-array`。
 
+Medium の章: `reentrancy-no-eth`、`unchecked-send`、`unused-return`、`uninitialized-local`、`divide-before-multiply`、`tautology`、`tautological-compare`、`boolean-cst`、`write-after-write`、`mapping-deletion`、`erc20-interface`、`erc721-interface`、`domain-separator-collision`、`out-of-order-retryable`、`gelato-unprotected-randomness`、`chronicle-unchecked-price`、`pyth-deprecated-functions`、`pyth-unchecked-confidence`、`pyth-unchecked-publishtime`、`shadowing-abstract`、`constant-function-state`、`constant-function-asm`、`reused-constructor`、`enum-conversion`。
+
 `name-reused` は扱わない。Slither はこれを Truffle のプロジェクトでしか実行せず、Truffle は開発が終了している。
 
 章をクリアするとその章の達成画面が、全課題をクリアすると全体の達成画面が開く。後から `trophy` で開き直せる。
@@ -43,7 +46,7 @@ Rust 1.88 以降、Python 3.10 以降、Slither 0.11 以降、`solc-select` が�
 
 ```sh
 python3 -m pip install --user -U slither-analyzer solc-select
-solc-select install 0.8.20 0.5.17 0.5.9 0.4.26 0.4.22
+solc-select install 0.8.20 0.5.17 0.5.9 0.4.26 0.4.22 0.4.4
 slither --version
 ```
 

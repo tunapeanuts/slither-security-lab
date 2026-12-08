@@ -1,6 +1,6 @@
 # コントリビューター行動規範 3.0
 
-[English](CODE_OF_CONDUCT.md) | 日本語
+[English](../../CODE_OF_CONDUCT.md) | 日本語
 
 ## 私たちの誓い
 

@@ -78,6 +78,8 @@ Right under the title, link to the other language (`English | [日本語](README
 
 Use the same link anchor as `wiki_url` in `slither --list-detectors-json`.
 
+Then add a row for the lesson to its chapter's table in the top-level `README.md` and `README.ja.md`, using the title of the lesson's README, and update the chapter's step and detector counts and the totals.
+
 If you can only write one of the two languages, say so in the pull request and a maintainer will help with the other.
 
 ### 4. Add the steps to catalog.json
@@ -136,7 +138,7 @@ Check that the code pane marks the lines the warning points at, and that the tex
 1. Install the new `slither-analyzer` and raise its version in `.github/workflows/ci.yml`, the table above and the README
 2. Run `./lab check`
 3. Fix the steps that no longer clear, then add lessons for the detectors listed under "No lesson for", and rename the ones listed under "Not in slither --list-detectors"
-4. Update the detector count in the README
+4. Update the detector count in the READMEs, and add the new lessons to their chapter tables
 
 ## Changing the code
 

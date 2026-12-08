@@ -2,7 +2,7 @@
 
 [English](README.md) | 日本語
 
-[![CI](https://github.com/tunapeanuts/slither-security-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/tunapeanuts/slither-security-lab/actions/workflows/ci.yml)
+[![CI](https://github.com/tunapeanuts/slither-security-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/tunapeanuts/slither-security-lab/actions/workflows/ci.yml) [![Latest release](https://img.shields.io/github/v/release/tunapeanuts/slither-security-lab)](https://github.com/tunapeanuts/slither-security-lab/releases/latest)
 
 <p align="center">
   <img src="docs/images/opening.ja.gif" width="720" alt="Slither Security Lab のオープニング画面。SLITHER と SECURITY LAB のロゴが左から順に現れ、章ごとの進み具合と slither のバージョンが表示される">
@@ -15,39 +15,161 @@ Ratatui で、課題の説明、コード、シェルと同じ感覚で使える
 各課題では、脆弱なコントラクトと修正版を解析して結果を比べる。
 Slither 0.11.6 の `slither --list-detectors` に載る 101 個の detector のうち 100 個を、202 手順で扱う。
 
-| 章 | 手順 | detector |
-| --- | --- | --- |
-| 入門 | 22 | `tx-origin` から始まる 10 個。最初の 4 手順はチュートリアル |
-| High | 46 | Slither が影響度 High とする残りの 23 個 |
-| Medium | 48 | Slither が影響度 Medium とする残りの 24 個 |
-| Low | 34 | Slither が影響度 Low とする 17 個 |
-| Informational | 42 | Slither が影響度 Informational とする 21 個 |
-| Optimization | 10 | Slither が影響度 Optimization とする 5 個 |
+章の名前を開くと、扱う detector の一覧が出る。
 
-入門の章:
+<details>
+<summary><b>入門 · 22 手順 · detector 10 個</b></summary>
+
+最初の 4 手順は Lab の使い方のチュートリアル。続く 10 課題では、影響度の違う detector を 1 つずつ扱う。
 
 | 課題 | detector | 影響度 | 内容 |
 | --- | --- | --- | --- |
-| 1 | `tx-origin` | Medium | `tx.origin` で権限を確かめる |
-| 2 | `unchecked-lowlevel` | Medium | 低水準 `call` の戻り値を捨てる |
-| 3 | `reentrancy-eth` | High | 送金の後に残高を更新する |
-| 4 | `controlled-delegatecall` | High | 呼び出し元が `delegatecall` の先を選べる |
-| 5 | `arbitrary-send-eth` | High | 呼び出し元が送金先を選べる |
-| 6 | `suicidal` | High | 誰でも `selfdestruct` できる |
-| 7 | `unchecked-transfer` | High | トークン送金の戻り値を捨てる |
-| 8 | `weak-prng` | High | `block.timestamp` で抽選する |
-| 9 | `incorrect-equality` | Medium | 残高を `==` で比べる |
-| 10 | `locked-ether` | Medium | 受け取った Ether を引き出せない |
+| 1 | [`tx-origin`](lessons/tx-origin/) | Medium | `tx.origin` で権限を確かめる |
+| 2 | [`unchecked-lowlevel`](lessons/unchecked-lowlevel/) | Medium | 低水準 `call` の戻り値を捨てる |
+| 3 | [`reentrancy-eth`](lessons/reentrancy-eth/) | High | 送金の後に残高を更新する |
+| 4 | [`controlled-delegatecall`](lessons/controlled-delegatecall/) | High | 呼び出し元が `delegatecall` の先を選べる |
+| 5 | [`arbitrary-send-eth`](lessons/arbitrary-send-eth/) | High | 呼び出し元が送金先を選べる |
+| 6 | [`suicidal`](lessons/suicidal/) | High | 誰でも `selfdestruct` できる |
+| 7 | [`unchecked-transfer`](lessons/unchecked-transfer/) | High | トークン送金の戻り値を捨てる |
+| 8 | [`weak-prng`](lessons/weak-prng/) | High | `block.timestamp` で抽選する |
+| 9 | [`incorrect-equality`](lessons/incorrect-equality/) | Medium | 残高を `==` で比べる |
+| 10 | [`locked-ether`](lessons/locked-ether/) | Medium | 受け取った Ether を引き出せない |
 
-High の章: `arbitrary-send-erc20`、`arbitrary-send-erc20-permit`、`msg-value-loop`、`delegatecall-loop`、`msg-value-in-nonpayable`、`reentrancy-balance`、`unprotected-upgrade`、`protected-vars`、`uninitialized-state`、`array-by-reference`、`encode-packed-collision`、`incorrect-exp`、`incorrect-shift`、`incorrect-return`、`return-leave`、`rtlo`、`shadowing-state`、`controlled-array-length`、`uninitialized-storage`、`public-mappings-nested`、`multiple-constructors`、`storage-array`、`abiencoderv2-array`。
+</details>
 
-Medium の章: `reentrancy-no-eth`、`unchecked-send`、`unused-return`、`uninitialized-local`、`divide-before-multiply`、`tautology`、`tautological-compare`、`boolean-cst`、`write-after-write`、`mapping-deletion`、`erc20-interface`、`erc721-interface`、`domain-separator-collision`、`out-of-order-retryable`、`gelato-unprotected-randomness`、`chronicle-unchecked-price`、`pyth-deprecated-functions`、`pyth-unchecked-confidence`、`pyth-unchecked-publishtime`、`shadowing-abstract`、`constant-function-state`、`constant-function-asm`、`reused-constructor`、`enum-conversion`。
+<details>
+<summary><b>High · 46 手順 · detector 23 個</b></summary>
 
-Low の章: `missing-zero-check`、`events-access`、`events-maths`、`timestamp`、`calls-loop`、`reentrancy-benign`、`reentrancy-events`、`return-bomb`、`shadowing-local`、`shadowing-builtin`、`incorrect-modifier`、`void-cst`、`chainlink-feed-registry`、`optimism-deprecation`、`incorrect-unary`、`variable-scope`、`uninitialized-fptr-cst`。
+Slither が影響度 High とする detector のうち、入門で扱わなかったもの。
 
-Informational の章: `reentrancy-unlimited-gas`、`dead-code`、`unused-state`、`redundant-statements`、`boolean-equal`、`too-many-digits`、`unindexed-event-address`、`erc20-indexed`、`naming-convention`、`costly-loop`、`function-init-state`、`assert-state-change`、`low-level-calls`、`assembly`、`missing-inheritance`、`unimplemented-functions`、`incorrect-using-for`、`cyclomatic-complexity`、`solc-version`、`pragma`、`deprecated-standards`。
+| detector | 課題 |
+| --- | --- |
+| [`arbitrary-send-erc20`](lessons/arbitrary-send-erc20/) | 他人のトークンを引き出せる |
+| [`arbitrary-send-erc20-permit`](lessons/arbitrary-send-erc20-permit/) | permit を信じすぎる |
+| [`msg-value-loop`](lessons/msg-value-loop/) | msg.value を何度も数える |
+| [`delegatecall-loop`](lessons/delegatecall-loop/) | multicall で msg.value を使い回す |
+| [`msg-value-in-nonpayable`](lessons/msg-value-in-nonpayable/) | 誰も払えない参加費 |
+| [`reentrancy-balance`](lessons/reentrancy-balance/) | 一度払って二度買う |
+| [`unprotected-upgrade`](lessons/unprotected-upgrade/) | 誰でも乗っ取れる実装コントラクト |
+| [`protected-vars`](lessons/protected-vars/) | 書き込める人を Slither に伝える |
+| [`uninitialized-state`](lessons/uninitialized-state/) | 設定されない送金先 |
+| [`array-by-reference`](lessons/array-by-reference/) | コピーを消している |
+| [`encode-packed-collision`](lessons/encode-packed-collision/) | 二つの名前、同じハッシュ |
+| [`incorrect-exp`](lessons/incorrect-exp/) | ^ はべき乗ではない |
+| [`incorrect-shift`](lessons/incorrect-shift/) | シフトの引数が逆 |
+| [`incorrect-return`](lessons/incorrect-return/) | すべてを終わらせる return |
+| [`return-leave`](lessons/return-leave/) | 二つの値の返し方を間違える |
+| [`rtlo`](lessons/rtlo/) | 逆向きに見えるコード |
+| [`shadowing-state`](lessons/shadowing-state/) | 二人の owner |
+| [`controlled-array-length`](lessons/controlled-array-length/) | 配列の長さを自由に決める |
+| [`uninitialized-storage`](lessons/uninitialized-storage/) | スロット 0 を指すポインタ |
+| [`public-mappings-nested`](lessons/public-mappings-nested/) | 信用できない getter |
+| [`multiple-constructors`](lessons/multiple-constructors/) | 二つのコンストラクタ |
+| [`storage-array`](lessons/storage-array/) | 負の数で起きるコンパイラのバグ |
+| [`abiencoderv2-array`](lessons/abiencoderv2-array/) | 入れ子の配列を誤ってエンコードする |
 
-Optimization の章: `constable-states`、`immutable-states`、`cache-array-length`、`external-function`、`var-read-using-this`。
+</details>
+
+<details>
+<summary><b>Medium · 48 手順 · detector 24 個</b></summary>
+
+Slither が影響度 Medium とする detector のうち、入門で扱わなかったもの。
+
+| detector | 課題 |
+| --- | --- |
+| [`reentrancy-no-eth`](lessons/reentrancy-no-eth/) | Ether を使わない再入 |
+| [`unchecked-send`](lessons/unchecked-send/) | 消えるかもしれない返金 |
+| [`unused-return`](lessons/unused-return/) | 結果を見ていない |
+| [`uninitialized-local`](lessons/uninitialized-local/) | 0 のままの変数 |
+| [`divide-before-multiply`](lessons/divide-before-multiply/) | 割るのが早すぎる |
+| [`tautology`](lessons/tautology/) | いつも通るチェック |
+| [`tautological-compare`](lessons/tautological-compare/) | 自分自身と比べる |
+| [`boolean-cst`](lessons/boolean-cst/) | \|\| true |
+| [`write-after-write`](lessons/write-after-write/) | 同じ変数に二度書く |
+| [`mapping-deletion`](lessons/mapping-deletion/) | delete しても mapping は空にならない |
+| [`erc20-interface`](lessons/erc20-interface/) | 何も返さない transfer |
+| [`erc721-interface`](lessons/erc721-interface/) | ERC-20 に見える NFT |
+| [`domain-separator-collision`](lessons/domain-separator-collision/) | DOMAIN_SEPARATOR を隠す名前 |
+| [`out-of-order-retryable`](lessons/out-of-order-retryable/) | L2 への二通の伝言 |
+| [`gelato-unprotected-randomness`](lessons/gelato-unprotected-randomness/) | 何度でも引き直せる抽選 |
+| [`chronicle-unchecked-price`](lessons/chronicle-unchecked-price/) | オラクルを無条件に信じる |
+| [`pyth-deprecated-functions`](lessons/pyth-deprecated-functions/) | 非推奨の Pyth 関数 |
+| [`pyth-unchecked-confidence`](lessons/pyth-unchecked-confidence/) | 価格の確かさを見ない |
+| [`pyth-unchecked-publishtime`](lessons/pyth-unchecked-publishtime/) | ずっと前の価格 |
+| [`shadowing-abstract`](lessons/shadowing-abstract/) | 二人の admin |
+| [`constant-function-state`](lessons/constant-function-state/) | 書き込む view |
+| [`constant-function-asm`](lessons/constant-function-asm/) | view の中のアセンブリ |
+| [`reused-constructor`](lessons/reused-constructor/) | 二度渡した引数 |
+| [`enum-conversion`](lessons/enum-conversion/) | 存在しない enum の値 |
+
+</details>
+
+<details>
+<summary><b>Low · 34 手順 · detector 17 個</b></summary>
+
+| detector | 課題 |
+| --- | --- |
+| [`missing-zero-check`](lessons/missing-zero-check/) | 誰でもない相手に金庫を渡す |
+| [`events-access`](lessons/events-access/) | 黙って変わる owner |
+| [`events-maths`](lessons/events-maths/) | 黙って変わる手数料 |
+| [`timestamp`](lessons/timestamp/) | 30 秒の窓 |
+| [`calls-loop`](lessons/calls-loop/) | 一人の失敗で全員が止まる |
+| [`reentrancy-benign`](lessons/reentrancy-benign/) | 遅れて更新されるカウンタ |
+| [`reentrancy-events`](lessons/reentrancy-events/) | 順番の狂うイベント |
+| [`return-bomb`](lessons/return-bomb/) | 返ってくるデータが多すぎる |
+| [`shadowing-local`](lessons/shadowing-local/) | owner = owner |
+| [`shadowing-builtin`](lessons/shadowing-builtin/) | 止めない require |
+| [`incorrect-modifier`](lessons/incorrect-modifier/) | 黙って飛ばす修飾子 |
+| [`void-cst`](lessons/void-cst/) | 存在しないコンストラクタを呼ぶ |
+| [`chainlink-feed-registry`](lessons/chainlink-feed-registry/) | メインネットにしかないレジストリ |
+| [`optimism-deprecation`](lessons/optimism-deprecation/) | 引退した Optimism のコントラクト |
+| [`incorrect-unary`](lessons/incorrect-unary/) | += のつもりの =+ |
+| [`variable-scope`](lessons/variable-scope/) | ブロックの外で使われる変数 |
+| [`uninitialized-fptr-cst`](lessons/uninitialized-fptr-cst/) | 早すぎる関数ポインタの呼び出し |
+
+</details>
+
+<details>
+<summary><b>Informational · 42 手順 · detector 21 個</b></summary>
+
+| detector | 課題 |
+| --- | --- |
+| [`reentrancy-unlimited-gas`](lessons/reentrancy-unlimited-gas/) | 2300 ガスのおかげで安全なだけ |
+| [`dead-code`](lessons/dead-code/) | 誰も呼ばないチェック |
+| [`unused-state`](lessons/unused-state/) | 何も制限しない上限 |
+| [`redundant-statements`](lessons/redundant-statements/) | deadline; |
+| [`boolean-equal`](lessons/boolean-equal/) | == false |
+| [`too-many-digits`](lessons/too-many-digits/) | ゼロを数える |
+| [`unindexed-event-address`](lessons/unindexed-event-address/) | 検索できないイベント |
+| [`erc20-indexed`](lessons/erc20-indexed/) | indexed のない Transfer |
+| [`naming-convention`](lessons/naming-convention/) | Mint か mint か |
+| [`costly-loop`](lessons/costly-loop/) | ループの中で何度も保存する |
+| [`function-init-state`](lessons/function-init-state/) | 早すぎる手数料の計算 |
+| [`assert-state-change`](lessons/assert-state-change/) | 数を数える assert |
+| [`low-level-calls`](lessons/low-level-calls/) | トークンを手で呼ぶ |
+| [`assembly`](lessons/assembly/) | 要らないアセンブリ |
+| [`missing-inheritance`](lessons/missing-inheritance/) | 実装しているのに宣言しない |
+| [`unimplemented-functions`](lessons/unimplemented-functions/) | エラーを消すための abstract |
+| [`incorrect-using-for`](lessons/incorrect-using-for/) | 何も結びつけない using |
+| [`cyclomatic-complexity`](lessons/cyclomatic-complexity/) | 分かれ道が多すぎる |
+| [`solc-version`](lessons/solc-version/) | 既知のバグを持つコンパイラ |
+| [`pragma`](lessons/pragma/) | 二つのファイル、二つの版 |
+| [`deprecated-standards`](lessons/deprecated-standards/) | throw と suicide |
+
+</details>
+
+<details>
+<summary><b>Optimization · 10 手順 · detector 5 個</b></summary>
+
+| detector | 課題 |
+| --- | --- |
+| [`constable-states`](lessons/constable-states/) | 変わらない価格 |
+| [`immutable-states`](lessons/immutable-states/) | 一度だけ設定する owner |
+| [`cache-array-length`](lessons/cache-array-length/) | 一周ごとに length を読む |
+| [`external-function`](lessons/external-function/) | external で済むのに public |
+| [`var-read-using-this`](lessons/var-read-using-this/) | 変数を読むために自分を呼ぶ |
+
+</details>
 
 `name-reused` は扱わない。Slither はこれを Truffle のプロジェクトでしか実行せず、Truffle は開発が終了している。
 
@@ -75,6 +197,8 @@ git clone https://github.com/tunapeanuts/slither-security-lab.git
 cd slither-security-lab
 ./lab
 ```
+
+`main` には未リリースの変更も入る。リリースごとの変更は [Releases](https://github.com/tunapeanuts/slither-security-lab/releases) と [CHANGELOG.ja.md](CHANGELOG.ja.md) にまとめてある。
 
 初回は Cargo が TUI をビルドする。
 起動するとオープニングに進み具合と `slither --version` の確認結果が出る。Enter で前回の続きから始まる。

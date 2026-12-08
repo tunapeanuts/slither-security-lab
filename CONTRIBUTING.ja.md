@@ -78,6 +78,8 @@ lessons/<detector>/
 
 リンクのアンカーは、`slither --list-detectors-json` の `wiki_url` と同じにしてください。
 
+そのうえで、リポジトリ直下の `README.md` と `README.ja.md` の章の表に、課題の README の見出しを使って 1 行足し、章の手順と detector の数、全体の数も直します。
+
 片方の言語でしか書けない場合は、プルリクエストにそう書いてください。もう一方はメンテナーが手伝います。
 
 ### 4. catalog.json に手順を足す
@@ -136,7 +138,7 @@ lessons/<detector>/
 1. 新しい版の `slither-analyzer` を入れ、`.github/workflows/ci.yml`、上の表、README の版を上げる
 2. `./lab check` を実行する
 3. クリアできなくなった手順を直し、「課題のない detector」に出た detector の課題を足し、「slither --list-detectors にない detector」に出た detector の名前を直す
-4. README の detector の数を直す
+4. README の detector の数を直し、新しい課題を章の表に足す
 
 ## コードを変更する
 

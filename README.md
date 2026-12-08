@@ -2,7 +2,7 @@
 
 English | [日本語](README.ja.md)
 
-[![CI](https://github.com/tunapeanuts/slither-security-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/tunapeanuts/slither-security-lab/actions/workflows/ci.yml)
+[![CI](https://github.com/tunapeanuts/slither-security-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/tunapeanuts/slither-security-lab/actions/workflows/ci.yml) [![Latest release](https://img.shields.io/github/v/release/tunapeanuts/slither-security-lab)](https://github.com/tunapeanuts/slither-security-lab/releases/latest)
 
 <p align="center">
   <img src="docs/images/opening.gif" width="720" alt="The Slither Security Lab opening screen. The SLITHER and SECURITY LAB logos sweep in from the left, followed by your progress in each chapter and the installed slither version">
@@ -15,39 +15,161 @@ Basics teaches you how to use the lab and read a finding. After that comes one c
 In each lesson you analyze a vulnerable contract and its fixed version and compare the results.
 The lessons cover 100 of the 101 detectors that `slither --list-detectors` shows in Slither 0.11.6, in 202 steps.
 
-| Chapter | Steps | Detectors |
-| --- | --- | --- |
-| Basics | 22 | 10 detectors, starting with `tx-origin`. The first 4 steps are a tutorial |
-| High | 46 | The other 23 detectors that Slither rates High impact |
-| Medium | 48 | The other 24 detectors that Slither rates Medium impact |
-| Low | 34 | The 17 detectors that Slither rates Low impact |
-| Informational | 42 | The 21 detectors that Slither rates Informational |
-| Optimization | 10 | The 5 detectors that Slither rates Optimization |
+Open a chapter to see the detectors it covers.
 
-Basics:
+<details>
+<summary><b>Basics · 22 steps · 10 detectors</b></summary>
+
+The first 4 steps are a tutorial on using the lab. The 10 lessons after them each take one detector, from several impact levels.
 
 | Lesson | Detector | Impact | What goes wrong |
 | --- | --- | --- | --- |
-| 1 | `tx-origin` | Medium | Authorization with `tx.origin` |
-| 2 | `unchecked-lowlevel` | Medium | The return value of a low-level `call` is ignored |
-| 3 | `reentrancy-eth` | High | The balance is updated after sending Ether |
-| 4 | `controlled-delegatecall` | High | The caller chooses the `delegatecall` target |
-| 5 | `arbitrary-send-eth` | High | The caller chooses where Ether goes |
-| 6 | `suicidal` | High | Anyone can `selfdestruct` the contract |
-| 7 | `unchecked-transfer` | High | The return value of a token transfer is ignored |
-| 8 | `weak-prng` | High | A draw based on `block.timestamp` |
-| 9 | `incorrect-equality` | Medium | A balance compared with `==` |
-| 10 | `locked-ether` | Medium | Ether that can never be withdrawn |
+| 1 | [`tx-origin`](lessons/tx-origin/) | Medium | Authorization with `tx.origin` |
+| 2 | [`unchecked-lowlevel`](lessons/unchecked-lowlevel/) | Medium | The return value of a low-level `call` is ignored |
+| 3 | [`reentrancy-eth`](lessons/reentrancy-eth/) | High | The balance is updated after sending Ether |
+| 4 | [`controlled-delegatecall`](lessons/controlled-delegatecall/) | High | The caller chooses the `delegatecall` target |
+| 5 | [`arbitrary-send-eth`](lessons/arbitrary-send-eth/) | High | The caller chooses where Ether goes |
+| 6 | [`suicidal`](lessons/suicidal/) | High | Anyone can `selfdestruct` the contract |
+| 7 | [`unchecked-transfer`](lessons/unchecked-transfer/) | High | The return value of a token transfer is ignored |
+| 8 | [`weak-prng`](lessons/weak-prng/) | High | A draw based on `block.timestamp` |
+| 9 | [`incorrect-equality`](lessons/incorrect-equality/) | Medium | A balance compared with `==` |
+| 10 | [`locked-ether`](lessons/locked-ether/) | Medium | Ether that can never be withdrawn |
 
-High: `arbitrary-send-erc20`, `arbitrary-send-erc20-permit`, `msg-value-loop`, `delegatecall-loop`, `msg-value-in-nonpayable`, `reentrancy-balance`, `unprotected-upgrade`, `protected-vars`, `uninitialized-state`, `array-by-reference`, `encode-packed-collision`, `incorrect-exp`, `incorrect-shift`, `incorrect-return`, `return-leave`, `rtlo`, `shadowing-state`, `controlled-array-length`, `uninitialized-storage`, `public-mappings-nested`, `multiple-constructors`, `storage-array`, `abiencoderv2-array`.
+</details>
 
-Medium: `reentrancy-no-eth`, `unchecked-send`, `unused-return`, `uninitialized-local`, `divide-before-multiply`, `tautology`, `tautological-compare`, `boolean-cst`, `write-after-write`, `mapping-deletion`, `erc20-interface`, `erc721-interface`, `domain-separator-collision`, `out-of-order-retryable`, `gelato-unprotected-randomness`, `chronicle-unchecked-price`, `pyth-deprecated-functions`, `pyth-unchecked-confidence`, `pyth-unchecked-publishtime`, `shadowing-abstract`, `constant-function-state`, `constant-function-asm`, `reused-constructor`, `enum-conversion`.
+<details>
+<summary><b>High · 46 steps · 23 detectors</b></summary>
 
-Low: `missing-zero-check`, `events-access`, `events-maths`, `timestamp`, `calls-loop`, `reentrancy-benign`, `reentrancy-events`, `return-bomb`, `shadowing-local`, `shadowing-builtin`, `incorrect-modifier`, `void-cst`, `chainlink-feed-registry`, `optimism-deprecation`, `incorrect-unary`, `variable-scope`, `uninitialized-fptr-cst`.
+The detectors Slither rates High impact that Basics does not cover.
 
-Informational: `reentrancy-unlimited-gas`, `dead-code`, `unused-state`, `redundant-statements`, `boolean-equal`, `too-many-digits`, `unindexed-event-address`, `erc20-indexed`, `naming-convention`, `costly-loop`, `function-init-state`, `assert-state-change`, `low-level-calls`, `assembly`, `missing-inheritance`, `unimplemented-functions`, `incorrect-using-for`, `cyclomatic-complexity`, `solc-version`, `pragma`, `deprecated-standards`.
+| Detector | Lesson |
+| --- | --- |
+| [`arbitrary-send-erc20`](lessons/arbitrary-send-erc20/) | Pulling tokens from someone else |
+| [`arbitrary-send-erc20-permit`](lessons/arbitrary-send-erc20-permit/) | Trusting permit too much |
+| [`msg-value-loop`](lessons/msg-value-loop/) | Counting msg.value again and again |
+| [`delegatecall-loop`](lessons/delegatecall-loop/) | Reusing msg.value with multicall |
+| [`msg-value-in-nonpayable`](lessons/msg-value-in-nonpayable/) | A fee nobody can pay |
+| [`reentrancy-balance`](lessons/reentrancy-balance/) | Paying once, buying twice |
+| [`unprotected-upgrade`](lessons/unprotected-upgrade/) | An implementation anyone can take over |
+| [`protected-vars`](lessons/protected-vars/) | Telling Slither who may write |
+| [`uninitialized-state`](lessons/uninitialized-state/) | A treasury that was never set |
+| [`array-by-reference`](lessons/array-by-reference/) | Clearing a copy |
+| [`encode-packed-collision`](lessons/encode-packed-collision/) | Two names, one hash |
+| [`incorrect-exp`](lessons/incorrect-exp/) | ^ is not a power |
+| [`incorrect-shift`](lessons/incorrect-shift/) | Shifting the wrong way round |
+| [`incorrect-return`](lessons/incorrect-return/) | A return that ends everything |
+| [`return-leave`](lessons/return-leave/) | Returning two values the wrong way |
+| [`rtlo`](lessons/rtlo/) | Code that reads backwards |
+| [`shadowing-state`](lessons/shadowing-state/) | Two owners |
+| [`controlled-array-length`](lessons/controlled-array-length/) | Setting an array's length |
+| [`uninitialized-storage`](lessons/uninitialized-storage/) | A pointer into slot 0 |
+| [`public-mappings-nested`](lessons/public-mappings-nested/) | A getter you can't trust |
+| [`multiple-constructors`](lessons/multiple-constructors/) | Two constructors |
+| [`storage-array`](lessons/storage-array/) | A compiler bug with negative numbers |
+| [`abiencoderv2-array`](lessons/abiencoderv2-array/) | Encoding nested arrays wrongly |
 
-Optimization: `constable-states`, `immutable-states`, `cache-array-length`, `external-function`, `var-read-using-this`.
+</details>
+
+<details>
+<summary><b>Medium · 48 steps · 24 detectors</b></summary>
+
+The detectors Slither rates Medium impact that Basics does not cover.
+
+| Detector | Lesson |
+| --- | --- |
+| [`reentrancy-no-eth`](lessons/reentrancy-no-eth/) | Reentrancy without Ether |
+| [`unchecked-send`](lessons/unchecked-send/) | A refund that can vanish |
+| [`unused-return`](lessons/unused-return/) | Not looking at the result |
+| [`uninitialized-local`](lessons/uninitialized-local/) | A local that stays zero |
+| [`divide-before-multiply`](lessons/divide-before-multiply/) | Dividing too early |
+| [`tautology`](lessons/tautology/) | A check that always passes |
+| [`tautological-compare`](lessons/tautological-compare/) | Comparing a value with itself |
+| [`boolean-cst`](lessons/boolean-cst/) | \|\| true |
+| [`write-after-write`](lessons/write-after-write/) | Writing the same variable twice |
+| [`mapping-deletion`](lessons/mapping-deletion/) | delete does not empty a mapping |
+| [`erc20-interface`](lessons/erc20-interface/) | A transfer that returns nothing |
+| [`erc721-interface`](lessons/erc721-interface/) | An NFT that looks like ERC-20 |
+| [`domain-separator-collision`](lessons/domain-separator-collision/) | A name that hides DOMAIN_SEPARATOR |
+| [`out-of-order-retryable`](lessons/out-of-order-retryable/) | Two messages to L2 |
+| [`gelato-unprotected-randomness`](lessons/gelato-unprotected-randomness/) | Drawing again and again |
+| [`chronicle-unchecked-price`](lessons/chronicle-unchecked-price/) | Trusting the oracle blindly |
+| [`pyth-deprecated-functions`](lessons/pyth-deprecated-functions/) | A deprecated Pyth function |
+| [`pyth-unchecked-confidence`](lessons/pyth-unchecked-confidence/) | Ignoring how sure the price is |
+| [`pyth-unchecked-publishtime`](lessons/pyth-unchecked-publishtime/) | A price from long ago |
+| [`shadowing-abstract`](lessons/shadowing-abstract/) | Two admins |
+| [`constant-function-state`](lessons/constant-function-state/) | A view that writes |
+| [`constant-function-asm`](lessons/constant-function-asm/) | Assembly in a view |
+| [`reused-constructor`](lessons/reused-constructor/) | Arguments given twice |
+| [`enum-conversion`](lessons/enum-conversion/) | An enum value that does not exist |
+
+</details>
+
+<details>
+<summary><b>Low · 34 steps · 17 detectors</b></summary>
+
+| Detector | Lesson |
+| --- | --- |
+| [`missing-zero-check`](lessons/missing-zero-check/) | Handing the vault to nobody |
+| [`events-access`](lessons/events-access/) | A silent change of owner |
+| [`events-maths`](lessons/events-maths/) | A silent change of fee |
+| [`timestamp`](lessons/timestamp/) | A 30-second window |
+| [`calls-loop`](lessons/calls-loop/) | One failure stops everyone |
+| [`reentrancy-benign`](lessons/reentrancy-benign/) | A counter updated too late |
+| [`reentrancy-events`](lessons/reentrancy-events/) | Events in the wrong order |
+| [`return-bomb`](lessons/return-bomb/) | Too much data in return |
+| [`shadowing-local`](lessons/shadowing-local/) | owner = owner |
+| [`shadowing-builtin`](lessons/shadowing-builtin/) | A require that does not stop |
+| [`incorrect-modifier`](lessons/incorrect-modifier/) | A modifier that skips silently |
+| [`void-cst`](lessons/void-cst/) | Calling a constructor that does not exist |
+| [`chainlink-feed-registry`](lessons/chainlink-feed-registry/) | A registry only on mainnet |
+| [`optimism-deprecation`](lessons/optimism-deprecation/) | A retired Optimism contract |
+| [`incorrect-unary`](lessons/incorrect-unary/) | =+ instead of += |
+| [`variable-scope`](lessons/variable-scope/) | A variable used outside its block |
+| [`uninitialized-fptr-cst`](lessons/uninitialized-fptr-cst/) | Calling a function pointer too early |
+
+</details>
+
+<details>
+<summary><b>Informational · 42 steps · 21 detectors</b></summary>
+
+| Detector | Lesson |
+| --- | --- |
+| [`reentrancy-unlimited-gas`](lessons/reentrancy-unlimited-gas/) | Safe only thanks to 2300 gas |
+| [`dead-code`](lessons/dead-code/) | A check nobody calls |
+| [`unused-state`](lessons/unused-state/) | A limit that limits nothing |
+| [`redundant-statements`](lessons/redundant-statements/) | deadline; |
+| [`boolean-equal`](lessons/boolean-equal/) | == false |
+| [`too-many-digits`](lessons/too-many-digits/) | Counting zeros |
+| [`unindexed-event-address`](lessons/unindexed-event-address/) | An event you cannot search |
+| [`erc20-indexed`](lessons/erc20-indexed/) | A Transfer event without indexes |
+| [`naming-convention`](lessons/naming-convention/) | Mint or mint? |
+| [`costly-loop`](lessons/costly-loop/) | Writing storage in a loop |
+| [`function-init-state`](lessons/function-init-state/) | A fee computed too early |
+| [`assert-state-change`](lessons/assert-state-change/) | An assert that counts |
+| [`low-level-calls`](lessons/low-level-calls/) | Calling a token by hand |
+| [`assembly`](lessons/assembly/) | Assembly you do not need |
+| [`missing-inheritance`](lessons/missing-inheritance/) | Implements, but does not say so |
+| [`unimplemented-functions`](lessons/unimplemented-functions/) | abstract to make the error go away |
+| [`incorrect-using-for`](lessons/incorrect-using-for/) | A using that attaches nothing |
+| [`cyclomatic-complexity`](lessons/cyclomatic-complexity/) | Too many branches |
+| [`solc-version`](lessons/solc-version/) | A compiler with known bugs |
+| [`pragma`](lessons/pragma/) | Two files, two versions |
+| [`deprecated-standards`](lessons/deprecated-standards/) | throw and suicide |
+
+</details>
+
+<details>
+<summary><b>Optimization · 10 steps · 5 detectors</b></summary>
+
+| Detector | Lesson |
+| --- | --- |
+| [`constable-states`](lessons/constable-states/) | A price that never changes |
+| [`immutable-states`](lessons/immutable-states/) | An owner set once |
+| [`cache-array-length`](lessons/cache-array-length/) | Reading length on every lap |
+| [`external-function`](lessons/external-function/) | public where external would do |
+| [`var-read-using-this`](lessons/var-read-using-this/) | Calling yourself to read a variable |
+
+</details>
 
 `name-reused` is not covered: Slither only runs it on Truffle projects, and Truffle has been discontinued.
 
@@ -75,6 +197,8 @@ git clone https://github.com/tunapeanuts/slither-security-lab.git
 cd slither-security-lab
 ./lab
 ```
+
+`main` may include changes that are not released yet. Each release and what changed in it are listed on [Releases](https://github.com/tunapeanuts/slither-security-lab/releases) and in [CHANGELOG.md](CHANGELOG.md).
 
 The first run builds the TUI with Cargo.
 The opening screen shows your progress and checks `slither --version`. Press Enter to pick up where you left off.

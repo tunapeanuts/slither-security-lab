@@ -11,7 +11,7 @@ Built with Ratatui, it puts the lesson, the code and a terminal that works like 
 The lessons are grouped into chapters.
 Basics teaches you how to use the lab and read a finding. After that comes one chapter per impact level, from High down to Optimization.
 In each lesson you analyze a vulnerable contract and its fixed version and compare the results.
-The goal is to cover every Slither detector. So far there are five chapters: 192 steps across 95 detectors.
+The lessons cover 100 of the 101 detectors that `slither --list-detectors` shows in Slither 0.11.6, in 202 steps.
 
 | Chapter | Steps | Detectors |
 | --- | --- | --- |
@@ -20,6 +20,7 @@ The goal is to cover every Slither detector. So far there are five chapters: 192
 | Medium | 48 | The other 24 detectors that Slither rates Medium impact |
 | Low | 34 | The 17 detectors that Slither rates Low impact |
 | Informational | 42 | The 21 detectors that Slither rates Informational |
+| Optimization | 10 | The 5 detectors that Slither rates Optimization |
 
 Basics:
 
@@ -43,6 +44,8 @@ Medium: `reentrancy-no-eth`, `unchecked-send`, `unused-return`, `uninitialized-l
 Low: `missing-zero-check`, `events-access`, `events-maths`, `timestamp`, `calls-loop`, `reentrancy-benign`, `reentrancy-events`, `return-bomb`, `shadowing-local`, `shadowing-builtin`, `incorrect-modifier`, `void-cst`, `chainlink-feed-registry`, `optimism-deprecation`, `incorrect-unary`, `variable-scope`, `uninitialized-fptr-cst`.
 
 Informational: `reentrancy-unlimited-gas`, `dead-code`, `unused-state`, `redundant-statements`, `boolean-equal`, `too-many-digits`, `unindexed-event-address`, `erc20-indexed`, `naming-convention`, `costly-loop`, `function-init-state`, `assert-state-change`, `low-level-calls`, `assembly`, `missing-inheritance`, `unimplemented-functions`, `incorrect-using-for`, `cyclomatic-complexity`, `solc-version`, `pragma`, `deprecated-standards`.
+
+Optimization: `constable-states`, `immutable-states`, `cache-array-length`, `external-function`, `var-read-using-this`.
 
 `name-reused` is not covered: Slither only runs it on Truffle projects, and Truffle has been discontinued.
 

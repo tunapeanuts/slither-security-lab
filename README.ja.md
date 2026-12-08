@@ -11,7 +11,7 @@ Ratatui で、課題の説明、コード、シェルと同じ感覚で使える
 課題は章に分かれている。
 入門の章で教材の使い方と警告の読み方を学び、その後は影響度ごとに High から Optimization までの章が続く。
 各課題では、脆弱なコントラクトと修正版を解析して結果を比べる。
-目標は Slither の全 detector を網羅すること。現在は 5 章、95 個の detector について 192 手順がある。
+Slither 0.11.6 の `slither --list-detectors` に載る 101 個の detector のうち 100 個を、202 手順で扱う。
 
 | 章 | 手順 | detector |
 | --- | --- | --- |
@@ -20,6 +20,7 @@ Ratatui で、課題の説明、コード、シェルと同じ感覚で使える
 | Medium | 48 | Slither が影響度 Medium とする残りの 24 個 |
 | Low | 34 | Slither が影響度 Low とする 17 個 |
 | Informational | 42 | Slither が影響度 Informational とする 21 個 |
+| Optimization | 10 | Slither が影響度 Optimization とする 5 個 |
 
 入門の章:
 
@@ -43,6 +44,8 @@ Medium の章: `reentrancy-no-eth`、`unchecked-send`、`unused-return`、`unini
 Low の章: `missing-zero-check`、`events-access`、`events-maths`、`timestamp`、`calls-loop`、`reentrancy-benign`、`reentrancy-events`、`return-bomb`、`shadowing-local`、`shadowing-builtin`、`incorrect-modifier`、`void-cst`、`chainlink-feed-registry`、`optimism-deprecation`、`incorrect-unary`、`variable-scope`、`uninitialized-fptr-cst`。
 
 Informational の章: `reentrancy-unlimited-gas`、`dead-code`、`unused-state`、`redundant-statements`、`boolean-equal`、`too-many-digits`、`unindexed-event-address`、`erc20-indexed`、`naming-convention`、`costly-loop`、`function-init-state`、`assert-state-change`、`low-level-calls`、`assembly`、`missing-inheritance`、`unimplemented-functions`、`incorrect-using-for`、`cyclomatic-complexity`、`solc-version`、`pragma`、`deprecated-standards`。
+
+Optimization の章: `constable-states`、`immutable-states`、`cache-array-length`、`external-function`、`var-read-using-this`。
 
 `name-reused` は扱わない。Slither はこれを Truffle のプロジェクトでしか実行せず、Truffle は開発が終了している。
 

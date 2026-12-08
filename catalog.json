@@ -4030,5 +4030,215 @@
     },
     "detector": "deprecated-standards",
     "expected": "clean"
+  },
+  {
+    "id": "constable-states-vulnerable",
+    "chapter": "optimization",
+    "title": {
+      "en": "Read from storage every time",
+      "ja": "毎回ストレージから読む"
+    },
+    "instruction": {
+      "en": "Sale's price is set once and never changed. Check it with the constable-states detector.",
+      "ja": "Sale の price は一度設定されたきり変わらない。constable-states detector で調べる。"
+    },
+    "target": "lessons/constable-states/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Sale.price ... should be constant names the variable.",
+      "ja": "Sale.price ... should be constant は、その変数を示す。"
+    },
+    "detector": "constable-states",
+    "expected": "finding"
+  },
+  {
+    "id": "constable-states-fixed",
+    "chapter": "optimization",
+    "title": {
+      "en": "Make it constant",
+      "ja": "constant にする"
+    },
+    "instruction": {
+      "en": "fixed.sol declares uint256 public constant PRICE.",
+      "ja": "fixed.sol は uint256 public constant PRICE と宣言する。"
+    },
+    "target": "lessons/constable-states/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "The value lives in the code, not in storage.",
+      "ja": "値はストレージではなくコードの中に置かれる。"
+    },
+    "detector": "constable-states",
+    "expected": "clean"
+  },
+  {
+    "id": "immutable-states-vulnerable",
+    "chapter": "optimization",
+    "title": {
+      "en": "Never changed after the constructor",
+      "ja": "コンストラクタのあとは変わらない"
+    },
+    "instruction": {
+      "en": "Vault's owner is written only in the constructor. Check it with the immutable-states detector.",
+      "ja": "Vault の owner はコンストラクタでしか書き込まれない。immutable-states detector で調べる。"
+    },
+    "target": "lessons/immutable-states/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "Vault.owner ... should be immutable names the variable.",
+      "ja": "Vault.owner ... should be immutable は、その変数を示す。"
+    },
+    "detector": "immutable-states",
+    "expected": "finding"
+  },
+  {
+    "id": "immutable-states-fixed",
+    "chapter": "optimization",
+    "title": {
+      "en": "Make it immutable",
+      "ja": "immutable にする"
+    },
+    "instruction": {
+      "en": "fixed.sol declares address public immutable owner.",
+      "ja": "fixed.sol は address public immutable owner と宣言する。"
+    },
+    "target": "lessons/immutable-states/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "The compiler now also prevents any later change to owner.",
+      "ja": "owner をあとで変えることも、コンパイラが防ぐようになる。"
+    },
+    "detector": "immutable-states",
+    "expected": "clean"
+  },
+  {
+    "id": "cache-array-length-vulnerable",
+    "chapter": "optimization",
+    "title": {
+      "en": "length in the condition",
+      "ja": "条件の中の length"
+    },
+    "instruction": {
+      "en": "Members' isMember() loops with i < members.length. Check it with the cache-array-length detector.",
+      "ja": "Members の isMember() は i < members.length でループする。cache-array-length detector で調べる。"
+    },
+    "target": "lessons/cache-array-length/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "should use cached array length points at the loop condition.",
+      "ja": "should use cached array length は、ループの条件を指している。"
+    },
+    "detector": "cache-array-length",
+    "expected": "finding"
+  },
+  {
+    "id": "cache-array-length-fixed",
+    "chapter": "optimization",
+    "title": {
+      "en": "Read it once",
+      "ja": "一度だけ読む"
+    },
+    "instruction": {
+      "en": "fixed.sol stores members.length in count before the loop.",
+      "ja": "fixed.sol はループの前に members.length を count に入れる。"
+    },
+    "target": "lessons/cache-array-length/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "The loop condition no longer reads storage.",
+      "ja": "ループの条件がストレージを読まなくなる。"
+    },
+    "detector": "cache-array-length",
+    "expected": "clean"
+  },
+  {
+    "id": "external-function-vulnerable",
+    "chapter": "optimization",
+    "title": {
+      "en": "Copying into memory",
+      "ja": "メモリへのコピー"
+    },
+    "instruction": {
+      "en": "Airdrop's drop() is public and takes a memory array. Check it with the external-function detector.",
+      "ja": "Airdrop の drop() は public で、memory の配列を受け取る。external-function detector で調べる。"
+    },
+    "target": "lessons/external-function/vulnerable.sol",
+    "solc": "0.5.17",
+    "sample": null,
+    "explanation": {
+      "en": "should be declared external also says users location should be calldata.",
+      "ja": "should be declared external は、users location should be calldata もあわせて示す。"
+    },
+    "detector": "external-function",
+    "expected": "finding"
+  },
+  {
+    "id": "external-function-fixed",
+    "chapter": "optimization",
+    "title": {
+      "en": "external and calldata",
+      "ja": "external と calldata"
+    },
+    "instruction": {
+      "en": "fixed.sol declares drop(address[] calldata users, ...) external.",
+      "ja": "fixed.sol は drop(address[] calldata users, ...) external と宣言する。"
+    },
+    "target": "lessons/external-function/fixed.sol",
+    "solc": "0.5.17",
+    "sample": null,
+    "explanation": {
+      "en": "The array is read from the call data without a copy.",
+      "ja": "配列はコピーされず、呼び出しデータから直接読まれる。"
+    },
+    "detector": "external-function",
+    "expected": "clean"
+  },
+  {
+    "id": "var-read-using-this-vulnerable",
+    "chapter": "optimization",
+    "title": {
+      "en": "An extra STATICCALL",
+      "ja": "余分な STATICCALL"
+    },
+    "instruction": {
+      "en": "Vault's withdraw() compares msg.sender with this.owner(). Check it with the var-read-using-this detector.",
+      "ja": "Vault の withdraw() は msg.sender を this.owner() と比べる。var-read-using-this detector で調べる。"
+    },
+    "target": "lessons/var-read-using-this/vulnerable.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "with `this` which adds an extra STATICCALL points at the require.",
+      "ja": "with `this` which adds an extra STATICCALL は、その require を指している。"
+    },
+    "detector": "var-read-using-this",
+    "expected": "finding"
+  },
+  {
+    "id": "var-read-using-this-fixed",
+    "chapter": "optimization",
+    "title": {
+      "en": "Read it directly",
+      "ja": "直接読む"
+    },
+    "instruction": {
+      "en": "fixed.sol compares msg.sender with owner.",
+      "ja": "fixed.sol は msg.sender を owner と比べる。"
+    },
+    "target": "lessons/var-read-using-this/fixed.sol",
+    "solc": "0.8.20",
+    "sample": null,
+    "explanation": {
+      "en": "No call is needed to read the contract's own variable.",
+      "ja": "自分の変数を読むのに呼び出しは要らない。"
+    },
+    "detector": "var-read-using-this",
+    "expected": "clean"
   }
 ]

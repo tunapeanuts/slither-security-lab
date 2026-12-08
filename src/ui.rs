@@ -1031,6 +1031,60 @@ fn pack(items: Vec<Vec<Span<'static>>>, width: usize, gap: usize) -> Vec<Line<'s
     lines
 }
 
+/// Lays items out in aligned columns, using as few rows as fit in `width`
+/// and spreading the items evenly over them: six chapters that do not fit
+/// on one row become two rows of three rather than five and one.
+fn grid(items: Vec<Vec<Span<'static>>>, width: usize, gap: usize) -> Vec<Line<'static>> {
+    let cells = |item: &Vec<Span>| -> usize { item.iter().map(Span::width).sum() };
+    let n = items.len().max(1);
+    let mut columns = 1;
+    for rows in 1..=n {
+        columns = n.div_ceil(rows);
+        let used: usize = (0..columns)
+            .map(|c| {
+                items
+                    .iter()
+                    .skip(c)
+                    .step_by(columns)
+                    .map(cells)
+                    .max()
+                    .unwrap_or(0)
+            })
+            .sum();
+        if 2 + used + gap * (columns - 1) <= width {
+            break;
+        }
+    }
+    let widths: Vec<usize> = (0..columns)
+        .map(|c| {
+            items
+                .iter()
+                .skip(c)
+                .step_by(columns)
+                .map(cells)
+                .max()
+                .unwrap_or(0)
+        })
+        .collect();
+    let mut lines = Vec::new();
+    let mut items = items.into_iter().peekable();
+    while items.peek().is_some() {
+        let mut row = vec![Span::raw("  ")];
+        // The padding of each item goes in front of the next one, so no row
+        // ends in spaces that would throw off centring.
+        let mut pad = 0;
+        for (c, item) in items.by_ref().take(columns).enumerate() {
+            if c > 0 {
+                row.push(Span::raw(" ".repeat(pad + gap)));
+            }
+            pad = widths[c] - cells(&item);
+            row.extend(item);
+        }
+        lines.push(Line::from(row));
+    }
+    lines
+}
+
 fn section(title: &str) -> Line<'static> {
     Line::styled(title.to_owned(), fg(ACCENT).add_modifier(Modifier::BOLD))
 }
@@ -1097,7 +1151,7 @@ fn draw_celebration(frame: &mut Frame, app: &App, area: Rect, elapsed: Duration)
             ]
         })
         .collect();
-    body.extend(pack(items, usize::from(column_width), 3));
+    body.extend(grid(items, usize::from(column_width), 3));
     body.push(Line::default());
     body.push(section(t!("Next steps", "次の一歩")));
     let known = match &app.docs {
@@ -1436,7 +1490,7 @@ fn draw_chapter_clear(
             ]
         })
         .collect();
-    let medal_lines = pack(medals, inner_width, 3);
+    let medal_lines = grid(medals, inner_width, 3);
 
     let content_height = head.len() + body.len() + medal_lines.len() + 1;
     let card_height = (content_height as u16 + 2).min(area.height.saturating_sub(2));
@@ -1514,13 +1568,9 @@ fn chapter_table(app: &App) -> Vec<Line<'static>> {
         .map(|chapter| chapter.label().width())
         .max()
         .unwrap_or(0);
-    // Every row is as wide as the others, so the centred rows line up.
-    let cells = chapters
-        .iter()
-        .map(|&chapter| app.chapter_steps(chapter).len())
-        .max()
-        .unwrap_or(0)
-        .min(20);
+    // Every bar has the same width and shows the share cleared, so chapters
+    // of different sizes line up and compare at a glance.
+    let cells = 20;
     chapters
         .into_iter()
         .map(|chapter| {
@@ -1535,10 +1585,9 @@ fn chapter_table(app: &App) -> Vec<Line<'static>> {
                     fg(DIM)
                 },
             )];
-            let bar = chapter_bar(app, chapter, cells, None);
-            let drawn: usize = bar.iter().map(|span| span.content.width()).sum();
-            spans.extend(bar);
-            spans.push(Span::raw(" ".repeat(cells.saturating_sub(drawn))));
+            let filled = passed * cells / total.max(1);
+            spans.push(Span::styled("▰".repeat(filled), fg(Color::Green)));
+            spans.push(Span::styled("▱".repeat(cells - filled), fg(DIM)));
             spans.push(Span::styled(format!("  {passed:>3}/{total:<3}"), fg(DIM)));
             spans.push(if clear {
                 Span::styled(" ✔", fg(Color::Green))

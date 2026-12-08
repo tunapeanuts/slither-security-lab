@@ -1,6 +1,6 @@
 ---
 name: Lesson idea
-about: Suggest a lesson for a new detector
+about: Suggest a lesson for a detector a newer Slither adds, or a better lesson for one that has one
 labels: lesson
 ---
 
@@ -9,6 +9,13 @@ labels: lesson
 ## Detector
 
 <!-- The Check name from slither --list-detectors, for example: weak-prng -->
+
+## New lesson or better lesson?
+
+- [ ] New: the detector has no lesson yet (a newer Slither added it). Slither version:
+- [ ] Better: the detector has a lesson, and this would teach it more clearly
+
+<!-- For a better lesson, say what is unclear or wrong in the current one -->
 
 ## Vulnerable code
 

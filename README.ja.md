@@ -282,6 +282,8 @@ Slither の出力は色付きのまま表示し、`--list-detectors` の表は�
 | `reset --yes` | コピーを最初の状態に戻す |
 | `solution` | 直す手順をクリアした後で模範解答を開く（Tab で自分のコピーと切り替え） |
 
+![腕試しの High 1「問題を見つける」の画面。左に Crowdfund.sol のコードと Slither が指す行、右に slither Crowdfund.sol の出力と answer reentrancy-eth tx-origin への判定が並ぶ。tx-origin の影響度は High ではなく Medium で、High の detector があと 2 個あると示されている](docs/images/challenge.ja.png)
+
 直す手順で書き換えるのは `.slither-lab-work/` にあるコピーです。git の管理外なので元のファイルは変わりません。
 別のウィンドウのエディタでコピーを直しても構いません。ファイルが変わるとコードの表示も読み直されます。
 

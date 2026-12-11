@@ -282,6 +282,8 @@ The Challenge chapter adds these.
 | `reset --yes` | Start your copy over from the original |
 | `solution` | Open the model solution once the fix step clears. Tab switches between it and your copy |
 
+![High 1 of the Challenge chapter, "find the problems". On the left, the code of Crowdfund.sol with the lines Slither points at; on the right, the output of slither Crowdfund.sol and the answer "reentrancy-eth tx-origin", which the lab rejects because tx-origin is Medium, not High, and two more High detectors report](docs/images/challenge.png)
+
 On a fix step you edit a copy in `.slither-lab-work/`, which git ignores, so the original stays as it was.
 You can also edit the copy in another window: the code pane reloads when the file changes.
 

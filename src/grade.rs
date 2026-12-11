@@ -340,7 +340,8 @@ pub fn answer(step: &Step, names: &[String], docs: Option<&[Detector]>) -> Resul
     if problems.is_empty() {
         Ok(())
     } else {
-        Err(problems.join(" "))
+        // Japanese sentences end in 。 and need no space between them.
+        Err(problems.join(t!(" ", "")))
     }
 }
 

@@ -4,16 +4,21 @@ English | [日本語](README.ja.md)
 
 [![CI](https://github.com/tunapeanuts/slither-security-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/tunapeanuts/slither-security-lab/actions/workflows/ci.yml) [![Latest release](https://img.shields.io/github/v/release/tunapeanuts/slither-security-lab)](https://github.com/tunapeanuts/slither-security-lab/releases/latest)
 
+**Learn Slither hands-on, right in your terminal!**
+
+Slither Security Lab is a terminal lab for [Slither](https://github.com/crytic/slither), the static analyzer for smart contracts.
+You type the commands yourself, read what Slither reports, and compare a vulnerable contract with its fixed version.
+Lesson by lesson, you find out what each detector catches and why it matters.
+
 <p align="center">
   <img src="docs/images/opening.gif" width="720" alt="The Slither Security Lab opening screen. The SLITHER and SECURITY LAB logos sweep in from the left, followed by your progress in each chapter and the installed slither version">
 </p>
 
-A terminal lab for learning [Slither](https://github.com/crytic/slither) by typing its commands yourself and reading what comes back.
-Built with Ratatui, it puts the lesson, the code and a terminal that works like your shell on one screen.
-The lessons are grouped into chapters.
-Basics teaches you how to use the lab and read a finding. After that comes one chapter per impact level, from High down to Optimization.
-In each lesson you analyze a vulnerable contract and its fixed version and compare the results.
-The lessons cover 100 of the 101 detectors that `slither --list-detectors` shows in Slither 0.11.6, in 202 steps.
+Everything sits on one screen, built with Ratatui: the lesson, the code, and a terminal that works just like your shell.
+Start with Basics to learn the lab and how to read a finding.
+Then work your way through one chapter per impact level, from High down to Optimization.
+In 202 steps you meet 100 of the 101 detectors in Slither 0.11.6, one at a time.
+Clear a chapter and a celebration page pops up. Can you clear them all?
 
 Open a chapter to see the detectors it covers.
 

@@ -4,23 +4,28 @@
 
 [![CI](https://github.com/tunapeanuts/slither-security-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/tunapeanuts/slither-security-lab/actions/workflows/ci.yml) [![Latest release](https://img.shields.io/github/v/release/tunapeanuts/slither-security-lab)](https://github.com/tunapeanuts/slither-security-lab/releases/latest)
 
+**ハンズオンで Slither を学びましょう！**
+
+Slither Security Lab は、スマートコントラクトの静的解析ツール [Slither](https://github.com/crytic/slither) をターミナルで手を動かしながら学べる教材です。
+自分でコマンドを打って警告を読み、脆弱なコントラクトと直したコントラクトを見比べます。
+課題を進めるうちにそれぞれの detector が何を見つけ、なぜそれが危ないのかが分かってきます。
+
 <p align="center">
   <img src="docs/images/opening.ja.gif" width="720" alt="Slither Security Lab のオープニング画面。SLITHER と SECURITY LAB のロゴが左から順に現れ、章ごとの進み具合と slither のバージョンが表示される">
 </p>
 
-Slither のコマンドを自分で入力し、出力を読むためのターミナル教材。
-Ratatui で、課題の説明、コード、シェルと同じ感覚で使えるターミナルを一つの画面に並べる。
-課題は章に分かれている。
-入門の章で教材の使い方と警告の読み方を学び、その後は影響度ごとに High から Optimization までの章が続く。
-各課題では、脆弱なコントラクトと修正版を解析して結果を比べる。
-Slither 0.11.6 の `slither --list-detectors` に載る 101 個の detector のうち 100 個を、202 手順で扱う。
+画面は Ratatui で作った 1 枚だけです。課題の説明とコードを見ながら、いつものシェルと同じ感覚でコマンドを打てます。
+まずは入門の章で教材の使い方と警告の読み方を覚えましょう。
+その先には High から Optimization まで影響度ごとの章が待っています。
+全 202 手順で Slither 0.11.6 の detector 101 個のうち 100 個に出会えます。
+章をクリアするとお祝いの画面が出ます。全章の制覇を目指してみてください。
 
-章の名前を開くと、扱う detector の一覧が出る。
+章の名前を開くと扱う detector の一覧が出ます。
 
 <details>
 <summary><b>入門 · 22 手順 · detector 10 個</b></summary>
 
-最初の 4 手順は Lab の使い方のチュートリアル。続く 10 課題では、影響度の違う detector を 1 つずつ扱う。
+最初の 4 手順は Lab の使い方のチュートリアルです。続く 10 課題では影響度の違う detector を 1 つずつ扱います。
 
 | 課題 | detector | 影響度 | 内容 |
 | --- | --- | --- | --- |
@@ -40,7 +45,7 @@ Slither 0.11.6 の `slither --list-detectors` に載る 101 個の detector の�
 <details>
 <summary><b>High · 46 手順 · detector 23 個</b></summary>
 
-Slither が影響度 High とする detector のうち、入門で扱わなかったもの。
+Slither が影響度 High とする detector のうち入門で扱わなかったものです。
 
 | detector | 課題 |
 | --- | --- |
@@ -73,7 +78,7 @@ Slither が影響度 High とする detector のうち、入門で扱わなか�
 <details>
 <summary><b>Medium · 48 手順 · detector 24 個</b></summary>
 
-Slither が影響度 Medium とする detector のうち、入門で扱わなかったもの。
+Slither が影響度 Medium とする detector のうち入門で扱わなかったものです。
 
 | detector | 課題 |
 | --- | --- |
@@ -171,13 +176,13 @@ Slither が影響度 Medium とする detector のうち、入門で扱わなか
 
 </details>
 
-`name-reused` は扱わない。Slither はこれを Truffle のプロジェクトでしか実行せず、Truffle は開発が終了している。
+`name-reused` は扱いません。Slither はこれを Truffle のプロジェクトでしか実行せず、その Truffle は開発が終了しているためです。
 
-章をクリアするとその章の達成画面が、全課題をクリアすると全体の達成画面が開く。後から `trophy` で開き直せる。
+章をクリアするとその章の達成画面が開き、全課題をクリアすると全体の達成画面が開きます。どちらも後から `trophy` で開き直せます。
 
 ## 準備
 
-Rust 1.88 以降、Python 3.10 以降、Slither 0.11 以降、`solc-select` が必要。
+Rust 1.88 以降、Python 3.10 以降、Slither 0.11 以降と `solc-select` が必要です。
 
 ```sh
 python3 -m pip install --user -U slither-analyzer solc-select
@@ -185,10 +190,10 @@ solc-select install 0.8.20 0.8.24 0.5.17 0.5.9 0.4.26 0.4.22 0.4.4
 slither --version
 ```
 
-`slither` が見つからない場合は `~/.local/bin` を `PATH` に加える。
-古い Slither では detector の名前が違い、課題をクリアできないことがある。オープニングに警告が出たら、上の `-U` 付きのコマンドで更新する。
-ほとんどの課題は solc 0.8.20 を使う。ほかの版は、特定のコンパイラに関わる課題のためのもの。古い版のバグ、新しい版では通らない書き方、版のチェックそのものを扱う。
-`solc-select use` で全体のコンパイラを切り替える必要はない。
+`slither` が見つからないときは `~/.local/bin` を `PATH` に加えてください。
+古い Slither では detector の名前が違うため課題をクリアできないことがあります。オープニングに警告が出たら上の `-U` 付きのコマンドで更新してください。
+ほとんどの課題は solc 0.8.20 を使います。ほかの版は古い版のバグや新しい版では通らない書き方、版のチェックそのものを扱う課題のためのものです。
+`solc-select use` で全体のコンパイラを切り替える必要はありません。
 
 ## 起動
 
@@ -198,14 +203,14 @@ cd slither-security-lab
 ./lab
 ```
 
-`main` には未リリースの変更も入る。リリースごとの変更は [Releases](https://github.com/tunapeanuts/slither-security-lab/releases) と [CHANGELOG.ja.md](CHANGELOG.ja.md) にまとめてある。
+`main` には未リリースの変更も入ります。リリースごとの変更は [Releases](https://github.com/tunapeanuts/slither-security-lab/releases) と [CHANGELOG.ja.md](CHANGELOG.ja.md) にまとめてあります。
 
-初回は Cargo が TUI をビルドする。
-起動するとオープニングに進み具合と `slither --version` の確認結果が出る。Enter で前回の続きから始まる。
-60 列 × 16 行以上のターミナルで使う。100 列以上あると、コードとターミナルが左右に並ぶ。
+初回は Cargo が TUI をビルドします。
+起動するとオープニングに進み具合と `slither --version` の確認結果が出ます。Enter を押すと前回の続きから始まります。
+60 列 × 16 行以上のターミナルで使ってください。100 列以上あるとコードとターミナルが左右に並びます。
 
-表示の言語は環境変数 `LANG`（`LC_ALL`、`LC_MESSAGES` が設定されていればそちら）に従い、`ja` で始まれば日本語、それ以外は英語になる。
-`LANG` に関係なく日本語で使うには `--lang ja` を付ける。
+表示の言語は環境変数 `LANG` で決まります（`LC_ALL` か `LC_MESSAGES` が設定されていればそちらが優先です）。`ja` で始まれば日本語で、それ以外なら英語です。
+`LANG` に関係なく日本語で使うには `--lang ja` を付けます。
 
 ```sh
 ./lab --lang ja
@@ -213,25 +218,25 @@ cd slither-security-lab
 
 ![入門の章の課題 7「再入可能性を調べる」を解いている画面。左に vulnerable.sol のコードと警告が指す行、右に slither vulnerable.sol --detect reentrancy-eth の出力とクリアの表示が並ぶ](docs/images/lab.ja.png)
 
-画面の上から順に、課題の見出しと進み具合、課題の説明とクリア条件、コードとターミナル、ステータスバーが並ぶ。
-ターミナルは普段のシェルと同じように使う。`$` の後にコマンドを打って Enter で実行すると、出力が下に流れ、終わると次の `$` が出る。
-作業場所は表示中の課題のディレクトリなので、`slither vulnerable.sol --detect tx-origin` のようにファイル名だけで指定できる。
-Solidity コンパイラのバージョンも課題ごとに自動で設定され、ターミナルの枠の右上に表示される。
-Slither の出力は色付きのまま表示し、`--list-detectors` の表は画面幅に合わせて組み直す。
+画面には上から順に課題の見出しと進み具合、課題の説明とクリア条件、コードとターミナル、ステータスバーが並びます。
+ターミナルは普段のシェルと同じように使えます。`$` の後にコマンドを打って Enter を押すと出力が下に流れ、終わると次の `$` が出ます。
+作業場所は表示中の課題のディレクトリなので、`slither vulnerable.sol --detect tx-origin` のようにファイル名だけで指定できます。
+Solidity コンパイラのバージョンも課題ごとに自動で設定され、ターミナルの枠の右上に表示されます。
+Slither の出力は色付きのまま表示し、`--list-detectors` の表は画面幅に合わせて組み直します。
 
-脆弱な例は指定 detector の警告1件以上、修正版は警告0件でクリアになる。
-対象ファイルと detector も確認するため、別のファイルの解析結果ではクリアにならない。
-クリアすると `✔ クリア` と出るので、`next` で次の課題へ進む。
-「tx-origin って何？」と思ったら `help tx-origin` と打つ。説明、攻撃シナリオのコード、対策、Wiki の URL が出る。
-説明はインストール済みの Slither が持つ文書（`slither --list-detectors-json`）から読むので、オフラインでも使え、Slither の版とも一致する。
-警告が指す行は左のコードに印が付く。`●` が問題の文、`│` がその関数の範囲を示す。
-クリア記録は `.slither-lab-state.json` に保存され、再起動時には最初の未クリア課題から再開する。
+脆弱な例は指定した detector の警告が 1 件以上、修正版は警告が 0 件でクリアになります。
+対象のファイルと detector も確かめるので、別のファイルを解析してもクリアにはなりません。
+クリアすると `✔ クリア` と出るので `next` で次の課題へ進みます。
+「tx-origin って何？」と思ったら `help tx-origin` と打ってください。説明、攻撃シナリオのコード、対策、Wiki の URL が出ます。
+説明はインストール済みの Slither が持つ文書（`slither --list-detectors-json`）から読みます。そのためオフラインでも使え、内容は手元の Slither の版と一致します。
+警告が指す行には左のコードに印が付きます。`●` は問題の文、`│` はその関数の範囲です。
+クリア記録は `.slither-lab-state.json` に保存され、再起動すると最初の未クリア課題から再開します。
 
 ### コマンド
 
 | コマンド | 操作 |
 | --- | --- |
-| `slither …` / `solc …` | 実行する。`SOLC_VERSION=… slither …` で別のコンパイラも試せる |
+| `slither …` / `solc …` | 実行する（`SOLC_VERSION=… slither …` で別のコンパイラも試せる） |
 | `next` / `prev` | 次 / 前の課題へ |
 | `steps` / `step N` | この章の課題の一覧 / 章の N 番目の課題へ |
 | `chapter [NAME]` | 章の一覧 / 章を移る（`basics`、`high` など） |
@@ -240,32 +245,32 @@ Slither の出力は色付きのまま表示し、`--list-detectors` の表は�
 | `clear` | 表示を消す（`Ctrl+L`） |
 | `trophy [NAME]` | クリアした章や全課題クリアの達成画面を開く |
 | `help` | コマンドとキーの一覧 |
-| `help DETECTOR` / `man DETECTOR` | detector の公式の説明（Slither の Wiki と同じ文面）。名前の一部でも探せる |
+| `help DETECTOR` / `man DETECTOR` | detector の公式の説明（Slither の Wiki と同じ文面。名前の一部でも探せる） |
 | `exit` | 終了（空の行で `Ctrl+D`） |
 
 ### キー
 
-プロンプトのキーは bash などの readline に合わせている。
+プロンプトのキーは bash などの readline に合わせています。
 
 | キー | 操作 |
 | --- | --- |
-| `Tab` | コマンド、ファイル名、`--` オプション、`--detect` や `help` の後の detector 名を補完。候補が複数なら一覧を出す |
+| `Tab` | コマンド、ファイル名、`--` オプション、`--detect` や `help` の後の detector 名を補完（候補が複数なら一覧を出す） |
 | `↑` / `↓`、`Ctrl+P` / `Ctrl+N` | 履歴 |
 | `←` / `→`、`Ctrl+B` / `Ctrl+F` | カーソル移動 |
 | `Ctrl+←` / `Ctrl+→`、`Alt+B` / `Alt+F` | 単語単位で移動 |
 | `Home` / `End`、`Ctrl+A` / `Ctrl+E` | 行頭 / 行末 |
 | `Ctrl+U` / `Ctrl+K` / `Ctrl+W` | カーソルより前を消す / 後ろを消す / 直前の単語を消す |
-| `Ctrl+C` | 入力中の行を取り消す。実行中ならコマンドを止める |
+| `Ctrl+C` | 入力中の行を取り消す（実行中ならコマンドを止める） |
 | `Ctrl+D` | 空の行なら終了 |
 | `Ctrl+L` | 表示を消す |
-| `PageUp` / `PageDown`、`Shift+↑` / `Shift+↓`、ホイール | 出力をさかのぼる。文字を打つと最下行へ戻る |
+| `PageUp` / `PageDown`、`Shift+↑` / `Shift+↓`、ホイール | 出力をさかのぼる（文字を打つと最下行へ戻る） |
 | `F2` | コードを全画面で読む |
 
-`Esc` では終了しない。
-マウスのホイールを使うため、文字を選んでコピーするときは `Shift` を押しながらドラッグする。
-VS Code の統合ターミナルでは `F1` や `Ctrl+P` を VS Code 自身が受け取るため、`help` と `↑` を使う。
+`Esc` では終了しません。
+マウスのホイールを使うので、文字を選んでコピーするときは `Shift` を押しながらドラッグしてください。
+VS Code の統合ターミナルでは `F1` や `Ctrl+P` を VS Code 自身が受け取ってしまうので、代わりに `help` と `↑` を使ってください。
 
-全画面のコード表示は less と同じキーで動く。
+全画面のコード表示は less と同じキーで動きます。
 
 | キー | 操作 |
 | --- | --- |
@@ -277,18 +282,18 @@ VS Code の統合ターミナルでは `F1` や `Ctrl+P` を VS Code 自身が�
 | `Tab` | `vulnerable.sol` と `fixed.sol` を切り替え |
 | `q`、`Esc`、`F2` | 戻る |
 
-外部のコマンドとして実行できるのは `slither` と `solc` だけで、パイプとリダイレクトは扱わない。
-180 秒たっても終わらないコマンドは自動で止まる。
-Slither は警告を検出したときにも終了コード `1` を返すことがあるので、本文の警告と件数を読む。
+外部のコマンドとして実行できるのは `slither` と `solc` だけで、パイプとリダイレクトは使えません。
+180 秒たっても終わらないコマンドは自動で止まります。
+Slither は警告を見つけたときにも終了コード `1` を返すことがあります。成否は終了コードではなく出力の警告と件数で判断してください。
 
-TUI を使わず通常のシェルで課題を試す場合は、各課題の README に従う。コンパイラの版とコマンドが書いてある。
+TUI を使わずに普通のシェルで課題を試すときは各課題の README を見てください。コンパイラの版とコマンドが書いてあります。
 
 ## 貢献
 
 新しい課題、説明の改善、不具合の報告を歓迎しています。
-課題の足し方、確かめ方、プルリクエストの流れは [CONTRIBUTING.ja.md](CONTRIBUTING.ja.md) にまとめてある。
-参加するときは [行動規範](docs/ja/CODE_OF_CONDUCT.md) を守ってほしい。
-課題を追加・変更したら、全課題が想定どおりにクリアできるかを次のコマンドで確かめる。
+課題の足し方と確かめ方、プルリクエストの流れは [CONTRIBUTING.ja.md](CONTRIBUTING.ja.md) にまとめてあります。
+参加するときは [行動規範](docs/ja/CODE_OF_CONDUCT.md) を守ってください。
+課題を足したり変えたりしたときは、全課題が想定どおりにクリアできるかを次のコマンドで確かめてください。
 
 ```sh
 ./lab check
@@ -298,7 +303,7 @@ TUI を使わず通常のシェルで課題を試す場合は、各課題の REA
 
 Copyright (C) 2026 Slither Security Lab contributors
 
-[GNU Affero General Public License v3.0](LICENSE)（AGPL-3.0-only）。
-解析に使う [Slither](https://github.com/crytic/slither) と同じライセンスにしている。
-このプログラムはフリーソフトウェアで、AGPLv3 の条件のもとで再配布と改変ができる。
-有用であることを願って配布するが、無保証である。詳しくは [LICENSE](LICENSE) を読むこと。
+ライセンスは [GNU Affero General Public License v3.0](LICENSE)（AGPL-3.0-only）です。
+解析に使う [Slither](https://github.com/crytic/slither) と同じライセンスにしています。
+このプログラムはフリーソフトウェアで、AGPLv3 の条件のもとで再配布と改変ができます。
+有用であることを願って配布していますが、無保証です。詳しくは [LICENSE](LICENSE) を読んでください。

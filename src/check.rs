@@ -1,9 +1,9 @@
 //! `./lab check`: runs the command that should clear each step and reports
 //! whether it does, so a new lesson can be verified before it is shared.
 
-use crate::docs;
+use crate::docs::{self, Detector};
 use crate::grade;
-use crate::model::Step;
+use crate::model::{Expected, Step};
 use crate::scan::{self, Finish, Message, RunResult};
 use std::collections::BTreeSet;
 use std::io::IsTerminal;
@@ -76,8 +76,11 @@ fn coverage<'a>(listed: &[&'a str], taught: &[&'a str]) -> Coverage<'a> {
 /// Slither release that adds or renames a detector does not go unnoticed.
 /// On success, gives how many detectors Slither lists and how many of them
 /// have a lesson.
-fn check_coverage(steps: &[Step]) -> Result<(usize, usize), Vec<String>> {
-    let detectors = docs::load().map_err(|reason| vec![reason])?;
+fn check_coverage(
+    steps: &[Step],
+    detectors: &Result<Vec<Detector>, String>,
+) -> Result<(usize, usize), Vec<String>> {
+    let detectors = detectors.as_ref().map_err(|reason| vec![reason.clone()])?;
     let listed: Vec<&str> = detectors.iter().map(|d| d.check.as_str()).collect();
     let taught: Vec<&str> = steps.iter().filter_map(|s| s.detector.as_deref()).collect();
     let found = coverage(&listed, &taught);
@@ -119,11 +122,20 @@ pub fn run(root: &Path, steps: &[Step]) -> bool {
         (true, false) => "✔",
         (false, false) => "✘",
     };
+    let detectors = docs::load();
+    let docs = detectors.as_ref().ok().map(Vec::as_slice);
     let mut failures = 0;
     for step in steps {
-        let command = step.reference_command();
-        let verdict = run_to_end(&step.workdir(root), &command, step.solc.as_deref())
-            .and_then(|result| grade::evaluate(step, root, &command, &result));
+        let (command, verdict) = match step.expected {
+            Expected::Answer => check_answer(root, step, docs),
+            Expected::Fix => check_solution(root, step, docs),
+            _ => {
+                let command = step.reference_command();
+                let verdict = run_to_end(&step.workdir(root), &command, step.solc.as_deref())
+                    .and_then(|result| grade::evaluate(step, root, &command, &result, docs));
+                (command, verdict)
+            }
+        };
         match verdict {
             Ok(()) => println!("{} {:width$}  {command}", mark(true), step.id),
             Err(reason) => {
@@ -153,7 +165,7 @@ pub fn run(root: &Path, steps: &[Step]) -> bool {
             )
         );
     }
-    match check_coverage(steps) {
+    match check_coverage(steps, &detectors) {
         Ok((listed, taught)) => {
             println!(
                 "{}",
@@ -182,6 +194,103 @@ pub fn run(root: &Path, steps: &[Step]) -> bool {
             false
         }
     }
+}
+
+/// The detectors of the step's impact that report on `file`, from a run of
+/// every detector, and the command that ran.
+fn findings(
+    file: &Path,
+    step: &Step,
+    docs: Option<&[Detector]>,
+) -> (String, Result<Vec<String>, String>) {
+    let name = file
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or_default();
+    let command = format!("slither {name}");
+    let workdir = file.parent().unwrap_or(Path::new("."));
+    let found = run_to_end(workdir, &command, step.solc.as_deref()).and_then(|result| {
+        grade::result_count(&result.output, None)?;
+        let docs = docs.ok_or("slither --list-detectors-json failed.")?;
+        let mut names: Vec<String> =
+            grade::of_impact(&grade::reported(&result.output), &step.impacts(), docs)
+                .into_iter()
+                .map(str::to_owned)
+                .collect();
+        names.sort();
+        Ok(names)
+    });
+    (command, found)
+}
+
+/// An `answer` step: its answer must be exactly what Slither reports.
+fn check_answer(
+    root: &Path,
+    step: &Step,
+    docs: Option<&[Detector]>,
+) -> (String, Result<(), String>) {
+    let Some(file) = step.file(root) else {
+        return (String::new(), Err("No target.".to_owned()));
+    };
+    let (command, found) = findings(&file, step, docs);
+    let verdict = found.and_then(|found| {
+        let mut answer = step.answer.clone();
+        answer.sort();
+        if answer.is_empty() || found != answer {
+            Err(format!(
+                "Slither reports {}; the answer is {}.",
+                found.join(", "),
+                answer.join(", ")
+            ))
+        } else {
+            Ok(())
+        }
+    });
+    (command, verdict)
+}
+
+/// A `fix` step: its model solution must clear it, and the functions it has
+/// to keep must be in both the original and the solution.
+fn check_solution(
+    root: &Path,
+    step: &Step,
+    docs: Option<&[Detector]>,
+) -> (String, Result<(), String>) {
+    let Some(solution) = step.solution.as_deref().map(|path| root.join(path)) else {
+        return (String::new(), Err("No solution.".to_owned()));
+    };
+    let (command, found) = findings(&solution, step, docs);
+    let command = format!(
+        "{command}  ({})",
+        step.solution.as_deref().unwrap_or_default()
+    );
+    let verdict = found.and_then(|left| {
+        if !left.is_empty() {
+            return Err(format!("The solution still has {}.", left.join(", ")));
+        }
+        let read = |path: &Path| std::fs::read_to_string(path).unwrap_or_default();
+        let original = step
+            .target
+            .as_deref()
+            .map(|t| read(&root.join(t)))
+            .unwrap_or_default();
+        let solution = read(&solution);
+        let missing: Vec<&str> = step
+            .keep
+            .iter()
+            .map(String::as_str)
+            .filter(|name| !grade::declares(&original, name) || !grade::declares(&solution, name))
+            .collect();
+        if missing.is_empty() {
+            Ok(())
+        } else {
+            Err(format!(
+                "Not in both the original and the solution: {}",
+                missing.join(", ")
+            ))
+        }
+    });
+    (command, verdict)
 }
 
 #[cfg(test)]

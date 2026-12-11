@@ -2,3 +2,4 @@
 *.json.tmp
 /.slither-lab-state.json
 /.slither-lab-state.json.tmp
+/.slither-lab-work/

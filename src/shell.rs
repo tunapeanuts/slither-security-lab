@@ -3,9 +3,9 @@
 use std::path::Path;
 
 /// Commands the lab understands itself, besides `slither` and `solc`.
-pub const BUILTINS: [&str; 12] = [
+pub const BUILTINS: [&str; 17] = [
     "help", "next", "prev", "steps", "step", "chapter", "ls", "cat", "less", "clear", "trophy",
-    "exit",
+    "answer", "edit", "diff", "reset", "solution", "exit",
 ];
 
 const PROGRAMS: [&str; 2] = ["slither", "solc"];
@@ -32,13 +32,21 @@ Commands
   slither …  solc …   run in the directory of the current lesson
   help DETECTOR       official documentation of a detector (also man)
   next / prev         next / previous step
-  steps / step N      this chapter's steps / go to its step N
+  steps [NAME]        the steps of this chapter, or of another
+  step [NAME] N       go to step N of this chapter, or of another
   chapter [NAME]      list the chapters / go to one (basics, high, …)
   ls / cat FILE       list files / print a file
   less [FILE]         read the code full screen (also F2)
   clear               clear the screen (Ctrl+L)
   trophy [NAME]       the page of a cleared chapter, or of clearing them all
   exit                quit (Ctrl+D on an empty line)
+
+Challenges
+  answer NAME…        name the detectors that report (find step)
+  edit                change your copy in $EDITOR (fix step)
+  diff                what you changed
+  reset --yes         start over from the original
+  solution            the model solution, once cleared (Tab compares)
 
 Keys
   Tab                 complete commands, files and detectors
@@ -56,13 +64,21 @@ const HELP_JA: &str = "\
   slither …  solc …   作業場所は表示中の課題のディレクトリ
   help DETECTOR       detector の公式の説明（man でも同じ）
   next / prev         次 / 前の課題へ
-  steps / step N      この章の課題の一覧 / 章の N 番目の課題へ
+  steps [NAME]        この章（または別の章）の課題の一覧
+  step [NAME] N       この章（または別の章）の N 番目の課題へ
   chapter [NAME]      章の一覧 / 章を移る（basics, high, …）
   ls / cat FILE       ファイルの一覧 / 中身を表示
   less [FILE]         コードを全画面で読む（F2 でも開く）
   clear               表示を消す（Ctrl+L）
   trophy [NAME]       クリアした章や全課題クリアの達成画面
   exit                終了（空の行で Ctrl+D）
+
+腕試し
+  answer NAME…        警告を出す detector を答える（見つける手順）
+  edit                作業用のコピーを $EDITOR で直す（直す手順）
+  diff                自分の変更を見る
+  reset --yes         元のファイルからやり直す
+  solution            クリア後に模範解答を見る（Tab で見比べる）
 
 キー
   Tab                 補完（コマンド・ファイル・detector）
@@ -254,13 +270,27 @@ fn candidates(line: &str, workdir: &Path, detectors: &[String]) -> (usize, Vec<S
         return (char_index(word_start), names, true);
     };
 
+    if program == "answer" && !before.is_empty() {
+        let list_start = word.rfind(',').map_or(0, |index| index + 1);
+        let mut names: Vec<String> = detectors.to_vec();
+        names.sort();
+        names.dedup();
+        return (char_index(word_start + list_start), names, true);
+    }
+    if program == "reset" && before.len() == 1 {
+        return (char_index(word_start), vec!["--yes".to_owned()], true);
+    }
     if matches!(program, "help" | "man") && before.len() == 1 {
         let mut names: Vec<String> = detectors.to_vec();
         names.sort();
         names.dedup();
         return (char_index(word_start), names, true);
     }
-    if matches!(program, "chapter" | "chapters" | "steps" | "trophy") && before.len() == 1 {
+    if matches!(
+        program,
+        "chapter" | "chapters" | "steps" | "step" | "trophy"
+    ) && before.len() == 1
+    {
         let names = crate::model::Chapter::ALL
             .iter()
             .map(|chapter| chapter.key().to_owned())
@@ -349,7 +379,10 @@ mod tests {
     fn ambiguous_completion_lists_the_candidates() {
         let (text, listed) = complete("s");
         assert_eq!(text, "s");
-        assert_eq!(listed.unwrap(), ["steps", "step", "slither", "solc"]);
+        assert_eq!(
+            listed.unwrap(),
+            ["steps", "step", "solution", "slither", "solc"]
+        );
     }
 
     #[test]

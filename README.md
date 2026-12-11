@@ -18,6 +18,7 @@ Everything sits on one screen, built with Ratatui: the lesson, the code, and a t
 Start with Basics to learn the lab and how to read a finding.
 Then work your way through one chapter per impact level, from High down to Optimization.
 In 202 steps you meet 100 of the 101 detectors in Slither 0.11.6, one at a time.
+Then put them to the test in the Challenge chapter: find the bugs in a contract with no hints, and fix them yourself.
 Clear a chapter and a celebration page pops up. Can you clear them all?
 
 Open a chapter to see the detectors it covers.
@@ -176,6 +177,28 @@ The detectors Slither rates Medium impact that Basics does not cover.
 
 </details>
 
+<details>
+<summary><b>Challenge · 14 steps · 7 problems</b></summary>
+
+Each problem is a contract with several bugs in it, and nothing tells you which detectors find them.
+First name every detector of the problem's impact that reports on it. Then fix your own copy until Slither reports none of them.
+
+| Problem | Contract | Impact | What it does |
+| --- | --- | --- | --- |
+| High 1 | [`Crowdfund.sol`](challenges/high-1/) | High | Pledges that the creator claims or the backers take back |
+| High 2 | [`Raffle.sol`](challenges/high-2/) | High | A raffle whose winner takes the pot |
+| Medium 1 | [`Payroll.sol`](challenges/medium-1/) | Medium | Pay for the days worked |
+| Medium 2 | [`Market.sol`](challenges/medium-2/) | Medium | A private market that keeps a fee |
+| Low 1 | [`Treasury.sol`](challenges/low-1/) | Low | An admin who sets the fee and who collects it |
+| Low 2 | [`Airdrop.sol`](challenges/low-2/) | Low | The same tokens for everyone who registered |
+| Final | [`Vault.sol`](challenges/final/) | High, Medium, Low | A vault whose keeper puts the tokens to work |
+
+The detectors are left out here on purpose.
+Model solutions with notes are in [challenges/solutions](challenges/solutions/), and `solution` opens them in the lab once you clear a fix step.
+Clearing High, Medium or Low points you to its problems.
+
+</details>
+
 `name-reused` is not covered: Slither only runs it on Truffle projects, and Truffle has been discontinued.
 
 Clearing a chapter opens a page for it, and clearing every step opens the all-clear page. `trophy` brings them back later.
@@ -238,7 +261,8 @@ Your progress is saved in `.slither-lab-state.json`, and the lab reopens at the 
 | --- | --- |
 | `slither …` / `solc …` | Run it. `SOLC_VERSION=… slither …` tries another compiler |
 | `next` / `prev` | Next / previous step |
-| `steps` / `step N` | List the steps of this chapter / go to its step N |
+| `steps [NAME]` | List the steps of this chapter, or of another one |
+| `step [NAME] N` | Go to step N of this chapter, or of another one (`step challenge 3`) |
 | `chapter [NAME]` | List the chapters / go to one (`basics`, `high`, …) |
 | `ls` / `cat FILE` | List files / print a file |
 | `less [FILE]` | Read the code full screen (also `F2`) |
@@ -247,6 +271,19 @@ Your progress is saved in `.slither-lab-state.json`, and the lab reopens at the 
 | `help` | List commands and keys |
 | `help DETECTOR` / `man DETECTOR` | The official documentation of a detector, as on the Slither wiki. Part of a name is enough |
 | `exit` | Quit (`Ctrl+D` on an empty line) |
+
+The Challenge chapter adds these.
+
+| Command | What it does |
+| --- | --- |
+| `answer NAME…` | Name the detectors that report (find steps) |
+| `edit` | Open your copy in `$VISUAL` or `$EDITOR` (fix steps) |
+| `diff` | Show what you changed |
+| `reset --yes` | Start your copy over from the original |
+| `solution` | Open the model solution once the fix step clears. Tab switches between it and your copy |
+
+On a fix step you edit a copy in `.slither-lab-work/`, which git ignores, so the original stays as it was.
+You can also edit the copy in another window: the code pane reloads when the file changes.
 
 ### Keys
 

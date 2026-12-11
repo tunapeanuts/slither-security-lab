@@ -18,6 +18,7 @@ Slither Security Lab は、スマートコントラクトの静的解析ツー�
 まずは入門の章で教材の使い方と警告の読み方を覚えましょう。
 その先には High から Optimization まで影響度ごとの章が待っています。
 全 202 手順で Slither 0.11.6 の detector 101 個のうち 100 個に出会えます。
+最後は腕試しの章で力を試しましょう。ヒントのないコントラクトから問題を見つけ、自分の手で直します。
 章をクリアするとお祝いの画面が出ます。全章の制覇を目指してみてください。
 
 章の名前を開くと扱う detector の一覧が出ます。
@@ -176,6 +177,28 @@ Slither が影響度 Medium とする detector のうち入門で扱わなかっ
 
 </details>
 
+<details>
+<summary><b>腕試し · 14 手順 · 7 問</b></summary>
+
+どの問題にも複数の不具合が仕込まれていて、どの detector で見つかるかは示しません。
+まず問題の影響度の警告を出す detector をすべて答えます。次に自分用のコピーを直し、その警告を 0 件にします。
+
+| 問題 | コントラクト | 影響度 | 内容 |
+| --- | --- | --- | --- |
+| High 1 | [`Crowdfund.sol`](challenges/high-1/) | High | 作成者が受け取るか支援者が取り戻す支援金 |
+| High 2 | [`Raffle.sol`](challenges/high-2/) | High | 当選者が賞金を総取りするくじ |
+| Medium 1 | [`Payroll.sol`](challenges/medium-1/) | Medium | 働いた日数分の給料 |
+| Medium 2 | [`Market.sol`](challenges/medium-2/) | Medium | 手数料を取る招待制のマーケット |
+| Low 1 | [`Treasury.sol`](challenges/low-1/) | Low | 手数料率と受取人を決める管理者 |
+| Low 2 | [`Airdrop.sol`](challenges/low-2/) | Low | 登録者全員に同じ量を配るトークン |
+| 最終問題 | [`Vault.sol`](challenges/final/) | High、Medium、Low | keeper が運用するトークンの金庫 |
+
+ここでは答えの detector をあえて載せていません。
+解説付きの模範解答は [challenges/solutions](challenges/solutions/) にあり、直す手順をクリアすると Lab の中でも `solution` で開けます。
+High、Medium、Low の章をクリアすると、その影響度の問題に案内されます。
+
+</details>
+
 `name-reused` は扱いません。Slither はこれを Truffle のプロジェクトでしか実行せず、その Truffle は開発が終了しているためです。
 
 章をクリアするとその章の達成画面が開き、全課題をクリアすると全体の達成画面が開きます。どちらも後から `trophy` で開き直せます。
@@ -238,7 +261,8 @@ Slither の出力は色付きのまま表示し、`--list-detectors` の表は�
 | --- | --- |
 | `slither …` / `solc …` | 実行する（`SOLC_VERSION=… slither …` で別のコンパイラも試せる） |
 | `next` / `prev` | 次 / 前の課題へ |
-| `steps` / `step N` | この章の課題の一覧 / 章の N 番目の課題へ |
+| `steps [NAME]` | この章（または別の章）の課題の一覧 |
+| `step [NAME] N` | この章（または別の章）の N 番目の課題へ（`step challenge 3` など） |
 | `chapter [NAME]` | 章の一覧 / 章を移る（`basics`、`high` など） |
 | `ls` / `cat FILE` | ファイルの一覧 / 中身を表示 |
 | `less [FILE]` | コードを全画面で読む（`F2` でも開く） |
@@ -247,6 +271,19 @@ Slither の出力は色付きのまま表示し、`--list-detectors` の表は�
 | `help` | コマンドとキーの一覧 |
 | `help DETECTOR` / `man DETECTOR` | detector の公式の説明（Slither の Wiki と同じ文面。名前の一部でも探せる） |
 | `exit` | 終了（空の行で `Ctrl+D`） |
+
+腕試しの章では次のコマンドも使えます。
+
+| コマンド | 操作 |
+| --- | --- |
+| `answer NAME…` | 警告を出す detector を答える（見つける手順） |
+| `edit` | 自分用のコピーを `$VISUAL` か `$EDITOR` で開く（直す手順） |
+| `diff` | 変えたところを表示する |
+| `reset --yes` | コピーを最初の状態に戻す |
+| `solution` | 直す手順をクリアした後で模範解答を開く（Tab で自分のコピーと切り替え） |
+
+直す手順で書き換えるのは `.slither-lab-work/` にあるコピーです。git の管理外なので元のファイルは変わりません。
+別のウィンドウのエディタでコピーを直しても構いません。ファイルが変わるとコードの表示も読み直されます。
 
 ### キー
 

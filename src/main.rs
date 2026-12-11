@@ -2,6 +2,7 @@
 mod i18n;
 mod check;
 mod code;
+mod diff;
 mod docs;
 mod grade;
 mod model;
@@ -70,6 +71,10 @@ pub struct SourceView {
     pub styled: Vec<code::Styled>,
     pub selected: usize,
     pub column: usize,
+    /// When the file was last changed, to notice edits made elsewhere.
+    modified: Option<std::time::SystemTime>,
+    /// The file Tab switches to, when it is not a vulnerable/fixed pair.
+    pub other: Option<PathBuf>,
 }
 
 impl SourceView {
@@ -92,13 +97,35 @@ impl SourceView {
                 .map(|line| vec![(line.clone(), Default::default())])
                 .collect()
         };
+        let modified = std::fs::metadata(&path)
+            .and_then(|metadata| metadata.modified())
+            .ok();
         Self {
             path,
             lines,
             styled,
             selected: 0,
             column: 0,
+            modified,
+            other: None,
         }
+    }
+
+    /// Reads the file again if it changed since it was opened, keeping the
+    /// place. Returns whether it did.
+    fn refresh(&mut self) -> bool {
+        let modified = std::fs::metadata(&self.path)
+            .and_then(|metadata| metadata.modified())
+            .ok();
+        if modified == self.modified {
+            return false;
+        }
+        let mut fresh = Self::open(self.path.clone());
+        fresh.selected = self.selected.min(fresh.lines.len().saturating_sub(1));
+        fresh.column = self.column;
+        fresh.other = self.other.take();
+        *self = fresh;
+        true
     }
 
     pub fn file_name(&self) -> &str {
@@ -108,8 +135,12 @@ impl SourceView {
             .unwrap_or("")
     }
 
-    /// The other half of a vulnerable.sol / fixed.sol pair.
+    /// The other half of a vulnerable.sol / fixed.sol pair, or the file
+    /// this one was opened to compare with.
     pub fn sibling(&self) -> Option<PathBuf> {
+        if let Some(other) = &self.other {
+            return Some(other.clone()).filter(|path| path.is_file());
+        }
         let other = match self.file_name() {
             "vulnerable.sol" => "fixed.sol",
             "fixed.sol" => "vulnerable.sol",
@@ -214,6 +245,8 @@ pub struct App {
     pending_docs: Vec<(usize, usize, String)>,
     /// A one-off hint in the status bar, cleared by the next key.
     notice: Option<String>,
+    /// A file to open in the learner's editor once the screen is handed over.
+    pending_edit: Option<PathBuf>,
     quit: bool,
 }
 
@@ -258,6 +291,7 @@ impl App {
             docs_rx: None,
             pending_docs: Vec::new(),
             notice: None,
+            pending_edit: None,
             quit: false,
         };
         app.load_source();
@@ -319,10 +353,11 @@ impl App {
     fn chapter_detectors(&self, chapter: Chapter) -> Vec<&str> {
         let mut detectors: Vec<&str> = Vec::new();
         for step in &self.steps[self.chapter_steps(chapter)] {
-            if let Some(detector) = step.detector.as_deref()
-                && !detectors.contains(&detector)
-            {
-                detectors.push(detector);
+            let names = step.detector.iter().chain(&step.answer);
+            for detector in names.map(String::as_str) {
+                if !detectors.contains(&detector) {
+                    detectors.push(detector);
+                }
             }
         }
         detectors
@@ -353,11 +388,41 @@ impl App {
     }
 
     fn load_source(&mut self) {
-        self.source = self
-            .current()
-            .target
-            .as_deref()
-            .map(|target| SourceView::open(self.root.join(target)));
+        if let Err(error) = self.prepare_work_copy() {
+            self.notice = Some(error);
+        }
+        self.source = self.current().file(&self.root).map(SourceView::open);
+    }
+
+    /// The original of the file a `fix` step works on.
+    fn original(&self) -> Option<PathBuf> {
+        let target = self.current().target.as_deref()?;
+        Some(self.root.join(target))
+    }
+
+    /// Copies the target of a `fix` step into the working directory the first
+    /// time the step is opened, so the lesson files stay as they are.
+    fn prepare_work_copy(&self) -> Result<(), String> {
+        let step = self.current();
+        if step.expected != Expected::Fix {
+            return Ok(());
+        }
+        let (Some(original), Some(copy)) = (self.original(), step.file(&self.root)) else {
+            return Ok(());
+        };
+        if copy.exists() {
+            return Ok(());
+        }
+        let copied = copy
+            .parent()
+            .map_or(Ok(()), std::fs::create_dir_all)
+            .and_then(|()| std::fs::copy(&original, &copy));
+        copied.map(|_| ()).map_err(|error| {
+            t!(
+                format!("Cannot make a working copy: {error}"),
+                format!("作業用のコピーを作れません: {error}")
+            )
+        })
     }
 
     /// Asks Slither for its version and its detector documentation, in the background.
@@ -497,9 +562,15 @@ impl App {
                 self.steps[index].title.get()
             ));
         }
-        text.push_str(t!(
-            "\nstep N goes to a step · chapter lists the chapters",
-            "\nstep N で移動 · chapter で章の一覧"
+        // From another chapter, its steps are reached by naming it.
+        let step = if chapter == self.current().chapter {
+            "step N".to_owned()
+        } else {
+            format!("step {} N", chapter.key())
+        };
+        text.push_str(&t!(
+            format!("\n{step} goes to a step · chapter lists the chapters"),
+            format!("\n{step} で移動 · chapter で章の一覧")
         ));
         text
     }
@@ -623,17 +694,30 @@ impl App {
                 }
             }
             "step" => {
-                let range = self.chapter_steps(self.current().chapter);
-                match args.first().and_then(|value| value.parse::<usize>().ok()) {
+                // step N in this chapter, or step NAME N in another one.
+                let (chapter, number) = match args.as_slice() {
+                    [name, number] => (self.chapter_arg("step", name), Some(*number)),
+                    [number] => (Ok(self.current().chapter), Some(*number)),
+                    _ => (Ok(self.current().chapter), None),
+                };
+                let chapter = match chapter {
+                    Ok(chapter) => chapter,
+                    Err(message) => {
+                        self.push(&command, message, Status::Error);
+                        return;
+                    }
+                };
+                let range = self.chapter_steps(chapter);
+                match number.and_then(|value| value.parse::<usize>().ok()) {
                     Some(number) if (1..=range.len()).contains(&number) => {
                         self.go_to_step(range.start + number - 1);
                     }
                     _ => {
                         let total = range.len();
-                        let chapter = self.current().chapter.label();
+                        let label = chapter.label();
                         let message = t!(
-                            format!("step: give a number from 1 to {total} ({chapter})."),
-                            format!("step: 1〜{total} の番号を指定してください（{chapter}）。")
+                            format!("step: give a number from 1 to {total} ({label}). step NAME N goes to another chapter."),
+                            format!("step: 1〜{total} の番号を指定してください（{label}）。step 章の名前 N で別の章へ移れます。")
                         );
                         self.push(&command, message, Status::Error);
                     }
@@ -734,6 +818,24 @@ impl App {
                     None => self.open_viewer(),
                 }
             }
+            "answer" => {
+                if self.current().expected == Expected::Answer {
+                    let docs = match &self.docs {
+                        Some(Ok(docs)) => Some(docs.as_slice()),
+                        _ => None,
+                    };
+                    let verdict = grade::answer(self.current(), &words[1..], docs);
+                    self.push(&command, "", Status::Note);
+                    self.record(self.step, verdict);
+                } else {
+                    let message = t!(
+                        "answer: this step asks no question. Challenges ask one in their first step.",
+                        "answer: この課題には答える問いがありません。腕試しの最初の手順で使います。"
+                    );
+                    self.push(&command, message, Status::Error);
+                }
+            }
+            "edit" | "reset" | "diff" | "solution" => self.challenge_command(&command, &words),
             "cd" => self.push(
                 &command,
                 t!(
@@ -743,6 +845,96 @@ impl App {
                 Status::Error,
             ),
             _ => self.run_external(&command),
+        }
+    }
+
+    /// `edit`, `reset`, `diff` and `solution`, which work on the working copy
+    /// of a challenge's `fix` step.
+    fn challenge_command(&mut self, command: &str, words: &[String]) {
+        let step = self.current();
+        let (Some(original), Some(copy), Expected::Fix) =
+            (self.original(), step.file(&self.root), step.expected)
+        else {
+            let message = t!(
+                format!(
+                    "{}: works in the fix step of a challenge. Lesson files stay as they are.",
+                    words[0]
+                ),
+                format!(
+                    "{}: 腕試しの「直す」手順で使います。課題のファイルは書き換えません。",
+                    words[0]
+                )
+            );
+            return self.push(command, message, Status::Error);
+        };
+        let name = copy
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or_default()
+            .to_owned();
+        match words[0].as_str() {
+            "edit" => self.pending_edit = Some(copy),
+            "reset" if words.get(1).map(String::as_str) == Some("--yes") => {
+                match std::fs::copy(&original, &copy) {
+                    Ok(_) => {
+                        let message = t!(
+                            format!("{name} is back as it was."),
+                            format!("{name} を最初の状態に戻しました。")
+                        );
+                        self.push(command, message, Status::Note);
+                        if let Some(source) = self.source.as_mut() {
+                            source.refresh();
+                        }
+                    }
+                    Err(error) => self.push(command, format!("reset: {error}"), Status::Error),
+                }
+            }
+            "reset" => {
+                let message = t!(
+                    format!(
+                        "reset puts {name} back as it was and throws away your changes. To do it, type reset --yes"
+                    ),
+                    format!(
+                        "reset は {name} を最初の状態に戻し、あなたの変更を捨てます。戻すなら reset --yes と入力してください。"
+                    )
+                );
+                self.push(command, message, Status::Note);
+            }
+            "diff" => {
+                let read = |path: &Path| std::fs::read_to_string(path).unwrap_or_default();
+                let changes = diff::unified(&read(&original), &read(&copy));
+                let output = if changes.is_empty() {
+                    t!(
+                        format!("No changes to {name} yet. edit opens it in your editor."),
+                        format!("{name} はまだ変更されていません。edit でエディタを開きます。")
+                    )
+                } else {
+                    changes
+                };
+                self.push(command, output, Status::Note);
+                self.scroll = Scroll::LatestCommand;
+            }
+            _ => match self.current().solution.as_deref() {
+                Some(solution) if self.passed[self.step] => {
+                    let mut viewer = SourceView::open(self.root.join(solution));
+                    viewer.other = Some(copy);
+                    self.viewer = Some(viewer);
+                }
+                Some(_) => {
+                    let message = t!(
+                        "solution opens once you clear this step. Stuck? diff shows what you changed, and help DETECTOR how to fix each finding.",
+                        "solution はこの手順をクリアすると開けます。行き詰まったら、diff で自分の変更を、help DETECTOR で直し方を確かめてください。"
+                    );
+                    self.push(command, message, Status::Note);
+                }
+                None => {
+                    let message = t!(
+                        "solution: this challenge has no model solution.",
+                        "solution: この腕試しには模範解答がありません。"
+                    );
+                    self.push(command, message, Status::Error);
+                }
+            },
         }
     }
 
@@ -867,7 +1059,8 @@ impl App {
     }
 
     fn receive(&mut self) -> bool {
-        let mut changed = false;
+        // A file edited in another window shows up in the code pane.
+        let mut changed = self.source.as_mut().is_some_and(SourceView::refresh);
         if let Some(rx) = &self.version_rx
             && let Ok(result) = rx.try_recv()
         {
@@ -924,7 +1117,42 @@ impl App {
         }
         let output = scan::strip_ansi(&entry.output);
         let result = RunResult { output, status };
-        let verdict = grade::evaluate(&self.steps[step], &self.root, &entry.command, &result);
+        let docs = match &self.docs {
+            Some(Ok(docs)) => Some(docs.as_slice()),
+            _ => None,
+        };
+        // On an `answer` step Slither is for looking around; `answer` grades.
+        if self.steps[step].expected != Expected::Answer {
+            let verdict =
+                grade::evaluate(&self.steps[step], &self.root, &entry.command, &result, docs);
+            self.record(step, verdict);
+        }
+        if step != self.step {
+            return;
+        }
+        self.scroll = if self.steps[step].expected == Expected::Detectors {
+            Scroll::LatestCommand
+        } else {
+            Scroll::Bottom
+        };
+        if let Some(source) = self.source.as_mut() {
+            source.refresh();
+        }
+        if let Some(name) = self
+            .source
+            .as_ref()
+            .map(|source| source.file_name().to_owned())
+        {
+            let marks = self.marks_for(&name);
+            if let (Some(source), Some(first)) = (self.source.as_mut(), marks.points().first()) {
+                source.selected = first - 1;
+            }
+        }
+    }
+
+    /// Records `verdict` on the latest entry of `step`, saves a clear and opens
+    /// the completion page it earns.
+    fn record(&mut self, step: usize, verdict: Result<(), String>) {
         let mut save_error = None;
         let was_all_clear = self.all_clear();
         let chapter = self.steps[step].chapter;
@@ -954,24 +1182,6 @@ impl App {
                 status: Status::Error,
                 verdict: None,
             });
-        }
-        if step != self.step {
-            return;
-        }
-        self.scroll = if self.steps[step].expected == Expected::Detectors {
-            Scroll::LatestCommand
-        } else {
-            Scroll::Bottom
-        };
-        if let Some(name) = self
-            .source
-            .as_ref()
-            .map(|source| source.file_name().to_owned())
-        {
-            let marks = self.marks_for(&name);
-            if let (Some(source), Some(first)) = (self.source.as_mut(), marks.points().first()) {
-                source.selected = first - 1;
-            }
         }
     }
 
@@ -1191,6 +1401,10 @@ impl App {
                 }
                 dirty = true;
             }
+            if let Some(path) = self.pending_edit.take() {
+                self.edit(terminal, &path)?;
+                dirty = true;
+            }
         }
         if let Some(running) = self.running.take() {
             running.job.cancel();
@@ -1199,6 +1413,75 @@ impl App {
                 if let Ok(Message::Finished(_)) = self.rx.recv_timeout(Duration::from_millis(50)) {
                     break;
                 }
+            }
+        }
+        Ok(())
+    }
+}
+
+impl App {
+    /// Hands the terminal to the learner's editor ($VISUAL, $EDITOR or vi)
+    /// to change `path`, then takes it back.
+    fn edit(
+        &mut self,
+        terminal: &mut ratatui::DefaultTerminal,
+        path: &Path,
+    ) -> Result<(), Box<dyn Error>> {
+        let editor = ["VISUAL", "EDITOR"]
+            .iter()
+            .filter_map(|name| std::env::var(name).ok())
+            .find(|value| !value.trim().is_empty())
+            .unwrap_or_else(|| "vi".to_owned());
+        let mut words = shlex::split(&editor).unwrap_or_default();
+        if words.is_empty() {
+            words.push("vi".to_owned());
+        }
+        crossterm::execute!(
+            std::io::stdout(),
+            DisableMouseCapture,
+            DisableBracketedPaste
+        )?;
+        ratatui::restore();
+        let status = std::process::Command::new(&words[0])
+            .args(&words[1..])
+            .arg(path)
+            .current_dir(path.parent().unwrap_or(Path::new(".")))
+            .status();
+        *terminal = ratatui::init();
+        crossterm::execute!(std::io::stdout(), EnableMouseCapture, EnableBracketedPaste)?;
+        terminal.clear()?;
+        let command = "edit";
+        let shown = path.strip_prefix(&self.root).unwrap_or(path).display();
+        match status {
+            Ok(status) if status.success() => {
+                if let Some(source) = self.source.as_mut() {
+                    source.refresh();
+                }
+                let message = t!(
+                    "Saved changes show in the code pane. Run slither on the file to check them.",
+                    "保存した変更はコード欄に出ます。slither で解析して確かめてください。"
+                );
+                self.push(command, message, Status::Note);
+            }
+            Ok(status) => {
+                let message = t!(
+                    format!("{} ended with {status}.", words[0]),
+                    format!("{} が {status} で終了しました。", words[0])
+                );
+                self.push(command, message, Status::Error);
+            }
+            Err(error) => {
+                let message = t!(
+                    format!(
+                        "Cannot start {}: {error}. Set EDITOR to your editor, or change {} in another window.",
+                        words[0], shown
+                    ),
+                    format!(
+                        "{} を起動できません: {error}。EDITOR に使うエディタを設定するか、別のウィンドウで {} を直してください。",
+                        words[0], shown
+                    )
+                );
+                self.push(command, message, Status::Error);
             }
         }
         Ok(())
@@ -1371,6 +1654,10 @@ mod tests {
             explanation: Default::default(),
             detector: None,
             expected: Expected::Version,
+            impact: Vec::new(),
+            answer: Vec::new(),
+            keep: Vec::new(),
+            solution: None,
         }
     }
 
@@ -1537,6 +1824,12 @@ mod tests {
         assert_eq!(app.step, 4);
         type_line(&mut app, "step 4");
         assert_eq!(app.step, 4, "High has only three steps");
+        type_line(&mut app, "step basics 2");
+        assert_eq!(app.step, 1);
+        type_line(&mut app, "step high 1");
+        assert_eq!(app.step, 2);
+        type_line(&mut app, "step nowhere 1");
+        assert_eq!(app.step, 2);
         type_line(&mut app, "chapter b");
         assert_eq!(app.step, 0);
         type_line(&mut app, "chapter nowhere");

@@ -133,6 +133,38 @@ lessons/<detector>/
 最後に `./lab --lang en` と `./lab --lang ja` を開き、追加した課題を実際に解いてみてください。
 コード欄で警告の行に印が付くこと、説明がどちらの言語でも画面に収まることも確かめます。
 
+## 腕試しの問題を追加する
+
+腕試しの問題は、複数の不具合を仕込んだヒントのないコントラクト 1 つで、`catalog.json` の 2 手順になります。
+見つける手順では警告を出す detector を答え、直す手順ではコピーを書き換えてその警告をなくします。
+
+```text
+challenges/<level>-<n>/
+├── README.md       英語。状況、進め方、ヒントを書き、答えは書かない
+├── README.ja.md    日本語
+└── <Name>.sol
+challenges/solutions/<level>-<n>/<Name>.sol   模範解答。警告ごとに解説のコメントを付ける
+```
+
+- 仕込む不具合は、課題のある detector で見つかるものにする。どの警告も課題で教えた直し方で直せるようにするため
+- `slither <Name>.sol` を実行し、問題の影響度の警告が仕込んだものとちょうど一致することを確かめる。下の影響度の警告は残ってもよいが、問題より上の影響度の警告は出さない
+- 模範解答ではコントラクトの関数をすべて残し、コードを消さずに直す
+
+2 つの手順は `target`、`solc`、`sample`、`impact` が共通で、次の項目を足します。
+
+| 項目 | 内容 |
+| --- | --- |
+| `chapter` | `challenge` |
+| `detector` | `null` |
+| `impact` | 問題が扱う影響度。`["High"]` など。最終問題は `["High", "Medium", "Low"]` |
+| `expected` | 見つける手順は `answer`、直す手順は `fix` |
+| `answer` | 見つける手順で、対象に警告を出す `impact` の detector を名前順に並べたもの |
+| `keep` | 直す手順で、修正後も残すべき関数 |
+| `solution` | 直す手順で、模範解答のパス |
+
+トップの README 2 つにある腕試しの表に、問題の行を足してください。答えの detector は載せません。
+`./lab check` はコントラクトを Slither で解析し、警告を `answer` と突き合わせます。模範解答も解析し、直す手順をクリアできることと `keep` の関数が残っていることを確かめます。
+
 ## 新しい Slither に上げる
 
 1. 新しい版の `slither-analyzer` を入れ、`.github/workflows/ci.yml`、上の表、README の版を上げる

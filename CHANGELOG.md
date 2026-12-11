@@ -2,6 +2,13 @@
 
 English | [日本語](CHANGELOG.ja.md)
 
+## Unreleased
+
+- A Challenge chapter: 7 problems in 14 steps, two each for High, Medium and Low and a final one that mixes all three. Each problem is a contract with no hints. Name the detectors that report with `answer`, then fix your own copy until they are gone
+- Fix steps work on a copy in `.slither-lab-work/`, with `edit`, `diff`, `reset --yes` and, once cleared, `solution`
+- `step NAME N` goes to a step in another chapter, and `steps NAME` lists its steps with that command
+- Clearing High, Medium or Low points you to its challenge
+
 ## 1.0.0 - 2026-12-08
 
 The first release.

@@ -133,6 +133,38 @@ At the end, it also compares the lessons with `slither --list-detectors` and fai
 Then open `./lab --lang en` and `./lab --lang ja` and solve your lesson for real.
 Check that the code pane marks the lines the warning points at, and that the text fits the screen in both languages.
 
+## Adding a challenge
+
+A challenge is one contract with several bugs and no hints, and takes two steps in `catalog.json`.
+On the find step the learner names the detectors that report; on the fix step they edit a copy until those findings are gone.
+
+```text
+challenges/<level>-<n>/
+├── README.md       English: the story, how it works and hints, never the answers
+├── README.ja.md    Japanese
+└── <Name>.sol
+challenges/solutions/<level>-<n>/<Name>.sol   the model fix, with a note on each finding
+```
+
+- Plant bugs whose detectors have a lesson, so that every finding can be fixed the way a lesson shows
+- Check with `slither <Name>.sol` that the findings of the challenge's impact are exactly the ones you planted. Findings of lower levels may stay, but a challenge must not show findings of a higher level than its own
+- The solution keeps every function of the contract and fixes the findings instead of removing code
+
+The two steps share `target`, `solc`, `sample` and `impact`, and add these fields:
+
+| Field | Meaning |
+| --- | --- |
+| `chapter` | `challenge` |
+| `detector` | `null` |
+| `impact` | The levels the challenge is about, such as `["High"]`. The final one has `["High", "Medium", "Low"]` |
+| `expected` | `answer` for the find step, `fix` for the fix step |
+| `answer` | Find step: the detectors of `impact` that report on the target, sorted |
+| `keep` | Fix step: the functions the fix must keep |
+| `solution` | Fix step: the path of the model solution |
+
+Add a row for the challenge to the Challenge table in both top-level READMEs, without its detectors.
+`./lab check` runs Slither on the contract and compares the findings with `answer`. It also runs Slither on the solution, which must clear the fix step and keep the functions in `keep`.
+
 ## Moving to a newer Slither
 
 1. Install the new `slither-analyzer` and raise its version in `.github/workflows/ci.yml`, the table above and the README

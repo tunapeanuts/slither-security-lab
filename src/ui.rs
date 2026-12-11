@@ -155,6 +155,8 @@ fn chapter_color(chapter: Chapter) -> Color {
         Chapter::Low => Color::Green,
         Chapter::Informational => Color::Blue,
         Chapter::Optimization => Color::Magenta,
+        // Orange, apart from every impact colour.
+        Chapter::Challenge => Color::Indexed(208),
     }
 }
 
@@ -285,7 +287,41 @@ fn goal(step: &Step) -> String {
             format!("Confirm that {detector} finds nothing"),
             format!("{detector} の警告が 0 件になることを確かめる")
         ),
+        Expected::Answer => {
+            let impact = step.impact_label();
+            t!(
+                format!(
+                    "Name every {impact} detector that reports on {}",
+                    file_name(step)
+                ),
+                format!(
+                    "{} に警告を出す {impact} の detector をすべて答える",
+                    file_name(step)
+                )
+            )
+        }
+        Expected::Fix => {
+            let impact = step.impact_label();
+            t!(
+                format!(
+                    "Fix {} until slither reports no {impact} findings",
+                    file_name(step)
+                ),
+                format!(
+                    "{} を直し、slither の {impact} の警告を 0 件にする",
+                    file_name(step)
+                )
+            )
+        }
     }
+}
+
+fn file_name(step: &Step) -> &str {
+    step.target
+        .as_deref()
+        .and_then(|target| std::path::Path::new(target).file_name())
+        .and_then(|name| name.to_str())
+        .unwrap_or_default()
 }
 
 /// A label in a fixed column with its text wrapped beside it.
@@ -328,11 +364,31 @@ fn guide_lines(app: &App, width: usize) -> Vec<Line<'static>> {
     lines.extend(labeled(t!("Goal", "目標"), &goal(step), goal_style, width));
     let help = match (&step.detector, step.expected) {
         (Some(detector), _) => Some(format!("help {detector}")),
-        (None, Expected::Detectors) => {
+        (None, Expected::Detectors | Expected::Answer | Expected::Fix) => {
             Some(t!("help <check name>", "help <Check の名前>").to_owned())
         }
         _ => None,
     };
+    let tools: &[(&str, &str)] = match step.expected {
+        Expected::Answer => &[(
+            "answer NAME…",
+            t!(" names the detectors", " で detector の名前を答える"),
+        )],
+        Expected::Fix => &[
+            ("edit", t!(" opens your editor · ", " でエディタを開く · ")),
+            ("diff", t!(" your changes · ", " で変更を見る · ")),
+            ("reset --yes", t!(" starts over", " で最初に戻す")),
+        ],
+        _ => &[],
+    };
+    if !tools.is_empty() {
+        let mut segments = Vec::new();
+        for (command, what) in tools {
+            segments.push((*command, fg(ACCENT)));
+            segments.push((*what, fg(DIM)));
+        }
+        lines.extend(labeled_segments(t!("Use", "使う"), &segments, width));
+    }
     if let Some(help) = help {
         lines.extend(labeled_segments(
             t!("Docs", "詳しく"),
@@ -442,11 +498,18 @@ fn code_lines(
 fn draw_code_pane(frame: &mut Frame, app: &App, source: &SourceView, area: Rect) {
     app.code_area.set(Some(area));
     let marks = app.marks_for(source.file_name());
-    let title = Line::from(vec![
+    let mut title = vec![
         Span::raw(" "),
         Span::styled(source.file_name().to_owned(), bold()),
         Span::raw(" "),
-    ]);
+    ];
+    if app.current().expected == Expected::Fix {
+        title.push(Span::styled(
+            t!("your copy ", "作業用のコピー "),
+            fg(chapter_color(Chapter::Challenge)),
+        ));
+    }
+    let title = Line::from(title);
     let right = if marks.is_empty() {
         Line::styled(t!(" F2 full screen ", " F2 で全画面 "), fg(DIM))
     } else {
@@ -1141,9 +1204,11 @@ fn draw_celebration(frame: &mut Frame, app: &App, area: Rect, elapsed: Duration)
     let inner_width = usize::from(column_width).saturating_sub(2);
     let mut body = vec![section(t!("Detectors you used", "身につけた detector"))];
     // Every chapter with how many detectors it taught, in its colour.
+    // Challenges test detectors taught in the other chapters, so they add none.
     let items = app
         .chapters()
         .into_iter()
+        .filter(|chapter| *chapter != Chapter::Challenge)
         .map(|chapter| {
             vec![
                 Span::styled(chapter.label().to_owned(), fg(chapter_color(chapter))),
@@ -1428,7 +1493,12 @@ fn draw_chapter_clear(
     ));
     head.push(Line::default());
 
-    let mut body = vec![section(t!("Detectors you used", "身につけた detector"))];
+    let heading = if chapter == Chapter::Challenge {
+        t!("Detectors you found and fixed", "見つけて直した detector")
+    } else {
+        t!("Detectors you used", "身につけた detector")
+    };
+    let mut body = vec![section(heading)];
     let items = detectors
         .iter()
         .map(|detector| vec![Span::styled((*detector).to_owned(), fg(color))])
@@ -1445,14 +1515,50 @@ fn draw_chapter_clear(
         body.push(Line::default());
         body.push(section(t!("Next chapter", "次の章")));
         let left = app.chapter_detectors(next).len();
+        let what = if next == Chapter::Challenge {
+            let problems = app.chapter_steps(next).len() / 2;
+            t!(
+                format!("{} · {problems} problem{}", next.label(), plural(problems)),
+                format!("{} · {problems} 問", next.label())
+            )
+        } else {
+            t!(
+                format!("{} · {left} detector{}", next.label(), plural(left)),
+                format!("{} · {left} 個の detector", next.label())
+            )
+        };
         body.push(Line::from(vec![
             Span::raw("  "),
             Span::styled(format!("$ chapter {}", next.key()), fg(ACCENT)),
             Span::raw("  "),
+            Span::styled(what, fg(DIM)),
+        ]));
+    }
+    // A challenge on this chapter's impact level tests what it taught: point
+    // at its first step not cleared yet.
+    let challenges = app.chapter_steps(Chapter::Challenge);
+    let challenge = challenges
+        .clone()
+        .find(|&index| {
+            let step = &app.steps[index];
+            step.chapter == Chapter::Challenge
+                && !app.passed[index]
+                && matches!(step.impact.as_slice(), [impact] if impact.eq_ignore_ascii_case(chapter.key()))
+        })
+        .map(|index| index - challenges.start + 1);
+    if let Some(number) = challenge
+        && next != Some(Chapter::Challenge)
+    {
+        body.push(Line::default());
+        body.push(section(t!("Test yourself", "腕試し")));
+        body.push(Line::from(vec![
+            Span::raw("  "),
+            Span::styled(format!("$ step challenge {number}"), fg(ACCENT)),
+            Span::raw("  "),
             Span::styled(
                 t!(
-                    format!("{} · {left} detector{}", next.label(), plural(left)),
-                    format!("{} · {left} 個の detector", next.label())
+                    format!("find and fix {} problems on your own", chapter.label()),
+                    format!("{} の問題を自分で見つけて直す", chapter.label())
                 ),
                 fg(DIM),
             ),

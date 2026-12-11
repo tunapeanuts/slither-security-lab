@@ -4240,5 +4240,431 @@
     },
     "detector": "var-read-using-this",
     "expected": "clean"
+  },
+  {
+    "id": "challenge-high-1-find",
+    "chapter": "challenge",
+    "target": "challenges/high-1/Crowdfund.sol",
+    "solc": "0.8.20",
+    "sample": "slither Crowdfund.sol",
+    "detector": null,
+    "impact": [
+      "High"
+    ],
+    "title": {
+      "en": "High 1: find the problems",
+      "ja": "High 1: 問題を見つける"
+    },
+    "instruction": {
+      "en": "Crowdfund.sol takes pledges in Ether: the creator claims them if the goal is met, and backers take them back if not. Audit it before it goes live. Run every detector and pick out the findings Slither rates High.",
+      "ja": "Crowdfund.sol は Ether の支援を集める。目標に届けば作成者が受け取り、届かなければ支援者が取り戻す。公開の前に監査しよう。すべての detector で解析し、Slither が影響度 High とする警告を選び出す。"
+    },
+    "explanation": {
+      "en": "Each finding starts with Detector: NAME. help NAME shows its impact.",
+      "ja": "警告はそれぞれ Detector: 名前 の行で始まる。影響度は help 名前 で確かめられる。"
+    },
+    "expected": "answer",
+    "answer": [
+      "arbitrary-send-eth",
+      "reentrancy-eth",
+      "unchecked-transfer"
+    ]
+  },
+  {
+    "id": "challenge-high-1-fix",
+    "chapter": "challenge",
+    "target": "challenges/high-1/Crowdfund.sol",
+    "solc": "0.8.20",
+    "sample": "slither Crowdfund.sol",
+    "detector": null,
+    "impact": [
+      "High"
+    ],
+    "title": {
+      "en": "High 1: fix them",
+      "ja": "High 1: 直す"
+    },
+    "instruction": {
+      "en": "Fix the High findings in your copy of Crowdfund.sol. Make pledge, claim, refund and sendReward safe rather than removing them. Findings rated Medium or lower may stay.",
+      "ja": "作業用のコピーの Crowdfund.sol で High の警告を直そう。pledge、claim、refund、sendReward は消さずに安全にする。Medium 以下の警告は残ってもよい。"
+    },
+    "explanation": {
+      "en": "One change can clear more than one finding. Once this clears, solution shows a model fix with notes.",
+      "ja": "1 か所の修正で複数の警告が消えることもある。クリアすると solution で解説付きの模範解答を見られる。"
+    },
+    "expected": "fix",
+    "keep": [
+      "pledge",
+      "claim",
+      "refund",
+      "sendReward"
+    ],
+    "solution": "challenges/solutions/high-1/Crowdfund.sol"
+  },
+  {
+    "id": "challenge-high-2-find",
+    "chapter": "challenge",
+    "target": "challenges/high-2/Raffle.sol",
+    "solc": "0.8.20",
+    "sample": "slither Raffle.sol",
+    "detector": null,
+    "impact": [
+      "High"
+    ],
+    "title": {
+      "en": "High 2: find the problems",
+      "ja": "High 2: 問題を見つける"
+    },
+    "instruction": {
+      "en": "Raffle.sol sells raffle tickets, and the winner takes the whole pot. Audit it before it goes live. Run every detector and pick out the findings Slither rates High.",
+      "ja": "Raffle.sol はくじの券を売り、当選者が賞金をすべて受け取る。公開の前に監査しよう。すべての detector で解析し、Slither が影響度 High とする警告を選び出す。"
+    },
+    "explanation": {
+      "en": "Each finding starts with Detector: NAME. help NAME shows its impact.",
+      "ja": "警告はそれぞれ Detector: 名前 の行で始まる。影響度は help 名前 で確かめられる。"
+    },
+    "expected": "answer",
+    "answer": [
+      "msg-value-loop",
+      "suicidal",
+      "weak-prng"
+    ]
+  },
+  {
+    "id": "challenge-high-2-fix",
+    "chapter": "challenge",
+    "target": "challenges/high-2/Raffle.sol",
+    "solc": "0.8.20",
+    "sample": "slither Raffle.sol",
+    "detector": null,
+    "impact": [
+      "High"
+    ],
+    "title": {
+      "en": "High 2: fix them",
+      "ja": "High 2: 直す"
+    },
+    "instruction": {
+      "en": "Fix the High findings in your copy of Raffle.sol. Make buyTickets, draw and close safe rather than removing them. Findings rated Medium or lower may stay.",
+      "ja": "作業用のコピーの Raffle.sol で High の警告を直そう。buyTickets、draw、close は消さずに安全にする。Medium 以下の警告は残ってもよい。"
+    },
+    "explanation": {
+      "en": "weak-prng has no fix inside the contract alone: the lesson took the number from an oracle. Once this clears, solution shows a model fix with notes.",
+      "ja": "weak-prng はコントラクトの中だけでは直せない。講座ではオラクルから乱数を受け取った。クリアすると solution で解説付きの模範解答を見られる。"
+    },
+    "expected": "fix",
+    "keep": [
+      "buyTickets",
+      "draw",
+      "close"
+    ],
+    "solution": "challenges/solutions/high-2/Raffle.sol"
+  },
+  {
+    "id": "challenge-medium-1-find",
+    "chapter": "challenge",
+    "target": "challenges/medium-1/Payroll.sol",
+    "solc": "0.8.20",
+    "sample": "slither Payroll.sol",
+    "detector": null,
+    "impact": [
+      "Medium"
+    ],
+    "title": {
+      "en": "Medium 1: find the problems",
+      "ja": "Medium 1: 問題を見つける"
+    },
+    "instruction": {
+      "en": "Payroll.sol pays employees for the days they work. Audit it before it goes live. Run every detector and pick out the findings Slither rates Medium.",
+      "ja": "Payroll.sol は働いた日数に応じて給料を払う。公開の前に監査しよう。すべての detector で解析し、Slither が影響度 Medium とする警告を選び出す。"
+    },
+    "explanation": {
+      "en": "Each finding starts with Detector: NAME. help NAME shows its impact.",
+      "ja": "警告はそれぞれ Detector: 名前 の行で始まる。影響度は help 名前 で確かめられる。"
+    },
+    "expected": "answer",
+    "answer": [
+      "divide-before-multiply",
+      "tx-origin",
+      "unchecked-send"
+    ]
+  },
+  {
+    "id": "challenge-medium-1-fix",
+    "chapter": "challenge",
+    "target": "challenges/medium-1/Payroll.sol",
+    "solc": "0.8.20",
+    "sample": "slither Payroll.sol",
+    "detector": null,
+    "impact": [
+      "Medium"
+    ],
+    "title": {
+      "en": "Medium 1: fix them",
+      "ja": "Medium 1: 直す"
+    },
+    "instruction": {
+      "en": "Fix the Medium findings in your copy of Payroll.sol. Make setSalary, logDays and withdraw safe rather than removing them. Findings rated Low or lower may stay.",
+      "ja": "作業用のコピーの Payroll.sol で Medium の警告を直そう。setSalary、logDays、withdraw は消さずに安全にする。Low 以下の警告は残ってもよい。"
+    },
+    "explanation": {
+      "en": "One change can clear more than one finding. Once this clears, solution shows a model fix with notes.",
+      "ja": "1 か所の修正で複数の警告が消えることもある。クリアすると solution で解説付きの模範解答を見られる。"
+    },
+    "expected": "fix",
+    "keep": [
+      "setSalary",
+      "logDays",
+      "withdraw"
+    ],
+    "solution": "challenges/solutions/medium-1/Payroll.sol"
+  },
+  {
+    "id": "challenge-medium-2-find",
+    "chapter": "challenge",
+    "target": "challenges/medium-2/Market.sol",
+    "solc": "0.8.20",
+    "sample": "slither Market.sol",
+    "detector": null,
+    "impact": [
+      "Medium"
+    ],
+    "title": {
+      "en": "Medium 2: find the problems",
+      "ja": "Medium 2: 問題を見つける"
+    },
+    "instruction": {
+      "en": "Market.sol is a private market: sellers list items for tokens and choose who may buy them. Audit it before it goes live. Run every detector and pick out the findings Slither rates Medium.",
+      "ja": "Market.sol は招待制のマーケット。出品者はトークンの価格で品物を出し、買える人を選ぶ。公開の前に監査しよう。すべての detector で解析し、Slither が影響度 Medium とする警告を選び出す。"
+    },
+    "explanation": {
+      "en": "Each finding starts with Detector: NAME. help NAME shows its impact.",
+      "ja": "警告はそれぞれ Detector: 名前 の行で始まる。影響度は help 名前 で確かめられる。"
+    },
+    "expected": "answer",
+    "answer": [
+      "incorrect-equality",
+      "mapping-deletion",
+      "reentrancy-no-eth"
+    ]
+  },
+  {
+    "id": "challenge-medium-2-fix",
+    "chapter": "challenge",
+    "target": "challenges/medium-2/Market.sol",
+    "solc": "0.8.20",
+    "sample": "slither Market.sol",
+    "detector": null,
+    "impact": [
+      "Medium"
+    ],
+    "title": {
+      "en": "Medium 2: fix them",
+      "ja": "Medium 2: 直す"
+    },
+    "instruction": {
+      "en": "Fix the Medium findings in your copy of Market.sol. Make list, allow, cancel, buy, withdrawFees and close safe rather than removing them. Findings rated Low or lower may stay.",
+      "ja": "作業用のコピーの Market.sol で Medium の警告を直そう。list、allow、cancel、buy、withdrawFees、close は消さずに安全にする。Low 以下の警告は残ってもよい。"
+    },
+    "explanation": {
+      "en": "For mapping-deletion, think about what is left when the same item is listed again. Once this clears, solution shows a model fix with notes.",
+      "ja": "mapping-deletion は、同じ品物がもう一度出品されたときに何が残るかを考える。クリアすると solution で解説付きの模範解答を見られる。"
+    },
+    "expected": "fix",
+    "keep": [
+      "list",
+      "allow",
+      "cancel",
+      "buy",
+      "withdrawFees",
+      "close"
+    ],
+    "solution": "challenges/solutions/medium-2/Market.sol"
+  },
+  {
+    "id": "challenge-low-1-find",
+    "chapter": "challenge",
+    "target": "challenges/low-1/Treasury.sol",
+    "solc": "0.8.20",
+    "sample": "slither Treasury.sol",
+    "detector": null,
+    "impact": [
+      "Low"
+    ],
+    "title": {
+      "en": "Low 1: find the problems",
+      "ja": "Low 1: 問題を見つける"
+    },
+    "instruction": {
+      "en": "Treasury.sol holds the protocol's fees. Its admin sets the fee rate and who collects the funds. Audit it before it goes live. Run every detector and pick out the findings Slither rates Low.",
+      "ja": "Treasury.sol はプロトコルの手数料を預かる。管理者が手数料率と受取人を決める。公開の前に監査しよう。すべての detector で解析し、Slither が影響度 Low とする警告を選び出す。"
+    },
+    "explanation": {
+      "en": "Each finding starts with Detector: NAME. help NAME shows its impact.",
+      "ja": "警告はそれぞれ Detector: 名前 の行で始まる。影響度は help 名前 で確かめられる。"
+    },
+    "expected": "answer",
+    "answer": [
+      "events-access",
+      "events-maths",
+      "missing-zero-check"
+    ]
+  },
+  {
+    "id": "challenge-low-1-fix",
+    "chapter": "challenge",
+    "target": "challenges/low-1/Treasury.sol",
+    "solc": "0.8.20",
+    "sample": "slither Treasury.sol",
+    "detector": null,
+    "impact": [
+      "Low"
+    ],
+    "title": {
+      "en": "Low 1: fix them",
+      "ja": "Low 1: 直す"
+    },
+    "instruction": {
+      "en": "Fix the Low findings in your copy of Treasury.sol. Make setAdmin, setCollector, setFee and sweep safe rather than removing them. Informational and Optimization findings may stay.",
+      "ja": "作業用のコピーの Treasury.sol で Low の警告を直そう。setAdmin、setCollector、setFee、sweep は消さずに安全にする。Informational と Optimization の警告は残ってもよい。"
+    },
+    "explanation": {
+      "en": "missing-zero-check also looks at the constructor. Once this clears, solution shows a model fix with notes.",
+      "ja": "missing-zero-check はコンストラクタも見ている。クリアすると solution で解説付きの模範解答を見られる。"
+    },
+    "expected": "fix",
+    "keep": [
+      "setAdmin",
+      "setCollector",
+      "setFee",
+      "sweep"
+    ],
+    "solution": "challenges/solutions/low-1/Treasury.sol"
+  },
+  {
+    "id": "challenge-low-2-find",
+    "chapter": "challenge",
+    "target": "challenges/low-2/Airdrop.sol",
+    "solc": "0.8.20",
+    "sample": "slither Airdrop.sol",
+    "detector": null,
+    "impact": [
+      "Low"
+    ],
+    "title": {
+      "en": "Low 2: find the problems",
+      "ja": "Low 2: 問題を見つける"
+    },
+    "instruction": {
+      "en": "Airdrop.sol sends the same amount of tokens to everyone who registered. Audit it before it goes live. Run every detector and pick out the findings Slither rates Low.",
+      "ja": "Airdrop.sol は登録した全員に同じ量のトークンを配る。公開の前に監査しよう。すべての detector で解析し、Slither が影響度 Low とする警告を選び出す。"
+    },
+    "explanation": {
+      "en": "Each finding starts with Detector: NAME. help NAME shows its impact.",
+      "ja": "警告はそれぞれ Detector: 名前 の行で始まる。影響度は help 名前 で確かめられる。"
+    },
+    "expected": "answer",
+    "answer": [
+      "calls-loop",
+      "incorrect-modifier",
+      "reentrancy-events"
+    ]
+  },
+  {
+    "id": "challenge-low-2-fix",
+    "chapter": "challenge",
+    "target": "challenges/low-2/Airdrop.sol",
+    "solc": "0.8.20",
+    "sample": "slither Airdrop.sol",
+    "detector": null,
+    "impact": [
+      "Low"
+    ],
+    "title": {
+      "en": "Low 2: fix them",
+      "ja": "Low 2: 直す"
+    },
+    "instruction": {
+      "en": "Fix the Low findings in your copy of Airdrop.sol. Make register and airdrop safe rather than removing them. Informational and Optimization findings may stay.",
+      "ja": "作業用のコピーの Airdrop.sol で Low の警告を直そう。register、airdrop は消さずに安全にする。Informational と Optimization の警告は残ってもよい。"
+    },
+    "explanation": {
+      "en": "For calls-loop, the lesson let each recipient claim their share instead. Once this clears, solution shows a model fix with notes.",
+      "ja": "calls-loop は、講座では各自に受け取りに来てもらう形に変えた。クリアすると solution で解説付きの模範解答を見られる。"
+    },
+    "expected": "fix",
+    "keep": [
+      "register",
+      "airdrop"
+    ],
+    "solution": "challenges/solutions/low-2/Airdrop.sol"
+  },
+  {
+    "id": "challenge-final-find",
+    "chapter": "challenge",
+    "target": "challenges/final/Vault.sol",
+    "solc": "0.8.20",
+    "sample": "slither Vault.sol",
+    "detector": null,
+    "impact": [
+      "High",
+      "Medium",
+      "Low"
+    ],
+    "title": {
+      "en": "Final: find the problems",
+      "ja": "最終問題: 問題を見つける"
+    },
+    "instruction": {
+      "en": "Vault.sol holds users' tokens, and a keeper puts them to work. Audit it before it goes live. Run every detector and pick out every finding Slither rates High, Medium or Low.",
+      "ja": "Vault.sol は利用者のトークンを預かり、keeper がそれを運用する。公開の前に監査しよう。すべての detector で解析し、Slither が影響度 High、Medium、Low とする警告をすべて選び出す。"
+    },
+    "explanation": {
+      "en": "This time the findings come from all three levels. help NAME shows each one's impact.",
+      "ja": "今回は 3 つの影響度すべてから警告が出ている。影響度は help 名前 で確かめられる。"
+    },
+    "expected": "answer",
+    "answer": [
+      "arbitrary-send-erc20",
+      "controlled-delegatecall",
+      "missing-zero-check",
+      "reentrancy-benign",
+      "tautology",
+      "unused-return"
+    ]
+  },
+  {
+    "id": "challenge-final-fix",
+    "chapter": "challenge",
+    "target": "challenges/final/Vault.sol",
+    "solc": "0.8.20",
+    "sample": "slither Vault.sol",
+    "detector": null,
+    "impact": [
+      "High",
+      "Medium",
+      "Low"
+    ],
+    "title": {
+      "en": "Final: fix them",
+      "ja": "最終問題: 直す"
+    },
+    "instruction": {
+      "en": "Fix every High, Medium and Low finding in your copy of Vault.sol. Make depositFor, withdraw, lend, runModule and setKeeper safe rather than removing them. Informational and Optimization findings may stay.",
+      "ja": "作業用のコピーの Vault.sol で High、Medium、Low の警告をすべて直そう。depositFor、withdraw、lend、runModule、setKeeper は消さずに安全にする。Informational と Optimization の警告は残ってもよい。"
+    },
+    "explanation": {
+      "en": "controlled-delegatecall stays as long as delegatecall goes to an address set from outside: the lesson used a plain call to a trusted contract. Once this clears, solution shows a model fix with notes.",
+      "ja": "controlled-delegatecall は、外から決めたアドレスへ delegatecall する限り消えない。講座では信頼できる相手に普通の call を使った。クリアすると solution で解説付きの模範解答を見られる。"
+    },
+    "expected": "fix",
+    "keep": [
+      "depositFor",
+      "withdraw",
+      "lend",
+      "runModule",
+      "setKeeper"
+    ],
+    "solution": "challenges/solutions/final/Vault.sol"
   }
 ]

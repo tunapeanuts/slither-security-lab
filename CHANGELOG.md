@@ -8,6 +8,8 @@ English | [日本語](CHANGELOG.ja.md)
 - Fix steps work on a copy in `.slither-lab-work/`, with `edit`, `diff`, `reset --yes` and, once cleared, `solution`
 - `step NAME N` goes to a step in another chapter, and `steps NAME` lists its steps with that command
 - Clearing High, Medium or Low points you to its challenge
+- Long lines in the code pane wrap instead of being cut at its edge. The full-screen view (F2) still scrolls sideways with h/l
+- Japanese text no longer breaks a detector name or a command in the middle at the end of a row
 
 ## 1.0.0 - 2026-12-08
 

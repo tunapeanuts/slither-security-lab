@@ -447,52 +447,144 @@ fn slice_runs(runs: &[(String, Style)], skip: usize, take: usize) -> Vec<Span<'s
     spans
 }
 
+/// How far a wrapped line's continuation rows sit to the right of the line's
+/// own indentation, so they read as part of the line above.
+const HANGING_INDENT: usize = 4;
+
+/// Splits styled text into rows of at most `width` columns. A row breaks
+/// after the last space that fits, or mid-word when there is none, and the
+/// rows after the first are indented past the line's own indentation.
+fn wrap_runs(runs: &[(String, Style)], width: usize) -> Vec<Vec<Span<'static>>> {
+    let cells: Vec<(char, Style, usize)> = runs
+        .iter()
+        .flat_map(|(text, style)| {
+            text.chars()
+                .map(move |ch| (ch, *style, ch.width().unwrap_or(0)))
+        })
+        .collect();
+    let leading = cells.iter().take_while(|cell| cell.0 == ' ').count();
+    let hang = (leading + HANGING_INDENT).min(width / 2);
+    let mut rows = Vec::new();
+    let mut start = 0;
+    loop {
+        let room = if rows.is_empty() { width } else { width - hang };
+        let mut end = start;
+        let mut used = 0;
+        while end < cells.len() && used + cells[end].2 <= room {
+            used += cells[end].2;
+            end += 1;
+        }
+        // A character wider than the whole row still has to go somewhere.
+        if end == start && end < cells.len() {
+            end += 1;
+        }
+        let mut next = end;
+        if end < cells.len() {
+            let floor = if rows.is_empty() { leading } else { start };
+            if let Some(space) = (floor + 1..=end).rev().find(|&at| cells[at].0 == ' ') {
+                end = space;
+                next = space;
+            }
+        }
+        let mut spans: Vec<Span<'static>> = Vec::new();
+        if !rows.is_empty() {
+            spans.push(Span::raw(" ".repeat(hang)));
+        }
+        for &(ch, style, _) in &cells[start..end] {
+            match spans.last_mut() {
+                Some(span) if span.style == style => span.content.to_mut().push(ch),
+                _ => spans.push(Span::styled(ch.to_string(), style)),
+            }
+        }
+        rows.push(spans);
+        start = next;
+        while start < cells.len() && cells[start].0 == ' ' {
+            start += 1;
+        }
+        if start >= cells.len() || width <= hang {
+            return rows;
+        }
+    }
+}
+
 /// Numbered, coloured source lines around `source.selected`, with the lines
-/// Slither pointed at marked in the gutter.
+/// Slither pointed at marked in the gutter. With `wrap`, a line too long for
+/// the pane continues on the rows below it; without, the view is cut at the
+/// pane's edge and `source.column` scrolls it sideways.
 fn code_lines(
     source: &SourceView,
     marks: &Marks,
     height: usize,
     width: usize,
     cursor: bool,
+    wrap: bool,
 ) -> Vec<Line<'static>> {
     let total = source.lines.len();
-    let first = source
-        .selected
-        .saturating_sub(height / 2)
-        .min(total.saturating_sub(height));
     let digits = total.max(1).to_string().len();
     let code_width = width.saturating_sub(digits + 3);
-    (first..total)
-        .take(height)
-        .map(|index| {
-            let number = index + 1;
-            let mark = marks.get(number);
-            let here = cursor && index == source.selected;
+    let rows_of = |index: usize| -> Vec<Vec<Span<'static>>> {
+        if wrap {
+            wrap_runs(&source.styled[index], code_width)
+        } else {
+            vec![slice_runs(&source.styled[index], source.column, code_width)]
+        }
+    };
+    let rows: Vec<Vec<Vec<Span<'static>>>> = (0..total).map(rows_of).collect();
+
+    // Put the selected line near the middle, but keep the pane full at the end.
+    let selected = source.selected.min(total.saturating_sub(1));
+    let mut first = selected;
+    let mut above = 0;
+    while first > 0 && above + rows[first - 1].len() <= height / 2 {
+        first -= 1;
+        above += rows[first].len();
+    }
+    let mut below: usize = rows[first..].iter().map(Vec::len).sum();
+    while first > 0 && below + rows[first - 1].len() <= height {
+        first -= 1;
+        below += rows[first].len();
+    }
+
+    let mut lines = Vec::new();
+    for (index, pieces) in rows.into_iter().enumerate().skip(first) {
+        let number = index + 1;
+        let mark = marks.get(number);
+        let here = cursor && index == source.selected;
+        let number_style = match mark {
+            Mark::Exact => fg(Color::Red).add_modifier(Modifier::BOLD),
+            _ if here => fg(ACCENT).add_modifier(Modifier::BOLD),
+            _ => fg(DIM),
+        };
+        for (piece, code) in pieces.into_iter().enumerate() {
+            let continued = piece > 0;
             let (marker, marker_style) = match mark {
-                _ if here => ("▶", fg(ACCENT)),
-                Mark::Exact => ("●", fg(Color::Red)),
-                Mark::Range => ("│", fg(Color::Red)),
+                _ if here && !continued => ("▶", fg(ACCENT)),
+                Mark::Exact if !continued => ("●", fg(Color::Red)),
+                Mark::Exact | Mark::Range => ("│", fg(Color::Red)),
                 Mark::None => (" ", Style::default()),
             };
-            let number_style = match mark {
-                Mark::Exact => fg(Color::Red).add_modifier(Modifier::BOLD),
-                _ if here => fg(ACCENT).add_modifier(Modifier::BOLD),
-                _ => fg(DIM),
+            let gutter = if continued {
+                " ".repeat(digits + 2)
+            } else {
+                format!("{number:>digits$}  ")
             };
             let mut spans = vec![
                 Span::styled(marker, marker_style),
-                Span::styled(format!("{number:>digits$}  "), number_style),
+                Span::styled(gutter, number_style),
             ];
-            spans.extend(slice_runs(&source.styled[index], source.column, code_width));
+            spans.extend(code);
             let line = Line::from(spans);
-            if here {
+            lines.push(if here {
                 line.patch_style(Modifier::BOLD)
             } else {
                 line
+            });
+            if lines.len() == height {
+                return lines;
             }
-        })
-        .collect()
+        }
+    }
+    lines
 }
 
 fn draw_code_pane(frame: &mut Frame, app: &App, source: &SourceView, area: Rect) {
@@ -524,6 +616,7 @@ fn draw_code_pane(frame: &mut Frame, app: &App, source: &SourceView, area: Rect)
         inner.height as usize,
         inner.width as usize,
         false,
+        true,
     );
     frame.render_widget(Paragraph::new(lines), inner);
 }
@@ -821,6 +914,7 @@ fn draw_viewer(frame: &mut Frame, app: &App, viewer: &SourceView, area: Rect) {
         inner.height as usize,
         inner.width as usize,
         true,
+        false,
     );
     frame.render_widget(Paragraph::new(lines), inner);
 
@@ -1855,5 +1949,33 @@ mod tests {
         assert_eq!(text(slice_runs(&runs, 0, 3)), "aあ");
         assert_eq!(text(slice_runs(&runs, 1, 2)), "あ");
         assert_eq!(text(slice_runs(&runs, 0, 2)), "a");
+    }
+
+    fn wrapped(text: &str, width: usize) -> Vec<String> {
+        let runs = vec![(text.to_owned(), Style::default())];
+        wrap_runs(&runs, width)
+            .into_iter()
+            .map(|row| row.iter().map(|span| span.content.to_string()).collect())
+            .collect()
+    }
+
+    #[test]
+    fn long_code_lines_wrap_at_a_space_under_a_hanging_indent() {
+        assert_eq!(
+            wrapped("    function transferFrom(address from, address to)", 30),
+            [
+                "    function",
+                "        transferFrom(address",
+                "        from, address to)",
+            ]
+        );
+        assert_eq!(wrapped("    short();", 30), ["    short();"]);
+        assert_eq!(wrapped("", 30), [""]);
+    }
+
+    #[test]
+    fn code_without_spaces_wraps_mid_word_and_counts_wide_characters() {
+        assert_eq!(wrapped("abcdefghij", 6), ["abcdef", "   ghi", "   j"]);
+        assert_eq!(wrapped("ああああ", 5), ["ああ", "  あ", "  あ"]);
     }
 }

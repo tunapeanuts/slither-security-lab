@@ -64,6 +64,23 @@ impl Rows {
         placed
     }
 
+    /// Drops the spaces at the end of the current row.
+    fn trim_end(&mut self) {
+        let Some(row) = self.rows.last_mut() else {
+            return;
+        };
+        while let Some(span) = row.last_mut() {
+            let kept = span.content.trim_end_matches(' ').len();
+            self.column -= span.content.len() - kept;
+            if kept == 0 {
+                row.pop();
+            } else {
+                span.content.to_mut().truncate(kept);
+                break;
+            }
+        }
+    }
+
     fn take_last_char(&mut self) -> Option<(char, Style)> {
         let row = self.rows.last_mut()?;
         // A row of one character keeps it: carrying it would leave the row empty.
@@ -145,8 +162,69 @@ pub fn wrap_prose(segments: &[(&str, Style)], width: usize) -> Vec<Line<'static>
                 .collect();
             wrap_words(&runs, width)
         }
-        crate::i18n::Lang::Ja => wrap(segments, width, None).0,
+        crate::i18n::Lang::Ja => wrap_japanese(segments, width),
     }
+}
+
+/// Wraps Japanese prose by character, but moves a run of ASCII letters,
+/// digits and symbols, such as a detector name or a command, to the next row
+/// whole when it does not fit at the end of this one. Punctuation that
+/// follows the run goes with it.
+fn wrap_japanese(segments: &[(&str, Style)], width: usize) -> Vec<Line<'static>> {
+    let width = width.max(1);
+    let chars: Vec<(char, Style)> = segments
+        .iter()
+        .flat_map(|(text, style)| text.chars().map(move |ch| (ch, *style)))
+        .collect();
+    let mut rows = Rows {
+        width,
+        rows: vec![Vec::new()],
+        column: 0,
+        kinsoku: true,
+    };
+    let mut index = 0;
+    while index < chars.len() {
+        let (ch, style) = chars[index];
+        if ch.is_ascii_graphic() {
+            let mut end = index;
+            while end < chars.len() && chars[end].0.is_ascii_graphic() {
+                end += 1;
+            }
+            while end < chars.len() && never_starts_a_line(&chars[end].0.to_string()) {
+                end += 1;
+            }
+            let cells: usize = chars[index..end]
+                .iter()
+                .map(|(ch, _)| ch.width().unwrap_or(0))
+                .sum();
+            if rows.column > 0 && rows.column + cells > width && cells <= width {
+                rows.trim_end();
+                rows.rows.push(Vec::new());
+                rows.column = 0;
+            }
+            for &(ch, style) in &chars[index..end] {
+                rows.put(ch.to_string(), ch.width().unwrap_or(0), style);
+            }
+            index = end;
+            continue;
+        }
+        let wrapped_row_start = rows.column == 0 && rows.rows.len() > 1;
+        match ch {
+            // A space at the edge would only push the next word along.
+            ' ' if wrapped_row_start || rows.column + 1 > width => {}
+            '\t' => {
+                let cells = 4 - rows.column % 4;
+                rows.put(" ".repeat(cells), cells, style);
+            }
+            ch => {
+                if let Some(cells) = ch.width().filter(|&cells| cells > 0) {
+                    rows.put(ch.to_string(), cells, style);
+                }
+            }
+        }
+        index += 1;
+    }
+    rows.rows.into_iter().map(Line::from).collect()
 }
 
 /// Wraps text that uses one style.
@@ -620,6 +698,22 @@ mod tests {
             text(&wrap_plain("。。。", Style::default(), 2)),
             ["。", "。", "。"]
         );
+    }
+
+    #[test]
+    fn japanese_prose_keeps_ascii_words_whole() {
+        let wrapped =
+            |prose: &str, width: usize| text(&wrap_japanese(&[(prose, Style::default())], width));
+        assert_eq!(
+            wrapped("あいう detector で調べる", 12),
+            ["あいう", "detector で", "調べる"]
+        );
+        assert_eq!(
+            wrapped("あいうえお detector。", 12),
+            ["あいうえお", "detector。"]
+        );
+        assert_eq!(wrapped("あいう abc", 6), ["あいう", "abc"]);
+        assert_eq!(wrapped("あ abcdefghijkl", 6), ["あ abc", "defghi", "jkl"]);
     }
 
     #[test]

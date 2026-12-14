@@ -2,7 +2,9 @@
 
 English | [日本語](CHANGELOG.ja.md)
 
-## Unreleased
+## 1.1.0 - 2026-12-14
+
+Adds the Challenge chapter, for 216 steps in all.
 
 - A Challenge chapter: 7 problems in 14 steps, two each for High, Medium and Low and a final one that mixes all three. Each problem is a contract with no hints. Name the detectors that report with `answer`, then fix your own copy until they are gone
 - Fix steps work on a copy in `.slither-lab-work/`, with `edit`, `diff`, `reset --yes` and, once cleared, `solution`
